@@ -40,7 +40,7 @@
   --max-w: 1280px;
   --header-h: 64px;
 
-  /* Typography — 1 font (Inter), STRICTLY 3 styles: D (56px / 0.84), P (16px / 24px / 400), L (14px / 500). 0 overrides. */
+  /* Typography — 1 font (Inter), STRICTLY 3 styles: D (56px/52px/48px / 0.84), P (16px / 24px / 400), L (14px / 500). 0 overrides. */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -838,6 +838,9 @@ button {
 }
 
 @media (max-width: 1024px) {
+  .D {
+    font-size: 52px;
+  }
   .cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-8);
@@ -854,6 +857,9 @@ button {
 }
 
 @media (max-width: 640px) {
+  .D {
+    font-size: 48px;
+  }
   .container {
     padding: 0 var(--space-5);
   }
