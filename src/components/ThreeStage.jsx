@@ -7,9 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
  * Tiny Tags v14 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
  * - ZERO scroll desync (0.0px, 0-frame lag): native DOM <canvas> inside every TagStage3D slot
  *   fed zero-copy by one shared OffscreenCanvas WebGL2 renderer via bitmaprenderer.
- * - Conceptual fidelity: IPOS is a real 3D directed node graph (Input -> Process -> Output -> Storage
- *   with curved TubeGeometry edges, directional arrowheads, and flowing signal packets);
- *   PRD is a clean architectural product-spec sheet with header, flow nodes, and acceptance criteria.
+ * - Real architectural window parallax: camera shifts vertically with viewport scroll position.
  * - Vibrant high-contrast saturated Glass / Plastic / Metal PBR only (zero dimmed/muddy/neutral scenes).
  */
 
@@ -94,13 +92,9 @@ function buildTagSculpture(tagId, mats) {
   };
 
   if (tagId === 'HERO') {
-    // Zero-clutter concentric triad — mathematically collision-free at every angle & frame
-    // Core plastic (max corner radius = 0.397)
     const core = add(new RoundedBoxGeometry(0.56, 0.56, 0.56, 6, 0.12), mats.plastic, 0, 0, 0);
-    // Refractive glass ring (inner radius = 0.835, outer = 1.005 -> +0.438 air gap to core)
     const ring = add(new THREE.TorusGeometry(0.92, 0.085, 32, 96), mats.glass, 0, 0, 0);
     ring.rotation.set(Math.PI / 2.6, 0.18, 0);
-    // Metal orbital sphere (orbit radius = 1.30, sphere r = 0.13 -> +0.165 air gap to ring)
     const satellite = add(new THREE.SphereGeometry(0.13, 36, 36), mats.metal, 1.30, 0, 0);
     anim.update = (t, sx, sy) => {
       core.rotation.y = t * 0.42 + sx * 1.15;
@@ -115,20 +109,15 @@ function buildTagSculpture(tagId, mats) {
       );
     };
   } else if (tagId === 'IPOS') {
-    // True 3D Directed Node Graph: Input -> Process -> Output -> Storage
     const pI = new THREE.Vector3(-1.14, 0.26, 0.16);
     const pP = new THREE.Vector3(-0.34, -0.22, -0.06);
     const pO = new THREE.Vector3(0.46, 0.28, 0.14);
     const pS = new THREE.Vector3(1.18, -0.24, -0.08);
-
-    // 4 distinct semantic nodes
     const nInput = add(new THREE.OctahedronGeometry(0.24, 0), mats.glass, pI.x, pI.y, pI.z);
     const nProcess = add(new RoundedBoxGeometry(0.42, 0.42, 0.42, 5, 0.09), mats.plastic, pP.x, pP.y, pP.z);
     const pCollar = add(new THREE.TorusGeometry(0.32, 0.028, 16, 48), mats.metal, pP.x, pP.y, pP.z);
     pCollar.rotation.x = Math.PI / 2.2;
     const nOutput = add(new THREE.SphereGeometry(0.22, 36, 36), mats.glass, pO.x, pO.y, pO.z);
-
-    // Storage vault: 3 stacked gleaming metal discs with crisp air gaps
     const sGroup = new THREE.Group();
     sGroup.position.copy(pS);
     [-0.14, 0, 0.14].forEach((dy) => {
@@ -139,8 +128,6 @@ function buildTagSculpture(tagId, mats) {
       sGroup.add(disc);
     });
     root.add(sGroup);
-
-    // 3 curved directed edges with clean socket clearances (zero piercing!)
     const makeEdge = (from, to, midLift) => {
       const dir = new THREE.Vector3().subVectors(to, from).normalize();
       const start = from.clone().addScaledVector(dir, 0.30);
@@ -149,8 +136,6 @@ function buildTagSculpture(tagId, mats) {
       mid.y += midLift;
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
       add(new THREE.TubeGeometry(curve, 24, 0.024, 12, false), mats.metal);
-
-      // Directional arrowhead at end of edge
       const tangent = curve.getTangent(0.98).normalize();
       const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.14, 20), mats.metal);
       arrow.position.copy(end);
@@ -159,16 +144,12 @@ function buildTagSculpture(tagId, mats) {
       root.add(arrow);
       return curve;
     };
-
     const e1 = makeEdge(pI, pP, 0.16);
     const e2 = makeEdge(pP, pO, 0.18);
     const e3 = makeEdge(pO, pS, 0.16);
-
-    // Animated signal packets traveling along each directed graph edge
     const pkt1 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.plastic, 0, 0, 0);
     const pkt2 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.glass, 0, 0, 0);
     const pkt3 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.plastic, 0, 0, 0);
-
     anim.update = (t, sx, sy) => {
       nInput.rotation.y = t * 0.7 + sx * 1.4;
       nProcess.rotation.y = t * 0.45 + sx * 1.6;
@@ -176,13 +157,9 @@ function buildTagSculpture(tagId, mats) {
       pCollar.rotation.z = -t * 0.8 + sx;
       nOutput.scale.setScalar(1 + Math.sin(t * 1.8) * 0.05);
       sGroup.rotation.y = t * 0.35 + sx * 0.8;
-
-      const u1 = (t * 0.45) % 1;
-      const u2 = (t * 0.45 + 0.33) % 1;
-      const u3 = (t * 0.45 + 0.66) % 1;
-      pkt1.position.copy(e1.getPoint(u1));
-      pkt2.position.copy(e2.getPoint(u2));
-      pkt3.position.copy(e3.getPoint(u3));
+      pkt1.position.copy(e1.getPoint((t * 0.45) % 1));
+      pkt2.position.copy(e2.getPoint((t * 0.45 + 0.33) % 1));
+      pkt3.position.copy(e3.getPoint((t * 0.45 + 0.66) % 1));
     };
   } else if (tagId === 'RE') {
     const core = add(new THREE.SphereGeometry(0.25, 36, 36), mats.plastic, 0, 0, 0);
@@ -215,13 +192,7 @@ function buildTagSculpture(tagId, mats) {
     };
   } else if (tagId === 'TLDR') {
     const plates = [0, 1, 2].map((i) =>
-      add(
-        new RoundedBoxGeometry(1.56 - i * 0.24, 0.09, 0.86 - i * 0.1, 4, 0.03),
-        i % 2 === 0 ? mats.glass : mats.plastic,
-        0,
-        0.64 - i * 0.28,
-        0
-      )
+      add(new RoundedBoxGeometry(1.56 - i * 0.24, 0.09, 0.86 - i * 0.1, 4, 0.03), i % 2 === 0 ? mats.glass : mats.plastic, 0, 0.64 - i * 0.28, 0)
     );
     const key = add(new RoundedBoxGeometry(0.84, 0.3, 0.56, 5, 0.06), mats.metal, 0, -0.46, 0);
     anim.update = (t, sx, sy) => {
@@ -262,13 +233,7 @@ function buildTagSculpture(tagId, mats) {
     };
   } else if (tagId === 'RCA') {
     const rings = [0, 1, 2, 3].map((i) => {
-      const r = add(
-        new THREE.TorusGeometry(0.82 - i * 0.15, 0.044, 22, 64),
-        i % 2 === 0 ? mats.metal : mats.glass,
-        0,
-        0.58 - i * 0.32,
-        0
-      );
+      const r = add(new THREE.TorusGeometry(0.82 - i * 0.15, 0.044, 22, 64), i % 2 === 0 ? mats.metal : mats.glass, 0, 0.58 - i * 0.32, 0);
       r.rotation.x = Math.PI / 2;
       return r;
     });
@@ -289,12 +254,7 @@ function buildTagSculpture(tagId, mats) {
     bar.castShadow = true;
     bar.receiveShadow = true;
     beam.add(bar);
-    const cols = [
-      { x: -0.76, h: 0.48, mat: mats.plastic },
-      { x: 0.0, h: 0.88, mat: mats.glass },
-      { x: 0.76, h: 0.66, mat: mats.plastic }
-    ];
-    cols.forEach((c) => {
+    [{ x: -0.76, h: 0.48, mat: mats.plastic }, { x: 0.0, h: 0.88, mat: mats.glass }, { x: 0.76, h: 0.66, mat: mats.plastic }].forEach((c) => {
       const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, c.h, 0.34, 4, 0.055), c.mat);
       m.position.set(c.x, 0.06 + c.h / 2, 0);
       m.castShadow = true;
@@ -343,7 +303,6 @@ function buildTagSculpture(tagId, mats) {
       right.rotation.y = -0.24 + sx * 0.18;
     };
   } else {
-    // PRD — Clean Architectural Product Spec Sheet (glossy white plastic page + anchored layers)
     const whitePlastic = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(0xf8fafc),
       roughness: 0.16,
@@ -353,29 +312,16 @@ function buildTagSculpture(tagId, mats) {
       envMapIntensity: 1.45
     });
     const sheet = add(new RoundedBoxGeometry(1.18, 1.52, 0.09, 5, 0.035), whitePlastic, 0, 0, -0.06);
-
-    // Layer 1: Gold Metal Spec Header Bar
     const headerBar = add(new RoundedBoxGeometry(0.86, 0.14, 0.075, 4, 0.03), mats.metal, 0, 0.46, 0.02);
-
-    // Layer 2: Glossy Magenta Plastic User-Flow Card + Real Glass Accent Pill
     const flowMain = add(new RoundedBoxGeometry(0.52, 0.36, 0.085, 4, 0.038), mats.plastic, -0.17, 0.06, 0.03);
     const flowSide = add(new RoundedBoxGeometry(0.26, 0.36, 0.085, 4, 0.038), mats.glass, 0.29, 0.06, 0.03);
-
-    // Layer 3: 3 Acceptance Criteria rows (Gold check-dots + Magenta spec bars)
     const criteria = [0, 1, 2].map((i) => {
       const y = -0.28 - i * 0.18;
       const dot = add(new THREE.SphereGeometry(0.048, 24, 24), mats.metal, -0.35, y, 0.025);
       const barW = 0.64 - i * 0.10;
-      const bar = add(
-        new RoundedBoxGeometry(barW, 0.07, 0.065, 4, 0.022),
-        mats.plastic,
-        -0.23 + barW / 2,
-        y,
-        0.025
-      );
+      const bar = add(new RoundedBoxGeometry(barW, 0.07, 0.065, 4, 0.022), mats.plastic, -0.23 + barW / 2, y, 0.025);
       return { dot, bar };
     });
-
     anim.update = (t, sx) => {
       const lift = Math.abs(sx) * 0.06;
       headerBar.position.z = 0.02 + lift * 0.8 + Math.sin(t * 1.1) * 0.008;
@@ -501,14 +447,23 @@ function getSharedEngine() {
     item.curX += (item.targetX - item.curX) * 0.14;
     item.curY += (item.targetY - item.curY) * 0.14;
 
+    // Real architectural window parallax: camera shifts vertically with viewport scroll position
+    const vh = Math.max(1, window.innerHeight || 900);
+    const centerY = rect.top + rect.height * 0.5;
+    const parallaxY = item.isModal
+      ? 0
+      : Math.max(-1.2, Math.min(1.2, (centerY / vh - 0.5) * 2.0));
+
     const pooled = getOrCreateScene(item.tagId);
     camera.aspect = pw / ph;
-    camera.position.set(0, 0.42, item.isHero ? 3.85 : item.isModal ? 3.8 : 4.3);
-    camera.lookAt(0, -0.04, 0);
+    const camY = 0.42 + parallaxY * (item.isHero ? 0.55 : 0.72);
+    const camZ = item.isHero ? 3.85 : item.isModal ? 3.8 : 4.3;
+    camera.position.set(item.curX * 0.16, camY, camZ);
+    camera.lookAt(0, -0.04 + parallaxY * 0.08, 0);
     camera.updateProjectionMatrix();
 
     pooled.root.rotation.y = (pooled.pal.restYaw || 0) + item.curX * 0.56 + Math.sin(t * 0.42) * 0.08;
-    pooled.root.rotation.x = (pooled.pal.restPitch || 0) + item.curY * 0.30;
+    pooled.root.rotation.x = (pooled.pal.restPitch || 0) + item.curY * 0.28 + parallaxY * 0.10;
     if (pooled.key) {
       pooled.key.position.set(3.2 + item.curX * 1.4, 5.0 - item.curY * 0.8, 3.6);
     }
@@ -521,6 +476,7 @@ function getSharedEngine() {
   };
 
   let paused = false;
+  let lastScrollY = window.scrollY || 0;
   document.addEventListener('visibilitychange', () => {
     paused = document.hidden;
   });
@@ -541,9 +497,11 @@ function getSharedEngine() {
     if (lenisInstanceRef) lenisInstanceRef.raf(now);
 
     const t = clock.getElapsedTime();
+    const curScrollY = window.scrollY || 0;
+    const isScrolling = Math.abs(curScrollY - lastScrollY) > 0.2;
+    lastScrollY = curScrollY;
     const isModalMode = document.body.dataset.modalOpen === 'true';
 
-    // Stagger uninitialized WebGL2 scenes: compile at most 1 new scene per frame (Hero -> Modal -> visible)
     let compiledThisFrame = false;
     const items = Array.from(stageRegistry.values()).sort((a, b) => {
       const pa = a.isHero ? 0 : a.isModal ? 1 : a.isVisible ? 2 : 3;
@@ -569,7 +527,7 @@ function getSharedEngine() {
       const isActive = item.isInteracting ||
         Math.abs(item.targetX - item.curX) > 0.004 ||
         Math.abs(item.targetY - item.curY) > 0.004;
-      const minInterval = isActive || item.isHero || item.isModal ? 16 : 33;
+      const minInterval = isScrolling || isActive || item.isHero || item.isModal ? 0 : 33;
       if (now - (item.lastRender || 0) < minInterval) continue;
 
       renderSlot(item, t);
@@ -630,7 +588,6 @@ export function TagStage3D({
     let timerId = 0;
     let attachedObserver = null;
 
-    // Defer WebGL2 engine boot past Frame 1 so Hero masked slide-up animates smoothly at 60fps
     rafId = requestAnimationFrame(() => {
       timerId = window.setTimeout(() => {
         if (disposed) return;
@@ -638,7 +595,6 @@ export function TagStage3D({
         if (!engine) return;
         attachedObserver = engine.observer;
         if (attachedObserver && canvas) attachedObserver.observe(canvas);
-        // Only render immediately for modal specimens; Hero & cards stagger cleanly in tick()
         if (isModal) engine.renderSlot(entry, engine.clock.getElapsedTime());
       }, isHero || isModal ? 0 : 120);
     });

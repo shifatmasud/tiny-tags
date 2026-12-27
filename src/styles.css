@@ -177,16 +177,19 @@ button {
 /* Hard Motion Law: Descender-safe overflow:hidden mask for stacked opaque text swaps */
 .text-swap {
   display: inline-grid;
+  align-items: center;
   overflow: hidden;
   vertical-align: middle;
-  padding-block: 0.22em;
-  margin-block: -0.22em;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  line-height: 1.2;
 }
 
 .text-swap-layer {
   grid-area: 1 / 1;
   display: block;
-  will-change: transform;
+  white-space: nowrap;
+  will-change: transform, opacity;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
@@ -227,6 +230,7 @@ button {
   white-space: nowrap;
   text-decoration: none;
   overflow: hidden;
+  transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pill-btn-sm {

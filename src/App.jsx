@@ -201,20 +201,21 @@ export default function App() {
             <span>Tiny Tags</span>
           </a>
           <nav className="header-nav" aria-label="Primary">
-            <motion.a
-              key={selectedIds.length}
+            <a
               href="#bag"
               className="pill-btn pill-btn-sm pill-black t-label"
-              initial={{ scale: 0.94 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 460, damping: 24 }}
             >
-              <IconBag size={14} />
-              <TextSwap
-                text={`Bag · ${selectedIds.length}`}
-                bg="var(--black)"
-              />
-            </motion.a>
+              <motion.span
+                key={selectedIds.length}
+                style={{ display: 'inline-flex', alignItems: 'center' }}
+                initial={{ scale: 0.82 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 22 }}
+              >
+                <IconBag size={14} />
+              </motion.span>
+              <TextSwap text={`Bag · ${selectedIds.length}`} />
+            </a>
           </nav>
         </div>
         <div className="scroll-progress-track" aria-hidden="true">

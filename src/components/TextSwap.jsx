@@ -1,47 +1,48 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
-const SPRING_SWAP = { type: 'spring', stiffness: 420, damping: 36, mass: 0.72 };
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
+const SWAP_TRANSITION = {
+  duration: 0.28,
+  ease: EASE_OUT_EXPO
+};
 
-export function TextSwap({ text, bg = 'var(--white)', className = '', style, align = 'left', as = 'span' }) {
-  const nextIdRef = useRef(1);
-  const [layers, setLayers] = useState([{ id: 0, text, settled: true }]);
-
-  useEffect(() => {
-    setLayers((prev) => {
-      const top = prev[prev.length - 1];
-      if (top && top.text === text) return prev;
-      return [...prev.slice(-2), { id: nextIdRef.current++, text, settled: false }];
-    });
-  }, [text]);
-
-  const handleComplete = (id) => {
-    setLayers((prev) => {
-      const idx = prev.findIndex((l) => l.id === id);
-      if (idx === -1) return prev;
-      return [{ ...prev[idx], settled: true }];
-    });
-  };
-
+/**
+ * Dual-layer masked vertical slot swap (Linear / Apple / Framer style).
+ * - initial={false}: never animates on mount.
+ * - Old text slides cleanly UP (-130%) and fades out.
+ * - New text slides cleanly UP (+130% -> 0%) into the exact same grid cell.
+ * - Zero opaque backgroundColor patches, zero unequal-width edge bleed.
+ */
+export function TextSwap({
+  text,
+  className = '',
+  style,
+  align = 'left',
+  as = 'span'
+}) {
   const Tag = as;
-  const justify = align === 'center' ? 'center' : align === 'right' ? 'end' : 'start';
+  const justify =
+    align === 'center' ? 'center' : align === 'right' ? 'end' : 'start';
 
   return (
-    <Tag className={`text-swap ${className}`} style={{ justifyItems: justify, ...style }}>
-      {layers.map((layer, index) => (
+    <Tag
+      className={`text-swap ${className}`}
+      style={{ justifyItems: justify, ...style }}
+    >
+      <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
-          key={layer.id}
+          key={text}
           className="text-swap-layer"
-          style={{ backgroundColor: bg, zIndex: index + 1, justifySelf: justify }}
-          initial={layer.settled ? false : { y: '108%' }}
-          animate={{ y: '0%' }}
-          transition={layer.settled ? { duration: 0 } : SPRING_SWAP}
-          onAnimationComplete={!layer.settled ? () => handleComplete(layer.id) : undefined}
-          aria-hidden={index < layers.length - 1 ? true : undefined}
+          style={{ justifySelf: justify, willChange: 'transform, opacity' }}
+          initial={{ y: '130%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-130%', opacity: 0 }}
+          transition={SWAP_TRANSITION}
         >
-          {layer.text}
+          {text}
         </motion.span>
-      ))}
+      </AnimatePresence>
     </Tag>
   );
 }
