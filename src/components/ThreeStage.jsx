@@ -4,12 +4,13 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /**
- * Tiny Tags v17 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
+ * Tiny Tags v14 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
  * - ZERO scroll desync (0.0px, 0-frame lag): native DOM <canvas> inside every TagStage3D slot
  *   fed zero-copy by one shared OffscreenCanvas WebGL2 renderer via bitmaprenderer.
- * - Real Glass Optics: physical transmission, Beer-Lambert attenuation, chromatic dispersion,
- *   thin-film iridescence, clearcoat, half-res transmissionResolutionScale=0.5, and light-coupled scrub.
- * - Conceptual fidelity: IPOS 3D directed node graph; PRD glossy white plastic architectural spec sheet.
+ * - Conceptual fidelity: IPOS is a real 3D directed node graph (Input -> Process -> Output -> Storage
+ *   with curved TubeGeometry edges, directional arrowheads, and flowing signal packets);
+ *   PRD is a clean architectural product-spec sheet with header, flow nodes, and acceptance criteria.
+ * - Vibrant high-contrast saturated Glass / Plastic / Metal PBR only (zero dimmed/muddy/neutral scenes).
  */
 
 const stageRegistry = new Map();
@@ -93,36 +94,41 @@ function buildTagSculpture(tagId, mats) {
   };
 
   if (tagId === 'HERO') {
-    const ring = add(new THREE.TorusGeometry(0.92, 0.055, 24, 72), mats.metal, 0, 0, 0);
-    ring.rotation.x = Math.PI / 2.6;
-    const core = add(new RoundedBoxGeometry(0.54, 0.54, 0.54, 5, 0.11), mats.plastic, 0, 0.04, 0);
-    const crystal = add(new THREE.OctahedronGeometry(0.32, 0), mats.glass, -0.96, 0.24, 0.24);
-    const capsule = add(new THREE.CapsuleGeometry(0.18, 0.34, 16, 32), mats.glass, 0.96, -0.14, -0.18);
-    const satellite = add(new THREE.SphereGeometry(0.17, 36, 36), mats.metal, 0, 0.72, 0.36);
+    // Zero-clutter concentric triad — mathematically collision-free at every angle & frame
+    // Core plastic (max corner radius = 0.397)
+    const core = add(new RoundedBoxGeometry(0.56, 0.56, 0.56, 6, 0.12), mats.plastic, 0, 0, 0);
+    // Refractive glass ring (inner radius = 0.835, outer = 1.005 -> +0.438 air gap to core)
+    const ring = add(new THREE.TorusGeometry(0.92, 0.085, 32, 96), mats.glass, 0, 0, 0);
+    ring.rotation.set(Math.PI / 2.6, 0.18, 0);
+    // Metal orbital sphere (orbit radius = 1.30, sphere r = 0.13 -> +0.165 air gap to ring)
+    const satellite = add(new THREE.SphereGeometry(0.13, 36, 36), mats.metal, 1.30, 0, 0);
     anim.update = (t, sx, sy) => {
-      ring.rotation.z = t * 0.45 + sx * 1.0;
-      ring.rotation.x = Math.PI / 2.6 + sy * 0.32;
-      core.rotation.y = t * 0.42 + sx * 1.3;
-      core.rotation.x = Math.sin(t * 0.8) * 0.18 + sy * 0.6;
-      crystal.rotation.y = -t * 0.7 + sx * 1.4;
-      crystal.position.y = 0.24 + Math.sin(t * 1.3) * 0.08;
-      capsule.rotation.z = 0.28 + Math.cos(t * 1.1) * 0.14;
-      capsule.position.y = -0.14 + Math.cos(t * 1.2) * 0.08;
-      satellite.position.x = Math.sin(t * 0.9 + sx) * 0.42;
-      satellite.position.y = 0.72 + Math.cos(t * 1.4) * 0.06;
+      core.rotation.y = t * 0.42 + sx * 1.15;
+      core.rotation.x = Math.sin(t * 0.6) * 0.24 + sy * 0.55;
+      ring.rotation.z = t * 0.28 + sx * 0.65;
+      ring.rotation.x = Math.PI / 2.6 + Math.sin(t * 0.45) * 0.14 + sy * 0.28;
+      const orbitA = t * 0.55 + sx * 0.9;
+      satellite.position.set(
+        Math.cos(orbitA) * 1.30,
+        Math.sin(orbitA) * 0.52,
+        Math.sin(orbitA) * 1.19
+      );
     };
   } else if (tagId === 'IPOS') {
+    // True 3D Directed Node Graph: Input -> Process -> Output -> Storage
     const pI = new THREE.Vector3(-1.14, 0.26, 0.16);
     const pP = new THREE.Vector3(-0.34, -0.22, -0.06);
     const pO = new THREE.Vector3(0.46, 0.28, 0.14);
     const pS = new THREE.Vector3(1.18, -0.24, -0.08);
 
+    // 4 distinct semantic nodes
     const nInput = add(new THREE.OctahedronGeometry(0.24, 0), mats.glass, pI.x, pI.y, pI.z);
     const nProcess = add(new RoundedBoxGeometry(0.42, 0.42, 0.42, 5, 0.09), mats.plastic, pP.x, pP.y, pP.z);
     const pCollar = add(new THREE.TorusGeometry(0.32, 0.028, 16, 48), mats.metal, pP.x, pP.y, pP.z);
     pCollar.rotation.x = Math.PI / 2.2;
     const nOutput = add(new THREE.SphereGeometry(0.22, 36, 36), mats.glass, pO.x, pO.y, pO.z);
 
+    // Storage vault: 3 stacked gleaming metal discs with crisp air gaps
     const sGroup = new THREE.Group();
     sGroup.position.copy(pS);
     [-0.14, 0, 0.14].forEach((dy) => {
@@ -134,6 +140,7 @@ function buildTagSculpture(tagId, mats) {
     });
     root.add(sGroup);
 
+    // 3 curved directed edges with clean socket clearances (zero piercing!)
     const makeEdge = (from, to, midLift) => {
       const dir = new THREE.Vector3().subVectors(to, from).normalize();
       const start = from.clone().addScaledVector(dir, 0.30);
@@ -143,6 +150,7 @@ function buildTagSculpture(tagId, mats) {
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
       add(new THREE.TubeGeometry(curve, 24, 0.024, 12, false), mats.metal);
 
+      // Directional arrowhead at end of edge
       const tangent = curve.getTangent(0.98).normalize();
       const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.14, 20), mats.metal);
       arrow.position.copy(end);
@@ -156,6 +164,7 @@ function buildTagSculpture(tagId, mats) {
     const e2 = makeEdge(pP, pO, 0.18);
     const e3 = makeEdge(pO, pS, 0.16);
 
+    // Animated signal packets traveling along each directed graph edge
     const pkt1 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.plastic, 0, 0, 0);
     const pkt2 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.glass, 0, 0, 0);
     const pkt3 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.plastic, 0, 0, 0);

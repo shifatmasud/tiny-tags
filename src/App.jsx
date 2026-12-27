@@ -237,7 +237,7 @@ export default function App() {
       </header>
 
       <main id="main">
-        {/* Hero — Full-Bleed Vibrant Stage + ALL CAPS Masked Slide-Up Typography */}
+        {/* Hero — 1 Exclusive 3D Protagonist, Every Piece Earns Its Place */}
         <section className="hero" id="top" aria-labelledby="hero-heading">
           <div className="hero-fullbleed-grid">
             <div className="hero-copy">
@@ -278,7 +278,7 @@ export default function App() {
                 <span className="mask-slot">
                   <motion.a
                     href="#catalog"
-                    className="pill-btn pill-white t-label"
+                    className="pill-btn pill-black t-label"
                     initial={{ y: '115%' }}
                     animate={{ y: '0%' }}
                     transition={{ ...SPRING_PANEL, delay: 0.28 }}

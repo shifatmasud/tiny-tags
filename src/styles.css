@@ -324,8 +324,8 @@ button {
 
 .hero {
   width: 100%;
-  background: #5B29EE; /* Matches Three.js ACESFilmic (exposure=1.38) output of #3B28FF */
-  color: var(--white);
+  background: var(--white);
+  color: var(--ink-primary);
   padding: 0;
   overflow: hidden;
 }
@@ -348,7 +348,7 @@ button {
 
 .hero-sub {
   max-width: 40ch;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--ink-secondary);
 }
 
 .hero-actions {
