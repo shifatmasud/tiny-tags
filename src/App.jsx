@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion
@@ -61,6 +61,37 @@ export default function App() {
   const lenisRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const modalCloseBtnRef = useRef(null);
+  const filterTrackRef = useRef(null);
+  const filterBtnRefs = useRef({});
+  const [filterRect, setFilterRect] = useState(null);
+  const filterReadyRef = useRef(false);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const btn = filterBtnRefs.current[activeGroup];
+      if (!btn) return;
+      setFilterRect({
+        x: btn.offsetLeft,
+        y: btn.offsetTop,
+        width: btn.offsetWidth,
+        height: btn.offsetHeight
+      });
+    };
+    measure();
+    const raf = requestAnimationFrame(() => {
+      filterReadyRef.current = true;
+    });
+    const ro = typeof ResizeObserver !== 'undefined' && filterTrackRef.current
+      ? new ResizeObserver(measure)
+      : null;
+    if (ro && filterTrackRef.current) ro.observe(filterTrackRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [activeGroup]);
 
   useEffect(() => {
     const prefersReduced =
@@ -272,30 +303,47 @@ export default function App() {
           aria-label="Filter and search tags"
         >
           <div className="container toolbar-bar">
-            <div className="filter-track" role="group" aria-label="Tag groups">
+            <div
+              ref={filterTrackRef}
+              className="filter-track"
+              role="group"
+              aria-label="Tag groups"
+            >
+              {filterRect && (
+                <motion.span
+                  className="filter-pill-bg"
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{
+                    x: filterRect.x,
+                    y: filterRect.y,
+                    width: filterRect.width,
+                    height: filterRect.height
+                  }}
+                  transition={
+                    filterReadyRef.current
+                      ? { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 0 }
+                  }
+                />
+              )}
               {GROUPS.map((g) => {
                 const active = activeGroup === g.id;
                 return (
-                  <motion.button
+                  <button
                     key={g.id}
+                    ref={(el) => {
+                      filterBtnRefs.current[g.id] = el;
+                    }}
                     type="button"
                     className="filter-pill t-label"
                     aria-pressed={active}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 520, damping: 32 }}
                     onClick={() => handleGroupClick(g.id)}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="activeFilterBg"
-                        className="filter-pill-bg"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
-                      />
-                    )}
                     <span className="filter-pill-label">
                       {g.label} · {g.count}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>

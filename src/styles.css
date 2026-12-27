@@ -395,13 +395,14 @@ button {
 }
 
 .filter-track {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .filter-pill {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -410,7 +411,7 @@ button {
   border-radius: var(--r-pill);
   color: var(--ink-secondary);
   background: var(--surface);
-  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-pill[aria-pressed='true'] {
@@ -419,16 +420,18 @@ button {
 
 .filter-pill-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   border-radius: var(--r-pill);
   background: var(--black);
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
+  will-change: transform, width, height;
 }
 
 .filter-pill-label {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
