@@ -451,6 +451,10 @@ button {
   color: var(--ink-secondary);
 }
 
+.catalog-grid-section {
+  padding: var(--space-8) 0 var(--space-24);
+}
+
 .chapter {
   padding: var(--space-16) 0 var(--space-24);
 }
@@ -804,7 +808,7 @@ button {
 }
 
 /* Core Web Vitals scalability for large catalogs */
-.chapter {
+.catalog-grid-section {
   content-visibility: auto;
-  contain-intrinsic-size: auto 680px;
+  contain-intrinsic-size: auto 1800px;
 }

@@ -177,15 +177,10 @@ export default function App() {
     });
   }, [activeGroup, searchQuery]);
 
-  const chaptersToRender = useMemo(() => {
-    const groups = GROUPS.filter((g) => g.id !== 'all');
-    return groups
-      .map((g) => ({
-        ...g,
-        items: filteredTags.filter((t) => t.group === g.id)
-      }))
-      .filter((g) => g.items.length > 0);
-  }, [filteredTags]);
+  const groupLabelMap = useMemo(
+    () => Object.fromEntries(GROUPS.map((g) => [g.id, g.label])),
+    []
+  );
 
   const combinedPrompt = useMemo(
     () => buildCombinedPrompt(selectedIds, topic),
@@ -208,7 +203,7 @@ export default function App() {
       <header className="site-header">
         <div className="container header-inner">
           <a href="#top" className="wordmark">
-            <TinyTagsMark size={20} />
+            <TinyTagsMark size={18} />
             <span>Tiny Tags</span>
           </a>
           <nav className="header-nav" aria-label="Primary">
@@ -348,39 +343,35 @@ export default function App() {
           </div>
         </section>
 
-        {/* Chapters & Same-Frame Interactive Three.js 0.188.0 Cards */}
-        {chaptersToRender.length === 0 ? (
-          <section className="chapter">
-            <div className="container">
+        {/* Unified Continuous 4x3 Gallery Grid — Zero Section Breaks, Zero Orphan Cards */}
+        <section className="catalog-grid-section" aria-label="Tiny Tags catalog">
+          <div className="container">
+            {filteredTags.length === 0 ? (
               <p className="t-paragraph" style={{ color: 'var(--ink-secondary)' }}>
                 No tags matched “{searchQuery}”. Clear your search to see all 12 tags.
               </p>
-            </div>
-          </section>
-        ) : (
-          chaptersToRender.map((chapter) => (
-            <section
-              key={chapter.id}
-              className="chapter"
-              aria-labelledby={`chapter-${chapter.id}`}
-            >
-              <div className="container">
-                <div className="mask-slot">
-                  <div className="chapter-head">
-                    <h2 id={`chapter-${chapter.id}`} className="t-headline-section">
-                      {chapter.num} · {chapter.label}
-                    </h2>
-                    <p className="t-paragraph chapter-meta">{chapter.metaphor}</p>
-                  </div>
-                </div>
-
-                <div className="cards-grid">
-                  {chapter.items.map((tag) => {
+            ) : (
+              <div className="cards-grid">
+                <AnimatePresence mode="popLayout">
+                  {filteredTags.map((tag) => {
                     const isSelected = selectedIds.includes(tag.id);
                     const seqIndex = selectedIds.indexOf(tag.id);
                     const isCopied = copiedId === tag.id;
+                    const metaRight = isSelected
+                      ? `#${seqIndex + 1}`
+                      : activeGroup === 'all'
+                        ? groupLabelMap[tag.group]
+                        : tag.num;
                     return (
-                      <article key={tag.id} className="tag-card">
+                      <motion.article
+                        key={tag.id}
+                        layout
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={SPRING_PANEL}
+                        className="tag-card"
+                      >
                         <TagStage3D
                           tagId={tag.id}
                           radius={24}
@@ -390,10 +381,10 @@ export default function App() {
                         />
                         <div className="tag-card-body">
                           <div className="tag-card-top">
-                            <h3 className="t-headline-card">{tag.tag}</h3>
+                            <h2 className="t-headline-card">{tag.tag}</h2>
                             <span className="t-label tag-num">
                               <TextSwap
-                                text={isSelected ? `#${seqIndex + 1}` : tag.num}
+                                text={metaRight}
                                 bg="var(--white)"
                                 align="right"
                               />
@@ -446,14 +437,14 @@ export default function App() {
                             </button>
                           </div>
                         </div>
-                      </article>
+                      </motion.article>
                     );
                   })}
-                </div>
+                </AnimatePresence>
               </div>
-            </section>
-          ))
-        )}
+            )}
+          </div>
+        </section>
 
         {/* Prompt Builder — Full-Bleed Dark Monochrome Band */}
         <section
