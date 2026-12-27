@@ -756,15 +756,22 @@ button {
   margin-top: auto;
 }
 
-.toast-mask {
+.toast-stack {
   position: fixed;
   left: 50%;
   bottom: var(--space-6);
   transform: translateX(-50%);
   z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast-item-mask {
   overflow: hidden;
   border-radius: var(--r-pill);
-  pointer-events: none;
 }
 
 .toast-pill {

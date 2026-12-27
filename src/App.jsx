@@ -53,10 +53,11 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState(['WDYM', 'IPOS']);
   const [topic, setTopic] = useState('');
   const [openTagId, setOpenTagId] = useState(null);
-  const [toastMsg, setToastMsg] = useState('');
+  const [toasts, setToasts] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
 
-  const toastTimerRef = useRef(null);
+  const toastIdRef = useRef(1);
+  const toastTimersRef = useRef(new Map());
   const lenisRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const modalCloseBtnRef = useRef(null);
@@ -100,9 +101,13 @@ export default function App() {
   }, [openTagId]);
 
   const showToast = (msg) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(''), 2200);
+    const id = toastIdRef.current++;
+    setToasts((prev) => [...prev.slice(-2), { id, msg }]);
+    const timer = setTimeout(() => {
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+      toastTimersRef.current.delete(id);
+    }, 2200);
+    toastTimersRef.current.set(id, timer);
   };
 
   const handleCopy = (text, label, keyId = null) => {
@@ -335,7 +340,7 @@ export default function App() {
                     return (
                       <motion.article
                         key={tag.id}
-                        layout
+                        layout="position"
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }}
@@ -650,21 +655,22 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Masked Toast Notification */}
-      <div className="toast-mask" aria-live="polite" aria-atomic="true">
-        <AnimatePresence>
-          {toastMsg && (
+      {/* Stacked Masked Toast Notifications (position-only layout, max 3 visible) */}
+      <div className="toast-stack" aria-live="polite" aria-atomic="false">
+        <AnimatePresence initial={false} mode="popLayout">
+          {toasts.map((item) => (
             <motion.div
-              key={toastMsg}
-              className="toast-pill t-label"
-              initial={{ y: '115%' }}
-              animate={{ y: '0%' }}
-              exit={{ y: '115%' }}
+              key={item.id}
+              layout="position"
+              className="toast-item-mask"
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 16, opacity: 0 }}
               transition={SPRING_PANEL}
             >
-              {toastMsg}
+              <div className="toast-pill t-label">{item.msg}</div>
             </motion.div>
-          )}
+          ))}
         </AnimatePresence>
       </div>
     </>
