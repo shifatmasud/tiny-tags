@@ -4,12 +4,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /**
- * Tiny Tags v14 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
+ * Tiny Tags v17 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
  * - ZERO scroll desync (0.0px, 0-frame lag): native DOM <canvas> inside every TagStage3D slot
  *   fed zero-copy by one shared OffscreenCanvas WebGL2 renderer via bitmaprenderer.
  * - Real Glass Optics: physical transmission, Beer-Lambert attenuation, chromatic dispersion,
  *   thin-film iridescence, clearcoat, half-res transmissionResolutionScale=0.5, and light-coupled scrub.
- * - Conceptual fidelity: IPOS 3D directed node graph; PRD clean architectural spec sheet.
+ * - Conceptual fidelity: IPOS 3D directed node graph; PRD glossy white plastic architectural spec sheet.
  */
 
 const stageRegistry = new Map();
@@ -334,35 +334,50 @@ function buildTagSculpture(tagId, mats) {
       right.rotation.y = -0.24 + sx * 0.18;
     };
   } else {
-    const sheet = add(new RoundedBoxGeometry(1.16, 1.50, 0.06, 5, 0.03), mats.glass, 0, 0, -0.20);
-    const headerBar = add(new RoundedBoxGeometry(0.84, 0.14, 0.08, 4, 0.035), mats.metal, 0, 0.46, 0.10);
-    const flowMain = add(new RoundedBoxGeometry(0.52, 0.34, 0.09, 4, 0.04), mats.plastic, -0.16, 0.08, 0.16);
-    const flowSide = add(new RoundedBoxGeometry(0.24, 0.34, 0.09, 4, 0.04), mats.metal, 0.30, 0.08, 0.16);
+    // PRD — Clean Architectural Product Spec Sheet (glossy white plastic page + anchored layers)
+    const whitePlastic = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xf8fafc),
+      roughness: 0.16,
+      metalness: 0.0,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 1.45
+    });
+    const sheet = add(new RoundedBoxGeometry(1.18, 1.52, 0.09, 5, 0.035), whitePlastic, 0, 0, -0.06);
+
+    // Layer 1: Gold Metal Spec Header Bar
+    const headerBar = add(new RoundedBoxGeometry(0.86, 0.14, 0.075, 4, 0.03), mats.metal, 0, 0.46, 0.02);
+
+    // Layer 2: Glossy Magenta Plastic User-Flow Card + Real Glass Accent Pill
+    const flowMain = add(new RoundedBoxGeometry(0.52, 0.36, 0.085, 4, 0.038), mats.plastic, -0.17, 0.06, 0.03);
+    const flowSide = add(new RoundedBoxGeometry(0.26, 0.36, 0.085, 4, 0.038), mats.glass, 0.29, 0.06, 0.03);
+
+    // Layer 3: 3 Acceptance Criteria rows (Gold check-dots + Magenta spec bars)
     const criteria = [0, 1, 2].map((i) => {
-      const y = -0.26 - i * 0.18;
-      const dot = add(new THREE.SphereGeometry(0.052, 24, 24), mats.metal, -0.34, y, 0.14);
-      const barW = 0.62 - i * 0.10;
+      const y = -0.28 - i * 0.18;
+      const dot = add(new THREE.SphereGeometry(0.048, 24, 24), mats.metal, -0.35, y, 0.025);
+      const barW = 0.64 - i * 0.10;
       const bar = add(
-        new RoundedBoxGeometry(barW, 0.075, 0.075, 4, 0.025),
+        new RoundedBoxGeometry(barW, 0.07, 0.065, 4, 0.022),
         mats.plastic,
-        -0.22 + barW / 2,
+        -0.23 + barW / 2,
         y,
-        0.14
+        0.025
       );
       return { dot, bar };
     });
 
     anim.update = (t, sx) => {
-      const lift = Math.abs(sx) * 0.10;
-      headerBar.position.z = 0.10 + lift * 0.8 + Math.sin(t * 1.1) * 0.015;
-      flowMain.position.z = 0.16 + lift * 1.2 + Math.cos(t * 1.1) * 0.018;
-      flowSide.position.z = 0.16 + lift * 1.0 + Math.sin(t * 1.1 + 1.0) * 0.018;
+      const lift = Math.abs(sx) * 0.06;
+      headerBar.position.z = 0.02 + lift * 0.8 + Math.sin(t * 1.1) * 0.008;
+      flowMain.position.z = 0.03 + lift * 1.2 + Math.cos(t * 1.1) * 0.010;
+      flowSide.position.z = 0.03 + lift * 1.0 + Math.sin(t * 1.1 + 1.0) * 0.010;
       criteria.forEach((c, i) => {
-        const z = 0.14 + lift * (0.7 + i * 0.15) + Math.sin(t * 1.2 + i * 0.6) * 0.012;
+        const z = 0.025 + lift * (0.7 + i * 0.12) + Math.sin(t * 1.2 + i * 0.6) * 0.006;
         c.dot.position.z = z;
         c.bar.position.z = z;
       });
-      sheet.position.z = -0.20 - lift * 0.3;
+      sheet.position.z = -0.06 - lift * 0.2;
     };
   }
 
