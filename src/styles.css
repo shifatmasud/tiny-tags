@@ -40,10 +40,8 @@
   --max-w: 1280px;
   --header-h: 64px;
 
-  /* Typography — 1 font (Inter), STRICTLY 2 sizes, 3 weights (300 Display / 400 Paragraph / 500 Button) */
+  /* Typography — 1 font (Inter), STRICTLY 3 styles: D (56px / 0.84), P (16px / 24px / 400), L (14px / 500). 0 overrides. */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --size-display: clamp(2.15rem, 4.4vw, 3.5rem);
-  --size-body: 0.9375rem;
 }
 
 *,
@@ -118,12 +116,10 @@ button {
   transform: translate3d(0, 0, 0);
 }
 
-/* 3-Style / 2-Size Optical Typography System + Descender-Safe CSS text-box-trim */
-.t-headline-hero,
-.t-headline-section,
-.t-headline-card {
+/* Strictly 3 Typography Styles: D, P, L — 0 overrides anywhere else */
+.D {
   margin: 0;
-  font-size: var(--size-display);
+  font-size: 56px;
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: -0.03em;
@@ -134,20 +130,17 @@ button {
   text-box-edge: cap alphabetic;
 }
 
-/* Paragraph style: --size-body, weight 400 (Regular) */
-.t-paragraph {
+.P {
   margin: 0;
-  font-size: var(--size-body);
+  font-size: 16px;
   font-weight: 400;
   letter-spacing: -0.01em;
-  line-height: 1.5;
-  max-width: 44ch;
+  line-height: 24px;
   text-wrap: pretty;
 }
 
-/* Button / interactive label style: --size-body, weight 500 (Medium) */
-.t-label {
-  font-size: var(--size-body);
+.L {
+  font-size: 14px;
   font-weight: 500;
   letter-spacing: -0.005em;
   line-height: 1.2;
@@ -168,8 +161,7 @@ button {
   margin: -0.14em -0.08em -0.16em;
 }
 
-.t-headline-hero .m,
-.t-headline-section .m {
+.D .m {
   padding: 0.06em 0.04em 0.08em;
   margin: -0.06em -0.04em -0.08em;
 }
@@ -194,7 +186,6 @@ button {
   margin-top: -0.12em;
   padding-bottom: 0.38em;
   margin-bottom: -0.38em;
-  line-height: 1.2;
 }
 
 .text-swap-layer {
@@ -302,10 +293,6 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--size-body);
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1;
   text-decoration: none;
   color: var(--black);
   text-box-trim: trim-both;
@@ -488,8 +475,6 @@ button {
   border: 0;
   background: transparent;
   outline: none;
-  font-size: var(--size-body);
-  font-weight: 400;
   min-width: 0;
 }
 
@@ -563,15 +548,11 @@ button {
 
 .tag-num {
   color: var(--ink-secondary);
-  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .tag-meaning {
   color: var(--ink-secondary);
-  font-weight: 400;
-  line-height: 1.35;
-  text-box-trim: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -685,9 +666,6 @@ button {
   resize: vertical;
   background: var(--surface-dark);
   color: var(--ink-on-dark);
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.5;
 }
 
 .topic-input::placeholder {
@@ -707,9 +685,6 @@ button {
   margin: 0;
   white-space: pre-wrap;
   font-family: var(--font-sans);
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.55;
   color: var(--ink-on-dark);
   min-height: 148px;
 }
@@ -793,9 +768,6 @@ button {
 
 .modal-template-text {
   margin: 0;
-  font-size: var(--size-body);
-  font-weight: 400;
-  line-height: 1.5;
   color: var(--ink-primary);
 }
 

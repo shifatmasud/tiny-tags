@@ -208,21 +208,21 @@ export default function App() {
   return (
     <>
       <div className="skip-link-mask">
-        <a href="#main" className="skip-link t-label">
+        <a href="#main" className="skip-link L">
           Skip to catalog
         </a>
       </div>
 
       <header className="site-header">
         <div className="header-pill">
-          <a href="#top" className="wordmark">
+          <a href="#top" className="wordmark L">
             <TinyTagsMark size={18} />
             <span>Tiny Tags</span>
           </a>
           <nav className="header-nav" aria-label="Primary">
             <a
               href="#bag"
-              className="pill-btn pill-btn-sm pill-black t-label"
+              className="pill-btn pill-btn-sm pill-black L"
               aria-label={`Shopping bag, ${selectedIds.length} tags selected`}
             >
               <motion.span
@@ -280,7 +280,7 @@ export default function App() {
               <IconSearch size={16} />
               <input
                 type="search"
-                className="search-input"
+                className="search-input P"
                 aria-label="Search tags"
                 placeholder="Search tag or use case..."
                 value={searchQuery}
@@ -305,7 +305,7 @@ export default function App() {
         <section className="catalog-grid-section" aria-label="Tiny Tags catalog">
           <div className="container">
             {filteredTags.length === 0 ? (
-              <p className="t-paragraph" style={{ color: 'var(--ink-secondary)' }}>
+              <p className="P" style={{ color: 'var(--ink-secondary)' }}>
                 No tags matched “{searchQuery}”. Clear your search to see all 12 tags.
               </p>
             ) : (
@@ -333,13 +333,13 @@ export default function App() {
                         />
                         <div className="tag-card-body">
                           <div className="tag-card-top">
-                            <h2 className="t-headline-card">{tag.tag}</h2>
+                            <h2 className="D">{tag.tag}</h2>
                           </div>
-                          <div className="t-label tag-meaning">{tag.meaning}</div>
+                          <div className="P tag-meaning">{tag.meaning}</div>
                           <div className="tag-card-actions">
                             <button
                               type="button"
-                              className={`pill-btn tag-cta-primary t-label ${
+                              className={`pill-btn tag-cta-primary L ${
                                 isSelected ? 'pill-surface' : 'pill-black'
                               }`}
                               aria-pressed={isSelected}
@@ -397,12 +397,12 @@ export default function App() {
                 <ScrollSplitText
                   as="h2"
                   id="bag-heading"
-                  className="t-headline-section"
+                  className="D"
                   text="Your tag bag"
                 />
                 <ScrollSplitText
                   as="p"
-                  className="t-paragraph builder-sub"
+                  className="P builder-sub"
                   delay={0.08}
                   text="Review your selected tags, add your topic, and copy one ready prompt."
                 />
@@ -413,7 +413,7 @@ export default function App() {
                   <button
                     key={preset.label}
                     type="button"
-                    className="pill-btn pill-btn-sm pill-dark t-label"
+                    className="pill-btn pill-btn-sm pill-dark L"
                     onClick={() => {
                       Sound.select();
                       setSelectedIds(preset.ids);
@@ -429,7 +429,7 @@ export default function App() {
                 <div className="builder-controls">
                   <div className="pipeline-mask" aria-label="Selected tag sequence">
                     {selectedIds.length === 0 ? (
-                      <span className="t-label pipeline-empty">
+                      <span className="L pipeline-empty">
                         Your bag is empty — add tags above or pick a bundle.
                       </span>
                     ) : (
@@ -441,7 +441,7 @@ export default function App() {
                             <motion.span
                               key={id}
                               layout="position"
-                              className="pipeline-chip t-label"
+                              className="pipeline-chip L"
                               initial={{ opacity: 0, scale: 0.86 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0, scale: 0.86 }}
@@ -473,7 +473,7 @@ export default function App() {
                   </label>
                   <textarea
                     id="builder-topic"
-                    className="topic-input"
+                    className="topic-input P"
                     placeholder="What are you working on? (e.g., onboarding drop-off on mobile checkout)"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
@@ -481,14 +481,14 @@ export default function App() {
                 </div>
 
                 <div className="builder-output-box">
-                  <pre className="builder-output-pre">
+                  <pre className="builder-output-pre P">
                     {combinedPrompt ||
                       'Your combined multi-step instruction will appear here.'}
                   </pre>
                   <div className="builder-actions">
                     <button
                       type="button"
-                      className="pill-btn pill-btn-sm pill-dark t-label"
+                      className="pill-btn pill-btn-sm pill-dark L"
                       disabled={selectedIds.length === 0}
                       onClick={() => {
                         Sound.deselect();
@@ -500,7 +500,7 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      className="pill-btn pill-white t-label"
+                      className="pill-btn pill-white L"
                       disabled={!combinedPrompt}
                       onClick={() =>
                         handleCopy(combinedPrompt, 'Copied combined prompt', 'builder')
@@ -531,7 +531,7 @@ export default function App() {
         <div className="container">
           <ScrollSplitText
             as="p"
-            className="t-paragraph footer-copy"
+            className="P footer-copy"
             text="Reusable prompt frames—not magic syntax. Each tag invokes a clear way to think and write."
           />
         </div>
@@ -570,10 +570,10 @@ export default function App() {
                 <div className="modal-body">
                   <div className="modal-top">
                     <div className="modal-title-group">
-                      <h2 id="modal-heading" className="t-headline-section">
+                      <h2 id="modal-heading" className="D">
                         {openTag.tag}
                       </h2>
-                      <div className="t-label" style={{ color: 'var(--ink-secondary)' }}>
+                      <div className="L" style={{ color: 'var(--ink-secondary)' }}>
                         {openTag.meaning}
                       </div>
                     </div>
@@ -588,19 +588,19 @@ export default function App() {
                     </button>
                   </div>
 
-                  <p className="t-paragraph">{openTag.explanation}</p>
+                  <p className="P">{openTag.explanation}</p>
 
                   <div className="modal-template-box">
-                    <span className="t-label" style={{ color: 'var(--ink-secondary)' }}>
+                    <span className="L" style={{ color: 'var(--ink-secondary)' }}>
                       Prompt template
                     </span>
-                    <p className="modal-template-text">{openTag.prompt}</p>
+                    <p className="modal-template-text P">{openTag.prompt}</p>
                   </div>
 
                   <div className="modal-actions">
                     <button
                       type="button"
-                      className="pill-btn pill-black t-label"
+                      className="pill-btn pill-black L"
                       onClick={() =>
                         handleCopy(
                           openTag.prompt,
@@ -614,7 +614,7 @@ export default function App() {
                     </button>
                     <button
                       type="button"
-                      className="pill-btn pill-surface t-label"
+                      className="pill-btn pill-surface L"
                       onClick={() => toggleSelected(openTag.id)}
                     >
                       {selectedIds.includes(openTag.id) ? (
@@ -651,7 +651,7 @@ export default function App() {
               exit={{ y: 16, opacity: 0 }}
               transition={SPRING_PANEL}
             >
-              <div className="toast-pill t-label">{item.msg}</div>
+              <div className="toast-pill L">{item.msg}</div>
             </motion.div>
           ))}
         </AnimatePresence>

@@ -74,7 +74,7 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
                 else btnRefs.current.delete(g.id);
               }}
               type="button"
-              className="filter-pill t-label"
+              className="filter-pill L"
               aria-pressed={active}
               whileTap={{ scale: 0.96 }}
               transition={TAP_SPRING}
@@ -105,7 +105,7 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
         style={{ clipPath }}
       >
         {groups.map((g) => (
-          <span key={g.id} className="filter-pill filter-pill-active-clone t-label">
+          <span key={g.id} className="filter-pill filter-pill-active-clone L">
             <span className="filter-pill-label">
               {g.label} · {g.count}
             </span>

@@ -247,14 +247,14 @@ export function HeroSplitSequence({ lines, subtitle }) {
 
   return (
     <>
-      <h1 id="hero-heading" className="t-headline-hero" ref={titleRef}>
+      <h1 id="hero-heading" className="D" ref={titleRef}>
         {lines.map((lineText, idx) => (
           <span className="hero-line" key={idx}>
             {renderWords(lineText)}
           </span>
         ))}
       </h1>
-      <p className="t-paragraph hero-sub" ref={subRef}>
+      <p className="P hero-sub" ref={subRef}>
         {renderWords(subtitle)}
       </p>
     </>
