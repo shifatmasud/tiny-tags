@@ -118,12 +118,13 @@ button {
 /* 3-Level Optical Typography Scale + Descender-Safe CSS text-box-trim */
 .t-headline-hero {
   margin: 0;
-  font-size: clamp(2.75rem, 5.8vw, 4.5rem);
+  font-size: clamp(2.35rem, 5.0vw, 4.0rem);
   font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
   text-wrap: balance;
-  margin-left: -0.04em;
+  margin-left: -0.03em;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
@@ -315,25 +316,32 @@ button {
 }
 
 .hero {
-  padding: var(--space-16) 0 var(--space-20);
+  width: 100%;
+  background: #3B28FF;
+  color: var(--white);
+  padding: 0;
+  overflow: hidden;
 }
 
-.hero-grid {
+.hero-fullbleed-grid {
+  width: 100%;
+  min-height: clamp(480px, 68svh, 660px);
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: var(--space-12);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.0fr) minmax(0, 1.1fr);
+  align-items: stretch;
 }
 
 .hero-copy {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: var(--space-6);
+  padding: var(--space-16) var(--space-8) var(--space-16) max(var(--space-6), calc((100vw - var(--max-w)) / 2 + var(--space-6)));
 }
 
 .hero-sub {
-  max-width: 44ch;
-  color: var(--ink-secondary);
+  max-width: 40ch;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .hero-actions {
@@ -344,8 +352,12 @@ button {
 }
 
 .hero-showcase {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: clamp(360px, 56svh, 660px);
   padding: 0;
-  background: transparent;
+  background: #3B28FF;
 }
 
 .stage-3d-slot {
@@ -373,11 +385,14 @@ button {
 }
 
 .hero-stage {
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  aspect-ratio: auto;
 }
 
 .toolbar-section {
-  padding: var(--space-6) 0 var(--space-8);
+  padding: var(--space-8) 0 var(--space-8);
 }
 
 .toolbar-bar {
@@ -780,7 +795,7 @@ button {
     column-gap: var(--space-8);
     row-gap: var(--space-12);
   }
-  .hero-grid,
+  .hero-fullbleed-grid,
   .builder-grid,
   .modal-card {
     grid-template-columns: minmax(0, 1fr);
@@ -798,8 +813,11 @@ button {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-12);
   }
-  .hero {
-    padding: var(--space-10) 0 var(--space-12);
+  .hero-copy {
+    padding: var(--space-12) var(--space-5) var(--space-6);
+  }
+  .hero-showcase {
+    min-height: 320px;
   }
   .search-wrap {
     width: 100%;

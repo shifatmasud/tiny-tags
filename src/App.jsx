@@ -237,47 +237,62 @@ export default function App() {
       </header>
 
       <main id="main">
-        {/* Hero — 1 Exclusive 3D Protagonist, Every Piece Earns Its Place */}
+        {/* Hero — Full-Bleed Vibrant Stage + ALL CAPS Masked Slide-Up Typography */}
         <section className="hero" id="top" aria-labelledby="hero-heading">
-          <div className="container hero-grid">
+          <div className="hero-fullbleed-grid">
             <div className="hero-copy">
               <h1 id="hero-heading" className="t-headline-hero">
                 <span className="mask-slot">
                   <motion.span
                     style={{ display: 'block' }}
-                    initial={{ y: '108%' }}
+                    initial={{ y: '115%' }}
                     animate={{ y: '0%' }}
-                    transition={SPRING_PANEL}
+                    transition={{ ...SPRING_PANEL, delay: 0.04 }}
                   >
-                    Small tags.
+                    SMALL TAGS.
                   </motion.span>
                 </span>
                 <span className="mask-slot">
                   <motion.span
                     style={{ display: 'block' }}
-                    initial={{ y: '108%' }}
+                    initial={{ y: '115%' }}
                     animate={{ y: '0%' }}
-                    transition={{ ...SPRING_PANEL, delay: 0.06 }}
+                    transition={{ ...SPRING_PANEL, delay: 0.12 }}
                   >
-                    Clearer instructions.
+                    CLEARER INSTRUCTIONS.
                   </motion.span>
                 </span>
               </h1>
-              <p className="t-paragraph hero-sub">
-                Twelve visual shorthand tags that guide how AI
-                understands, diagnoses, decides, and builds.
-              </p>
+              <div className="mask-slot">
+                <motion.p
+                  className="t-paragraph hero-sub"
+                  initial={{ y: '115%' }}
+                  animate={{ y: '0%' }}
+                  transition={{ ...SPRING_PANEL, delay: 0.2 }}
+                >
+                  Twelve visual shorthand tags that guide how AI
+                  understands, diagnoses, decides, and builds.
+                </motion.p>
+              </div>
               <div className="hero-actions">
-                <a href="#catalog" className="pill-btn pill-black t-label">
-                  Explore 12 tags
-                </a>
+                <span className="mask-slot">
+                  <motion.a
+                    href="#catalog"
+                    className="pill-btn pill-white t-label"
+                    initial={{ y: '115%' }}
+                    animate={{ y: '0%' }}
+                    transition={{ ...SPRING_PANEL, delay: 0.28 }}
+                  >
+                    Explore 12 tags
+                  </motion.a>
+                </span>
               </div>
             </div>
 
             <div className="hero-showcase">
               <TagStage3D
                 tagId="HERO"
-                radius={28}
+                radius={0}
                 isHero
                 className="hero-stage"
                 ariaLabel="Interactive 4-stage Tiny Tags 3D prism"
