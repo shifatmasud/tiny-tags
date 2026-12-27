@@ -1,16 +1,16 @@
-// Ink button engine — pure clip-path ink flood/drain + spring magnet/squash/ripple.
-// Text/icon roll & slide transforms are completely disabled so state changes are
-// revealed strictly by the circular ink fill mask (no fade, no slide).
+// Ink button engine — pure clip-path M3 state-layer flood/drain + spring magnet/squash/ripple.
 // house.ts
+import { MOTION_DURATION_S } from '../tokens/designTokens.js';
+
 var HOUSE = {
   IN: [0.19, 1, 0.22, 1],
   INOUT: [0.65, 0, 0.35, 1],
   CSS_IN: "cubic-bezier(0.19, 1, 0.22, 1)",
   CSS_INOUT: "cubic-bezier(0.65, 0, 0.35, 1)",
-  DUR_IN: 1,
-  DUR_OUT: 0.6,
-  DUR_UI: 0.6,
-  DUR_FADE: 0.24
+  DUR_IN: MOTION_DURATION_S,
+  DUR_OUT: MOTION_DURATION_S,
+  DUR_UI: MOTION_DURATION_S,
+  DUR_FADE: MOTION_DURATION_S
 };
 function cssBezier(x1, y1, x2, y2) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
@@ -50,9 +50,9 @@ var browser = { get reducedMotion() {
 var EIN = cssBezier(...HOUSE.IN);
 var EINOUT = cssBezier(...HOUSE.INOUT);
 var INK = {
-  FLOOD: 0.85,
-  DRAIN: 0.65,
-  TAP_HOLD: 0.32,
+  FLOOD: MOTION_DURATION_S,
+  DRAIN: MOTION_DURATION_S,
+  TAP_HOLD: MOTION_DURATION_S,
   MAG_MAX: { cta: 8, sound: 4 },
   MAG_PAD: 0.2,
   MAG_PAD_MIN: 24,
@@ -65,10 +65,11 @@ var INK = {
   SQ_Z: 0.8,
   REL_F: 2.4,
   REL_Z: 0.45,
-  RIP_DUR: 0.76,
+  RIP_DUR: MOTION_DURATION_S,
   RIP_PEAK: { cta: 20, sound: 10 }
 };
 var btns = [];
+var nextFilterId = 1;
 var raf = 0;
 var last = 0;
 var ringURL = "";
@@ -91,14 +92,14 @@ function stepSpr(s, dt) {
 }
 function ringMap() {
   if (ringURL) return ringURL;
-  const N = 512, c = document.createElement("canvas");
+  const N = 256, c = document.createElement("canvas");
   c.width = c.height = N;
   const g = c.getContext("2d"), img = g.createImageData(N, N), d = img.data;
   const sm = (a, b, x) => {
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
-  const T = 1024, prof = new Float32Array(T + 1);
+  const T = 512, prof = new Float32Array(T + 1);
   for (let k = 0; k <= T; k++) {
     const r = k / T;
     const env = (1 - sm(0.9, 1, r)) * Math.exp(-2.6 * Math.max(0, 0.9 - r)) * sm(0.04, 0.3, r);
@@ -126,10 +127,6 @@ function ringMap() {
   return ringURL;
 }
 var NS = "http://www.w3.org/2000/svg";
-var mapSetters = [];
-function armMaps() {
-  for (const s of mapSetters) s();
-}
 function makeFilter(id) {
   if (!svgRoot) {
     svgRoot = document.createElementNS(NS, "svg");
@@ -146,13 +143,12 @@ function makeFilter(id) {
   flood2.setAttribute("flood-color", "rgb(128,128,128)");
   flood2.setAttribute("result", "n");
   const im = document.createElementNS(NS, "feImage");
-  const setMap = () => {
+  const armMap = () => {
     if (im.getAttribute("href")) return;
-    im.setAttribute("href", ringMap());
-    im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", ringMap());
+    const url = ringMap();
+    im.setAttribute("href", url);
+    im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", url);
   };
-  mapSetters.push(setMap);
-  if (ringURL) setMap();
   im.setAttribute("preserveAspectRatio", "none");
   im.setAttribute("result", "r");
   const mg = document.createElementNS(NS, "feMerge");
@@ -170,7 +166,7 @@ function makeFilter(id) {
   dm.setAttribute("yChannelSelector", "G");
   f.append(flood2, im, mg, dm);
   svgRoot.appendChild(f);
-  return { f, im, dm };
+  return { f, im, dm, armMap };
 }
 function measure(b) {
   b.w = b.el.offsetWidth;
@@ -223,6 +219,7 @@ function drain(b, p) {
 }
 function press(b, p) {
   if (browser.reducedMotion) return;
+  b.armMap();
   b.sx.f = b.sy.f = INK.SQ_F;
   b.sx.z = b.sy.z = INK.SQ_Z;
   b.sx.t = INK.SQ_X;
@@ -237,12 +234,35 @@ function release(b) {
   b.sy.t = 1;
   kick();
 }
+function resetButtonVisuals(b) {
+  b.rip = null;
+  b.flA = null;
+  b.drainAt = 0;
+  b.drainPt = null;
+  b.fl = { x: 0, y: 0, r: 0 };
+  b.on = false;
+  if (b.filtOn || b.el.style.filter) {
+    b.el.style.filter = "";
+    b.disp.setAttribute("scale", "0");
+    b.filtOn = false;
+  }
+  if (b.el.style.translate) b.el.style.translate = "";
+  if (b.el.style.scale) b.el.style.scale = "";
+  if (b.ink) {
+    b.ink.style.visibility = "hidden";
+    b.ink.style.clipPath = "circle(0px at 0px 0px)";
+  }
+}
 function frame() {
   raf = 0;
   const t = now(), dt = Math.min(1 / 20, Math.max(0, t - last));
   last = t;
   let live = false;
   for (const b of btns) {
+    if (!b.el.isConnected || b.el.disabled) {
+      resetButtonVisuals(b);
+      continue;
+    }
     if (b.drainAt && t >= b.drainAt && b.drainPt) {
       const p = b.drainPt;
       b.drainPt = null;
@@ -265,8 +285,11 @@ function frame() {
       }
     }
     for (const s of [b.mx, b.my, b.sx, b.sy]) if (stepSpr(s, dt)) live = true;
-    b.el.style.translate = b.mx.x || b.my.x ? `${b.mx.x.toFixed(2)}px ${b.my.x.toFixed(2)}px` : "";
-    b.el.style.scale = b.sx.x !== 1 || b.sy.x !== 1 ? `${b.sx.x.toFixed(4)} ${b.sy.x.toFixed(4)}` : "";
+    // Magnetic hover pull + spring squash-and-stretch click motion
+    const tx = Math.abs(b.mx.x) > 1e-3 || Math.abs(b.my.x) > 1e-3 ? `${b.mx.x.toFixed(2)}px ${b.my.x.toFixed(2)}px` : "";
+    const sc = Math.abs(b.sx.x - 1) > 1e-4 || Math.abs(b.sy.x - 1) > 1e-4 ? `${b.sx.x.toFixed(4)} ${b.sy.x.toFixed(4)}` : "";
+    if (b.el.style.translate !== tx) b.el.style.translate = tx;
+    if (b.el.style.scale !== sc) b.el.style.scale = sc;
     if (b.rip) {
       const k = (t - b.rip.t0) / INK.RIP_DUR;
       if (k >= 1) {
@@ -310,6 +333,7 @@ function kick() {
 function onMove(e) {
   if (e.pointerType !== "mouse") return;
   for (const b of btns) {
+    if (!b.el.isConnected || b.el.disabled) continue;
     const r = b.el.getBoundingClientRect(), k = screenScale(b, r);
     const cx = (r.left + r.right) / 2 - b.mx.x * k, cy = (r.top + r.bottom) / 2 - b.my.x * k;
     const w = b.el.offsetWidth, h = b.el.offsetHeight, pad = Math.max(INK.MAG_PAD * w, INK.MAG_PAD_MIN / k);
@@ -331,7 +355,7 @@ function onMove(e) {
 function inkKeyDown(el) {
   const b = btns.find((x) => x.el === el);
   if (!b) return;
-  armMaps();
+  b.armMap();
   measure(b);
   const c = { x: b.w / 2, y: b.h / 2 };
   flood(b, c);
@@ -348,11 +372,12 @@ function inkKeyUp(el) {
 function bindInk(el, kind = "cta") {
   if (!el || btns.some((b2) => b2.el === el)) return () => {};
   const ink = el.querySelector(":scope > .ink");
-  const { f, im, dm } = makeFilter("ink-rip-" + kind + "-" + (btns.length + 1));
+  const { f, im, dm, armMap } = makeFilter("ink-rip-" + kind + "-" + nextFilterId++);
   const b = {
     el,
     kind,
     ink,
+    armMap,
     w: 0,
     h: 0,
     fl: { x: 0, y: 0, r: 0 },
@@ -421,9 +446,9 @@ function bindInk(el, kind = "cta") {
   };
   const enter = (e) => {
     if (e.pointerType === "mouse") {
-      armMaps();
+      b.armMap();
       flood(b, P(e));
-    } else setTimeout(armMaps, 0);
+    }
   };
   const leave = (e) => {
     if (e.pointerType === "mouse") {
@@ -433,8 +458,7 @@ function bindInk(el, kind = "cta") {
   };
   const down = (e) => {
     if (e.button !== 0) return;
-    if (e.pointerType === "mouse") armMaps();
-    else setTimeout(armMaps, 0);
+    b.armMap();
     const p = P(e);
     b.pressT0 = now();
     b.downPt = p;
@@ -470,7 +494,7 @@ function bindInk(el, kind = "cta") {
   };
   const focus = () => {
     if (el.matches(":focus-visible")) {
-      armMaps();
+      b.armMap();
       measure(b);
       flood(b, { x: b.w / 2, y: b.h / 2 });
     }
@@ -525,6 +549,7 @@ function bindInk(el, kind = "cta") {
     el.removeEventListener("blur", blur);
     el.removeEventListener("keydown", kd);
     el.removeEventListener("keyup", ku);
+    resetButtonVisuals(b);
     const i = btns.indexOf(b);
     if (i >= 0) btns.splice(i, 1);
     f.remove();

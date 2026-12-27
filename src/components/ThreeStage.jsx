@@ -24,19 +24,19 @@ export function setUnifiedLenis(lenis) {
 }
 
 const PALETTES = {
-  HERO: { bg: '#3B28FF', glass: 0x67e8f9, plastic: 0xff6b00, metal: 0xf8fafc, rim: 0xc7d2fe, restYaw: 0.24, restPitch: 0.12 },
+  HERO: { bg: '#FF4D2E', glass: 0xa5f3fc, plastic: 0x18181b, metal: 0xf8fafc, rim: 0xffedd5, restYaw: 0.24, restPitch: 0.12 },
   IPOS: { bg: '#1D4ED8', glass: 0x7dd3fc, plastic: 0xff7a00, metal: 0xffd166, rim: 0xbae6fd, restYaw: 0.14, restPitch: 0.12 },
   RE:   { bg: '#059669', glass: 0xa7f3d0, plastic: 0xff5e3a, metal: 0xffe082, rim: 0xd1fae5, restYaw: 0.44, restPitch: 0.14 },
   ELI5: { bg: '#EA580C', glass: 0xfef08a, plastic: 0x2563eb, metal: 0xf1f5f9, rim: 0xffedd5, restYaw: 0.18, restPitch: 0.08 },
-  TLDR: { bg: '#C026D3', glass: 0xf5d0fe, plastic: 0xfacc15, metal: 0xf8fafc, rim: 0xfae8ff, restYaw: 0.24, restPitch: 0.10 },
-  TOC:  { bg: '#0284C7', glass: 0xa5f3fc, plastic: 0xf97316, metal: 0xf8fafc, rim: 0xe0f2fe, restYaw: 0.30, restPitch: 0.08 },
+  TLDR: { bg: '#B81FA8', glass: 0xf5d0fe, plastic: 0xfacc15, metal: 0xf8fafc, rim: 0xfae8ff, restYaw: 0.24, restPitch: 0.10 },
+  TOC:  { bg: '#0F766E', glass: 0x99f6e4, plastic: 0xfb923c, metal: 0xf8fafc, rim: 0xccfbf1, restYaw: 0.30, restPitch: 0.08 },
   WDYM: { bg: '#E11D48', glass: 0xfecdd3, plastic: 0x06b6d4, metal: 0xffd166, rim: 0xffe4e6, restYaw: 0.18, restPitch: 0.08 },
-  RCA:  { bg: '#DC2626', glass: 0xfed7aa, plastic: 0x4f46e5, metal: 0xffe082, rim: 0xfee2e2, restYaw: 0.16, restPitch: 0.10 },
-  MCDA: { bg: '#2563EB', glass: 0xbae6fd, plastic: 0xf59e0b, metal: 0xffe58f, rim: 0xdbeafe, restYaw: -0.18, restPitch: 0.08 },
-  SOTA: { bg: '#0D9488', glass: 0x99f6e4, plastic: 0xfb7185, metal: 0xffd166, rim: 0xccfbf1, restYaw: 0.16, restPitch: 0.08 },
-  OKR:  { bg: '#D97706', glass: 0xfef9c3, plastic: 0x7c3aed, metal: 0xf8fafc, rim: 0xfef3c7, restYaw: 0.46, restPitch: 0.12 },
-  ADR:  { bg: '#7C3AED', glass: 0xddd6fe, plastic: 0x10b981, metal: 0xffd166, rim: 0xede9fe, restYaw: 0.16, restPitch: 0.08 },
-  PRD:  { bg: '#0EA5E9', glass: 0xe0f2fe, plastic: 0xec4899, metal: 0xffe082, rim: 0xe0f2fe, restYaw: -0.32, restPitch: 0.10 }
+  RCA:  { bg: '#B91C1C', glass: 0xfed7aa, plastic: 0x4f46e5, metal: 0xffe082, rim: 0xfee2e2, restYaw: 0.16, restPitch: 0.10 },
+  MCDA: { bg: '#4338CA', glass: 0xc7d2fe, plastic: 0xf59e0b, metal: 0xffe58f, rim: 0xe0e7ff, restYaw: -0.18, restPitch: 0.08 },
+  SOTA: { bg: '#0E7490', glass: 0xa5f3fc, plastic: 0xfb7185, metal: 0xffd166, rim: 0xcffafe, restYaw: 0.16, restPitch: 0.08 },
+  OKR:  { bg: '#C26B00', glass: 0xfef9c3, plastic: 0x7c3aed, metal: 0xf8fafc, rim: 0xfef3c7, restYaw: 0.46, restPitch: 0.12 },
+  ADR:  { bg: '#6D28D9', glass: 0xddd6fe, plastic: 0x10b981, metal: 0xffd166, rim: 0xede9fe, restYaw: 0.16, restPitch: 0.08 },
+  PRD:  { bg: '#0284C7', glass: 0xe0f2fe, plastic: 0xec4899, metal: 0xffe082, rim: 0xe0f2fe, restYaw: -0.32, restPitch: 0.10 }
 };
 
 function makePBRSet(pal) {
