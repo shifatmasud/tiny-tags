@@ -103,3 +103,12 @@ export function TinyTagsMark({ size = 18 }) {
     </svg>
   );
 }
+
+export function IconBag({ size = 16 }) {
+  return (
+    <svg {...base} width={size} height={size}>
+      <path d="M40 88h176l12 128a12 12 0 0 1-12 12H40a12 12 0 0 1-12-12z" />
+      <path d="M88 88V68a40 40 0 0 1 80 0v20" />
+    </svg>
+  );
+}

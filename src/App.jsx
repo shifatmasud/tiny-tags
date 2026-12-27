@@ -21,9 +21,8 @@ import {
   IconCheck,
   IconPlus,
   IconX,
-  IconSpeakerOn,
-  IconSpeakerOff,
   IconSearch,
+  IconBag,
   TinyTagsMark
 } from './components/Icons.jsx';
 
@@ -56,7 +55,6 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState(['WDYM', 'IPOS']);
   const [topic, setTopic] = useState('');
   const [openTagId, setOpenTagId] = useState(null);
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [toastMsg, setToastMsg] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
@@ -129,21 +127,17 @@ export default function App() {
     });
   };
 
-  const toggleSound = () => {
-    const next = !soundEnabled;
-    Sound.enabled = next;
-    setSoundEnabled(next);
-    if (next) Sound.tap();
-    showToast(next ? 'UI sounds on' : 'UI sounds muted');
-  };
-
   const toggleSelected = (id) => {
+    const tagObj = TAGS.find((item) => item.id === id);
+    const label = tagObj ? tagObj.tag : id;
     setSelectedIds((prev) => {
       if (prev.includes(id)) {
         Sound.deselect();
+        showToast(`Removed ${label} from bag`);
         return prev.filter((item) => item !== id);
       }
       Sound.select();
+      showToast(`Added ${label} to bag`);
       return [...prev, id];
     });
   };
@@ -207,25 +201,20 @@ export default function App() {
             <span>Tiny Tags</span>
           </a>
           <nav className="header-nav" aria-label="Primary">
-            <a href="#builder" className="pill-btn pill-btn-sm pill-black t-label">
+            <motion.a
+              key={selectedIds.length}
+              href="#bag"
+              className="pill-btn pill-btn-sm pill-black t-label"
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+            >
+              <IconBag size={14} />
               <TextSwap
-                text={`Builder · ${selectedIds.length}`}
+                text={`Bag · ${selectedIds.length}`}
                 bg="var(--black)"
               />
-            </a>
-            <button
-              type="button"
-              className="pill-btn pill-btn-icon pill-surface"
-              onClick={toggleSound}
-              aria-pressed={soundEnabled}
-              aria-label={
-                soundEnabled
-                  ? 'Calm UI sounds enabled. Click to mute.'
-                  : 'Calm UI sounds muted. Click to enable.'
-              }
-            >
-              {soundEnabled ? <IconSpeakerOn /> : <IconSpeakerOff />}
-            </button>
+            </motion.a>
           </nav>
         </div>
         <div className="scroll-progress-track" aria-hidden="true">
@@ -244,48 +233,36 @@ export default function App() {
               <h1 id="hero-heading" className="t-headline-hero">
                 <span className="mask-slot">
                   <motion.span
-                    style={{ display: 'block' }}
+                    style={{ display: 'block', willChange: 'transform' }}
                     initial={{ y: '115%' }}
                     animate={{ y: '0%' }}
-                    transition={{ ...SPRING_PANEL, delay: 0.04 }}
+                    transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
                   >
-                    SMALL TAGS.
+                    SMALL TAGS
                   </motion.span>
                 </span>
                 <span className="mask-slot">
                   <motion.span
-                    style={{ display: 'block' }}
+                    style={{ display: 'block', willChange: 'transform' }}
                     initial={{ y: '115%' }}
                     animate={{ y: '0%' }}
-                    transition={{ ...SPRING_PANEL, delay: 0.12 }}
+                    transition={{ duration: 0.76, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}
                   >
-                    CLEARER INSTRUCTIONS.
+                    CLEARER INSTRUCTIONS
                   </motion.span>
                 </span>
               </h1>
               <div className="mask-slot">
                 <motion.p
                   className="t-paragraph hero-sub"
+                  style={{ willChange: 'transform' }}
                   initial={{ y: '115%' }}
                   animate={{ y: '0%' }}
-                  transition={{ ...SPRING_PANEL, delay: 0.2 }}
+                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1], delay: 0.28 }}
                 >
-                  Twelve visual shorthand tags that guide how AI
-                  understands, diagnoses, decides, and builds.
+                  Twelve reusable prompt tags you can add to your
+                  bag, combine, and copy in one click.
                 </motion.p>
-              </div>
-              <div className="hero-actions">
-                <span className="mask-slot">
-                  <motion.a
-                    href="#catalog"
-                    className="pill-btn pill-black t-label"
-                    initial={{ y: '115%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ ...SPRING_PANEL, delay: 0.28 }}
-                  >
-                    Explore 12 tags
-                  </motion.a>
-                </span>
               </div>
             </div>
 
@@ -424,7 +401,7 @@ export default function App() {
                                 <IconPlus size={14} />
                               )}
                               <TextSwap
-                                text={isSelected ? 'In builder' : 'Add'}
+                                text={isSelected ? 'In bag' : 'Add to bag'}
                                 bg={isSelected ? 'var(--black)' : 'var(--surface)'}
                               />
                             </button>
@@ -464,22 +441,22 @@ export default function App() {
         {/* Prompt Builder — Full-Bleed Dark Monochrome Band */}
         <section
           className="builder-section dark-surface"
-          id="builder"
-          aria-labelledby="builder-heading"
+          id="bag"
+          aria-labelledby="bag-heading"
         >
           <div className="container">
             <div className="builder-panel">
               <div className="builder-head">
-                <h2 id="builder-heading" className="t-headline-section">
-                  Combine tags into one prompt
+                <h2 id="bag-heading" className="t-headline-section">
+                  Your tag bag
                 </h2>
                 <p className="t-paragraph builder-sub">
-                  Chain tags in sequence, add your topic, and
-                  copy one clean prompt.
+                  Review your selected tags, add your topic, and
+                  copy one ready prompt.
                 </p>
               </div>
 
-              <div className="preset-row" aria-label="Quick prompt presets">
+              <div className="preset-row" aria-label="Quick tag bundles">
                 {PRESETS.map((preset) => (
                   <button
                     key={preset.label}
@@ -501,7 +478,7 @@ export default function App() {
                   <div className="pipeline-mask" aria-label="Selected tag sequence">
                     {selectedIds.length === 0 ? (
                       <span className="t-label pipeline-empty">
-                        Select tags above or choose a preset to begin.
+                        Your bag is empty — add tags above or pick a bundle.
                       </span>
                     ) : (
                       <AnimatePresence initial={false}>
@@ -567,7 +544,7 @@ export default function App() {
                         setTopic('');
                       }}
                     >
-                      Clear
+                      Clear bag
                     </button>
                     <button
                       type="button"
@@ -586,7 +563,7 @@ export default function App() {
                         text={
                           copiedId === 'builder'
                             ? 'Copied prompt'
-                            : 'Copy combined prompt'
+                            : 'Copy prompt'
                         }
                         bg="var(--white)"
                       />
@@ -696,8 +673,8 @@ export default function App() {
                       <TextSwap
                         text={
                           selectedIds.includes(openTag.id)
-                            ? 'In builder'
-                            : 'Add to builder'
+                            ? 'In bag'
+                            : 'Add to bag'
                         }
                         bg="var(--surface)"
                       />

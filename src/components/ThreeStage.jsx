@@ -543,28 +543,38 @@ function getSharedEngine() {
     const t = clock.getElapsedTime();
     const isModalMode = document.body.dataset.modalOpen === 'true';
 
-    stageRegistry.forEach((item) => {
-      if (isModalMode && !item.isModal && item.hasFirstFrame) return;
-      if (!isModalMode && item.isModal) return;
-      if (!item.canvas) return;
+    // Stagger uninitialized WebGL2 scenes: compile at most 1 new scene per frame (Hero -> Modal -> visible)
+    let compiledThisFrame = false;
+    const items = Array.from(stageRegistry.values()).sort((a, b) => {
+      const pa = a.isHero ? 0 : a.isModal ? 1 : a.isVisible ? 2 : 3;
+      const pb = b.isHero ? 0 : b.isModal ? 1 : b.isVisible ? 2 : 3;
+      return pa - pb;
+    });
+
+    for (const item of items) {
+      if (isModalMode && !item.isModal && item.hasFirstFrame) continue;
+      if (!isModalMode && item.isModal) continue;
+      if (!item.canvas) continue;
 
       if (!item.hasFirstFrame) {
+        if (compiledThisFrame) continue;
         renderSlot(item, t);
         item.lastRender = now;
-        return;
+        compiledThisFrame = true;
+        continue;
       }
 
-      if (observer && !item.isVisible && !item.isModal) return;
+      if (observer && !item.isVisible && !item.isModal) continue;
 
       const isActive = item.isInteracting ||
         Math.abs(item.targetX - item.curX) > 0.004 ||
         Math.abs(item.targetY - item.curY) > 0.004;
       const minInterval = isActive || item.isHero || item.isModal ? 16 : 33;
-      if (now - (item.lastRender || 0) < minInterval) return;
+      if (now - (item.lastRender || 0) < minInterval) continue;
 
       renderSlot(item, t);
       item.lastRender = now;
-    });
+    }
   };
   requestAnimationFrame(tick);
 
@@ -590,9 +600,8 @@ export function TagStage3D({
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
 
-    const engine = getSharedEngine();
     const bitmapCtx = canvas.getContext ? canvas.getContext('bitmaprenderer') : null;
-    if (!engine || !bitmapCtx) return undefined;
+    if (!bitmapCtx) return undefined;
 
     const id = nextStageId++;
     const entry = {
@@ -615,11 +624,30 @@ export function TagStage3D({
     canvas.dataset.stageId = String(id);
     regRef.current = entry;
     stageRegistry.set(id, entry);
-    if (engine.observer) engine.observer.observe(canvas);
-    engine.renderSlot(entry, engine.clock.getElapsedTime());
+
+    let disposed = false;
+    let rafId = 0;
+    let timerId = 0;
+    let attachedObserver = null;
+
+    // Defer WebGL2 engine boot past Frame 1 so Hero masked slide-up animates smoothly at 60fps
+    rafId = requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        if (disposed) return;
+        const engine = getSharedEngine();
+        if (!engine) return;
+        attachedObserver = engine.observer;
+        if (attachedObserver && canvas) attachedObserver.observe(canvas);
+        // Only render immediately for modal specimens; Hero & cards stagger cleanly in tick()
+        if (isModal) engine.renderSlot(entry, engine.clock.getElapsedTime());
+      }, isHero || isModal ? 0 : 120);
+    });
 
     return () => {
-      if (engine.observer) engine.observer.unobserve(canvas);
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (timerId) window.clearTimeout(timerId);
+      if (attachedObserver && canvas) attachedObserver.unobserve(canvas);
       stageRegistry.delete(id);
     };
   }, [tagId, isHero, isModal]);
