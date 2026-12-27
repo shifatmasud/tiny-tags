@@ -12,7 +12,6 @@ import {
   buildCombinedPrompt
 } from './data/tags.js';
 import { Sound } from './sound/sound.js';
-import { TextSwap } from './components/TextSwap.jsx';
 import { InkButton } from './components/InkButton.jsx';
 import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
@@ -227,16 +226,8 @@ export default function App() {
               sm
               aria-label={`Shopping bag, ${selectedIds.length} tags selected`}
             >
-              <motion.span
-                key={selectedIds.length}
-                style={{ display: 'inline-flex', alignItems: 'center' }}
-                initial={{ scale: 0.82 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 460, damping: 22 }}
-              >
-                <IconBag size={15} />
-              </motion.span>
-              <TextSwap text={String(selectedIds.length)} />
+              <IconBag size={15} />
+              <span>{selectedIds.length}</span>
             </InkButton>
           </nav>
         </div>
@@ -265,7 +256,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Filter + Search — SOTA Dual-Layer clip-path Filter Chips */}
+        {/* Filter + Search — SOTA Dual-Layer clip-path Filter Chips (from/to only) */}
         <section
           className="toolbar-section"
           id="catalog"
@@ -289,15 +280,15 @@ export default function App() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
-                <button
-                  type="button"
-                  className="pill-btn-icon"
-                  style={{ minWidth: 28, minHeight: 28 }}
+                <InkButton
+                  icon
+                  noRoll
+                  className="search-clear-btn"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
                 >
-                  <IconX size={14} />
-                </button>
+                  <IconX size={13} />
+                </InkButton>
               )}
             </div>
           </div>
@@ -315,7 +306,6 @@ export default function App() {
                 <AnimatePresence mode="popLayout">
                   {filteredTags.map((tag) => {
                     const isSelected = selectedIds.includes(tag.id);
-                    const isCopied = copiedId === tag.id;
                     return (
                       <motion.article
                         key={tag.id}
@@ -339,11 +329,9 @@ export default function App() {
                           </div>
                           <div className="P tag-meaning">{tag.meaning}</div>
                           <div className="tag-card-actions">
-                            <button
-                              type="button"
-                              className={`pill-btn tag-cta-primary L ${
-                                isSelected ? 'pill-surface' : 'pill-black'
-                              }`}
+                            <InkButton
+                              sm
+                              full
                               aria-pressed={isSelected}
                               onClick={() => toggleSelected(tag.id)}
                             >
@@ -352,30 +340,8 @@ export default function App() {
                               ) : (
                                 <IconPlus size={14} />
                               )}
-                              <TextSwap
-                                text={isSelected ? 'In bag' : 'Add to bag'}
-                              />
-                            </button>
-
-                            <button
-                              type="button"
-                              className="pill-btn tag-cta-icon"
-                              aria-label={isCopied ? `Copied ${tag.tag} prompt` : `Copy ${tag.tag} prompt`}
-                              title={isCopied ? 'Copied' : 'Copy prompt'}
-                              onClick={() =>
-                                handleCopy(
-                                  tag.prompt,
-                                  `Copied ${tag.tag} prompt`,
-                                  tag.id
-                                )
-                              }
-                            >
-                              {isCopied ? (
-                                <IconCheck size={15} />
-                              ) : (
-                                <IconCopy size={15} />
-                              )}
-                            </button>
+                              <span>{isSelected ? 'In bag' : 'Add to bag'}</span>
+                            </InkButton>
                           </div>
                         </div>
                       </motion.article>
@@ -412,18 +378,18 @@ export default function App() {
 
               <div className="preset-row" aria-label="Quick tag bundles">
                 {PRESETS.map((preset) => (
-                  <button
+                  <InkButton
                     key={preset.label}
-                    type="button"
-                    className="pill-btn pill-btn-sm pill-dark L"
+                    sm
+                    light
                     onClick={() => {
                       Sound.select();
                       setSelectedIds(preset.ids);
                       showToast(`Loaded preset: ${preset.label}`);
                     }}
                   >
-                    {preset.label}
-                  </button>
+                    <span>{preset.label}</span>
+                  </InkButton>
                 ))}
               </div>
 
@@ -488,9 +454,9 @@ export default function App() {
                       'Your combined multi-step instruction will appear here.'}
                   </pre>
                   <div className="builder-actions">
-                    <button
-                      type="button"
-                      className="pill-btn pill-btn-sm pill-dark L"
+                    <InkButton
+                      sm
+                      light
                       disabled={selectedIds.length === 0}
                       onClick={() => {
                         Sound.deselect();
@@ -498,8 +464,8 @@ export default function App() {
                         setTopic('');
                       }}
                     >
-                      Clear bag
-                    </button>
+                      <span>Clear bag</span>
+                    </InkButton>
                     <InkButton
                       light
                       disabled={!combinedPrompt}
@@ -512,13 +478,11 @@ export default function App() {
                       ) : (
                         <IconCopy size={16} />
                       )}
-                      <TextSwap
-                        text={
-                          copiedId === 'builder'
-                            ? 'Copied prompt'
-                            : 'Copy prompt'
-                        }
-                      />
+                      <span>
+                        {copiedId === 'builder'
+                          ? 'Copied prompt'
+                          : 'Copy prompt'}
+                      </span>
                     </InkButton>
                   </div>
                 </div>
@@ -578,15 +542,15 @@ export default function App() {
                         {openTag.meaning}
                       </div>
                     </div>
-                    <button
+                    <InkButton
                       ref={modalCloseBtnRef}
-                      type="button"
-                      className="pill-btn pill-btn-icon pill-surface"
+                      icon
+                      noRoll
                       onClick={closeModal}
                       aria-label="Close inspector"
                     >
                       <IconX size={16} />
-                    </button>
+                    </InkButton>
                   </div>
 
                   <p className="P">{openTag.explanation}</p>
@@ -608,27 +572,29 @@ export default function App() {
                         )
                       }
                     >
-                      <IconCopy size={15} />
-                      <span>Copy prompt</span>
+                      {copiedId === `modal-${openTag.id}` ? (
+                        <IconCheck size={15} />
+                      ) : (
+                        <IconCopy size={15} />
+                      )}
+                      <span>
+                        {copiedId === `modal-${openTag.id}`
+                          ? 'Copied prompt'
+                          : 'Copy prompt'}
+                      </span>
                     </InkButton>
-                    <button
-                      type="button"
-                      className="pill-btn pill-surface L"
-                      onClick={() => toggleSelected(openTag.id)}
-                    >
+                    <InkButton onClick={() => toggleSelected(openTag.id)}>
                       {selectedIds.includes(openTag.id) ? (
                         <IconCheck size={15} />
                       ) : (
                         <IconPlus size={15} />
                       )}
-                      <TextSwap
-                        text={
-                          selectedIds.includes(openTag.id)
-                            ? 'In bag'
-                            : 'Add to bag'
-                        }
-                      />
-                    </button>
+                      <span>
+                        {selectedIds.includes(openTag.id)
+                          ? 'In bag'
+                          : 'Add to bag'}
+                      </span>
+                    </InkButton>
                   </div>
                 </div>
               </motion.div>

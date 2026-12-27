@@ -2,11 +2,14 @@ import { useEffect, useRef } from 'react';
 import { bindInk } from './inkButton.js';
 
 export function InkButton({
+  ref: externalRef,
   as = 'button',
   href,
   type = 'button',
   sm = false,
   light = false,
+  icon = false,
+  full = false,
   noRoll = false,
   disabled = false,
   className = '',
@@ -15,10 +18,19 @@ export function InkButton({
   children,
   ...rest
 }) {
-  const ref = useRef(null);
+  const internalRef = useRef(null);
+
+  const setRefs = (node) => {
+    internalRef.current = node;
+    if (typeof externalRef === 'function') {
+      externalRef(node);
+    } else if (externalRef && typeof externalRef === 'object') {
+      externalRef.current = node;
+    }
+  };
 
   useEffect(() => {
-    const el = ref.current;
+    const el = internalRef.current;
     if (!el || disabled) return undefined;
     const unbind = bindInk(el, kind);
     return () => {
@@ -32,6 +44,8 @@ export function InkButton({
     'L',
     sm ? 'pill--ink-sm' : '',
     light ? 'pill--ink-light' : '',
+    icon ? 'pill--ink-icon' : '',
+    full ? 'pill--ink-full' : '',
     className,
   ]
     .filter(Boolean)
@@ -63,7 +77,7 @@ export function InkButton({
   if (as === 'a') {
     return (
       <a
-        ref={ref}
+        ref={setRefs}
         href={href}
         className={cls}
         data-no-roll={noRoll ? '' : undefined}
@@ -77,7 +91,7 @@ export function InkButton({
 
   return (
     <button
-      ref={ref}
+      ref={setRefs}
       type={type}
       className={cls}
       disabled={disabled}

@@ -421,17 +421,11 @@ button {
   background: var(--surface);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  overflow: hidden;
-  transition: color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-pill:hover {
   color: var(--ink-primary);
-}
-
-.filter-pill.is-active,
-.filter-pill.is-active:hover {
-  color: var(--white);
 }
 
 .filter-pill-hover {
@@ -443,21 +437,32 @@ button {
   pointer-events: none;
 }
 
-.filter-pill-active-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r-pill);
-  background: var(--black);
-  z-index: 1;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
 .filter-pill-label {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
+}
+
+.filter-track-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.filter-track-overlay.is-ready {
+  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-pill-active-clone {
+  background: var(--black);
+  color: var(--white);
+}
+
+.filter-pill-hidden-clone {
+  visibility: hidden;
 }
 
 .search-wrap {
@@ -899,7 +904,7 @@ button {
   contain-intrinsic-size: auto 680px;
 }
 
-/* Ported from cost-of-design: .pill--ink ink-flood button & heights */
+/* Unified cost-of-design InkButton styled strictly with Tiny Tags design tokens */
 .pill--ink {
   position: relative;
   isolation: isolate;
@@ -907,13 +912,16 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 58px;
-  padding: 0 30px;
-  gap: 12px;
+  height: 48px;
+  padding: 0 var(--space-6);
+  gap: var(--space-2);
   border-radius: var(--r-pill);
-  font: 600 18px/1 var(--font);
-  color: #fff;
-  background: #121315;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-on-dark);
+  background: var(--black);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -922,14 +930,32 @@ button {
 }
 
 .pill--ink-sm {
-  height: 44px;
-  padding: 0 20px;
-  gap: 8px;
+  height: 40px;
+  padding: 0 var(--space-5);
+  gap: var(--space-2);
   font-size: 14px;
 }
 
+.pill--ink-full {
+  width: 100%;
+}
+
+.pill--ink-icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  gap: 0;
+}
+
+.search-clear-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+
 .pill--ink:focus-visible {
-  outline: 2px solid #121315;
+  outline: 2px solid var(--black);
   outline-offset: 4px;
 }
 
@@ -963,7 +989,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   white-space: nowrap;
 }
 
@@ -977,30 +1003,35 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 0 30px;
-  background: #fff;
-  color: #121315;
+  gap: var(--space-2);
+  padding: 0 var(--space-6);
+  background: var(--surface);
+  color: var(--ink-primary);
   border-radius: inherit;
 }
 
 .pill--ink-sm .ink {
-  padding: 0 20px;
-  gap: 8px;
+  padding: 0 var(--space-5);
+  gap: var(--space-2);
+}
+
+.pill--ink-icon .ink {
+  padding: 0;
+  gap: 0;
 }
 
 .pill--ink-light {
-  background: #fff;
-  color: #121315;
+  background: var(--white);
+  color: var(--ink-primary);
 }
 
 .pill--ink-light .ink {
-  background: #121315;
-  color: #fff;
+  background: var(--surface-dark-2);
+  color: var(--ink-on-dark);
 }
 
 .pill--ink-light:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--white);
 }
 
 .pill--ink:disabled {
