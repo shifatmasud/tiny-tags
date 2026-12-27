@@ -1,0 +1,2179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Tags — Small tags. Clearer instructions.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FAFAFA;
+      --surface-subtle: #F4F4F4;
+      --surface-hover: #EFEFEF;
+      --ink: #0A0A0A;
+      --ink-secondary: #525252;
+      --ink-muted: #636363;
+      --border: #E8E8E8;
+      --border-strong: #CCCCCC;
+      --accent: #D9481E;
+      --success: #157347;
+      --success-soft: #EDF7F1;
+      --focus-ring: #0A0A0A;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --space-16: 64px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Skip link for keyboard accessibility */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 100;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 16px;
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Focus styles */
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 var(--space-5);
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: var(--space-4);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+      background-color: var(--surface-subtle);
+    }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .nav-badge[hidden] {
+      display: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding: var(--space-12) 0 var(--space-8);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 var(--space-3);
+    }
+
+    .hero-title {
+      margin: 0 0 var(--space-3);
+      font-size: clamp(2.125rem, 4.6vw, 3.25rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      max-width: 18ch;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 var(--space-5);
+      font-size: clamp(1.0625rem, 1.8vw, 1.1875rem);
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+      font-weight: 400;
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .modifier-note {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 60ch;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .modifier-note svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--ink-muted);
+    }
+
+    .modifier-note strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-left: auto;
+    }
+
+    /* Controls Toolbar (Search + Categories) */
+    .controls-section {
+      padding: var(--space-2) 0 var(--space-5);
+      scroll-margin-top: 64px;
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 480px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 44px 0 42px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:hover {
+      border-color: var(--border-strong);
+    }
+
+    .search-input:focus {
+      background: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .search-input:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 1px;
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: var(--radius-sm);
+    }
+
+    .search-clear:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .search-clear[hidden] {
+      display: none;
+    }
+
+    .results-status {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .filter-pill .pill-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .filter-pill[aria-pressed="true"] .pill-count {
+      color: #D4D4D4;
+    }
+
+    /* Tag Groups & Grid */
+    .reference-section {
+      padding: var(--space-3) 0 var(--space-16);
+    }
+
+    .tag-group {
+      margin-bottom: var(--space-12);
+    }
+
+    .tag-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+      flex-wrap: wrap;
+    }
+
+    .group-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .group-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .group-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .group-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .tag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    /* Tag Card */
+    .tag-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tag-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tag-card.is-selected {
+      border-color: var(--ink);
+      background: var(--bg);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .tag-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .tag-code {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .tag-group-badge {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .card-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 10px;
+    }
+
+    .btn-md {
+      height: 40px;
+      padding: 0 16px;
+      font-size: 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: #242424;
+      border-color: #242424;
+    }
+
+    .btn-primary:disabled,
+    .btn-ghost:disabled {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    .btn-add {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .btn-add:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .btn-add[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn.is-copied {
+      background: var(--success-soft) !important;
+      border-color: var(--success) !important;
+      color: var(--success) !important;
+    }
+
+    .tag-meaning {
+      margin: 0 0 var(--space-3);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .tag-desc {
+      margin: 0 0 var(--space-4);
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .tag-use-when {
+      margin: 0 0 var(--space-5);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .micro-label {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-right: 6px;
+    }
+
+    .prompt-box {
+      margin-top: auto;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .prompt-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .prompt-text {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #242424;
+      word-break: break-word;
+    }
+
+    .prompt-placeholder {
+      color: var(--ink);
+      background: #E8E8E8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-16) var(--space-6);
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    .empty-title {
+      margin: 0 0 var(--space-2);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .empty-desc {
+      margin: 0 auto var(--space-5);
+      max-width: 44ch;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+    }
+
+    .empty-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: var(--space-5);
+    }
+
+    .suggestion-chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .suggestion-chip:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* Prompt Builder Section */
+    .builder-section {
+      padding: var(--space-10) 0 var(--space-16);
+      scroll-margin-top: 64px;
+    }
+
+    .builder-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+    }
+
+    .builder-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+
+    .builder-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .builder-subtitle {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 56ch;
+    }
+
+    .builder-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: var(--space-6);
+    }
+
+    .preset-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    .builder-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: var(--space-2);
+    }
+
+    .builder-tag-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .picker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: all 0.15s ease;
+    }
+
+    .picker-chip:hover {
+      border-color: var(--ink);
+    }
+
+    .picker-chip[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .picker-chip .chip-order {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #D4D4D4;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .text-input:focus {
+      border-color: var(--ink);
+    }
+
+    .text-input:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 1px;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+      width: fit-content;
+      max-width: 100%;
+    }
+
+    .segment-btn {
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .segment-btn:hover {
+      color: var(--ink);
+    }
+
+    .segment-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Builder Output Panel */
+    .output-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .selected-sequence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+    }
+
+    .seq-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 6px 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .seq-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 0;
+    }
+
+    .seq-remove:hover {
+      background: var(--border);
+      color: var(--ink);
+    }
+
+    .composed-preview {
+      margin: 0;
+      padding: var(--space-4);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 140px;
+    }
+
+    .composed-preview.is-empty {
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .output-actions .btn-clear-text {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .output-actions .btn-clear-text:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    /* About / Principles Footer */
+    .about-section {
+      padding: var(--space-10) 0 var(--space-16);
+      border-top: 1px solid var(--border);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    .about-heading {
+      margin: 0 0 var(--space-2);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .about-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 58ch;
+    }
+
+    .shortcuts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      justify-content: flex-end;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .shortcut-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    /* Floating Builder Dock */
+    .floating-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 8px 16px;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      max-width: calc(100vw - 32px);
+    }
+
+    .floating-dock[hidden] {
+      display: none;
+    }
+
+    .dock-tags {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: #E0E0E0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 240px;
+    }
+
+    .dock-btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      background: #E8E8E8;
+    }
+
+    /* Live Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .tag-grid {
+        grid-template-columns: 1fr;
+      }
+      .builder-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-5);
+      }
+      .shortcuts-list {
+        justify-content: flex-start;
+      }
+      .hero-actions {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 var(--space-4);
+      }
+      .hero {
+        padding: var(--space-8) 0 var(--space-6);
+      }
+      .brand-count {
+        display: none;
+      }
+      .nav-link {
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+      .tag-card {
+        padding: var(--space-5);
+      }
+      .card-top {
+        flex-wrap: wrap;
+        row-gap: 10px;
+      }
+      .builder-shell {
+        padding: var(--space-5);
+      }
+      .results-status {
+        margin-left: 0;
+        width: 100%;
+      }
+      .search-kbd {
+        display: none;
+      }
+      .segment-btn {
+        padding: 0 10px;
+        font-size: 12.5px;
+      }
+      .output-actions .btn {
+        flex: 1 1 auto;
+      }
+      .output-actions .btn-clear-text {
+        margin-left: 0;
+      }
+      .floating-dock {
+        left: 12px;
+        right: 12px;
+        bottom: 14px;
+        transform: none;
+        width: auto;
+        max-width: none;
+        justify-content: space-between;
+      }
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 20px;
+        justify-content: center;
+      }
+      body.has-dock .toast {
+        bottom: 72px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .nav-prompt-prefix {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#reference" class="skip-link">Skip to tag reference</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Tiny Tags home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Tiny Tags</span>
+        <span class="brand-count">12</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#reference" class="nav-link">Reference</a>
+        <a href="#builder" class="nav-link">
+          <span><span class="nav-prompt-prefix">Prompt </span>Builder</span>
+          <span id="nav-builder-badge" class="nav-badge" hidden>0</span>
+        </a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <p class="hero-eyebrow">Prompt Vocabulary · 12 Compact Tags</p>
+        <h1 class="hero-title">Small tags. Clearer instructions.</h1>
+        <p class="hero-subtitle">A compact vocabulary for directing how AI understands, evaluates, plans, and produces.</p>
+        <div class="hero-meta-row">
+          <div class="modifier-note" role="note">
+            <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="128" cy="128" r="96"></circle>
+              <line x1="128" y1="120" x2="128" y2="176"></line>
+              <circle cx="128" cy="84" r="6" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span><strong>Reusable prompt modifiers, not magic commands.</strong> These tags aren’t built-in syntax or universal model codes—they’re shared mental models that give any AI clear structure in a few characters.</span>
+          </div>
+          <div class="hero-actions">
+            <a href="#builder" class="btn btn-md btn-primary">
+              <span>Build a prompt</span>
+              <svg width="15" height="15" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="40" y1="128" x2="216" y2="128"></line>
+                <polyline points="144 56 216 128 144 200"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reference" class="controls-section" aria-label="Search and filter tags">
+      <div class="container">
+        <div class="controls-stack">
+          <div class="search-row">
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="116" cy="116" r="84"></circle>
+                  <line x1="175.4" y1="175.4" x2="224" y2="224"></line>
+                </svg>
+              </span>
+              <label for="tag-search" class="sr-only">Search tags by name, meaning, or purpose</label>
+              <input
+                id="tag-search"
+                type="search"
+                class="search-input"
+                placeholder="Search by tag, meaning, or use case..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <span id="search-kbd" class="search-kbd" aria-hidden="true">/</span>
+              <button id="search-clear" type="button" class="search-clear" aria-label="Clear search" hidden>
+                <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="200" y1="56" x2="56" y2="200"></line>
+                  <line x1="200" y1="200" x2="56" y2="56"></line>
+                </svg>
+              </button>
+            </div>
+            <div id="results-status" class="results-status" aria-live="polite">Showing 12 of 12 tags</div>
+          </div>
+
+          <div id="category-filters" class="filter-pills" role="group" aria-label="Filter by category"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="main-content" class="reference-section" aria-label="Tag reference list">
+      <div class="container">
+        <div id="tag-groups-container"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <h2 class="empty-title">No matching tags</h2>
+          <p id="empty-desc" class="empty-desc">Try searching by a broader purpose or pick one of these common starting points.</p>
+          <div class="empty-suggestions">
+            <button type="button" class="suggestion-chip" data-suggest="decision">decision</button>
+            <button type="button" class="suggestion-chip" data-suggest="root cause">root cause</button>
+            <button type="button" class="suggestion-chip" data-suggest="summary">summary</button>
+            <button type="button" class="suggestion-chip" data-suggest="architecture">architecture</button>
+            <button type="button" class="suggestion-chip" data-suggest="requirements">requirements</button>
+          </div>
+          <button id="reset-filters-btn" type="button" class="btn btn-md btn-primary">Reset search &amp; filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="builder" class="builder-section" aria-labelledby="builder-heading">
+      <div class="container">
+        <div class="builder-shell">
+          <div class="builder-header">
+            <div>
+              <h2 id="builder-heading" class="builder-title">Build a prompt</h2>
+              <p class="builder-subtitle">Combine multiple tags into a single structured instruction. Select tags in the order you want the AI to think.</p>
+            </div>
+          </div>
+
+          <div class="builder-presets" role="group" aria-label="Quick prompt combinations">
+            <span class="preset-label">Try a combo</span>
+            <button type="button" class="preset-btn" data-preset="RCA,ADR">Diagnose &amp; Document (RCA + ADR)</button>
+            <button type="button" class="preset-btn" data-preset="SOTA,MCDA,OKR">Strategy Brief (SOTA + MCDA + OKR)</button>
+            <button type="button" class="preset-btn" data-preset="ELI5,TOC,PRD">Clarify &amp; Spec (ELI5 + TOC + PRD)</button>
+            <button type="button" class="preset-btn" data-preset="WDYM,IPOS,TL;DR">Untangle Workflow (WDYM + IPOS + TL;DR)</button>
+          </div>
+
+          <div class="builder-grid">
+            <div class="builder-col">
+              <div>
+                <span class="field-label" id="picker-label">1. Choose tags (in order)</span>
+                <div id="builder-tag-picker" class="builder-tag-picker" role="group" aria-labelledby="picker-label"></div>
+              </div>
+
+              <div>
+                <label for="builder-topic" class="field-label">2. Add your topic or context (optional)</label>
+                <input
+                  id="builder-topic"
+                  type="text"
+                  class="text-input"
+                  placeholder="e.g., Redesigning our checkout onboarding flow"
+                />
+              </div>
+
+              <div>
+                <span class="field-label" id="style-label">3. Output style</span>
+                <div class="segmented-control" role="group" aria-labelledby="style-label">
+                  <button type="button" class="segment-btn" data-style="structured" aria-pressed="true">Structured</button>
+                  <button type="button" class="segment-btn" data-style="concise" aria-pressed="false">Concise</button>
+                  <button type="button" class="segment-btn" data-style="step-by-step" aria-pressed="false">Step-by-step</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="builder-col">
+              <div class="output-panel">
+                <div class="prompt-box-header">
+                  <span class="micro-label" style="margin:0;">Composed Prompt</span>
+                  <span id="builder-count-label" class="group-count">0 tags selected</span>
+                </div>
+
+                <div id="selected-sequence" class="selected-sequence" aria-label="Selected tags in order"></div>
+
+                <pre id="composed-preview" class="composed-preview is-empty" aria-live="polite">Select one or more tags on the left—or click “+ Add” on any tag card above—to compose a ready-to-run prompt.</pre>
+
+                <div class="output-actions">
+                  <button id="copy-composed-btn" type="button" class="btn btn-md btn-primary" disabled>
+                    <svg width="15" height="15" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="88" y="88" width="128" height="128" rx="12"></rect>
+                      <path d="M168 88V52a12 12 0 0 0-12-12H52a12 12 0 0 0-12 12v104a12 12 0 0 0 12 12h36"></path>
+                    </svg>
+                    <span>Copy combined prompt</span>
+                  </button>
+                  <button id="copy-tags-only-btn" type="button" class="btn btn-md btn-ghost" disabled>
+                    <span>Copy tags only</span>
+                  </button>
+                  <button id="clear-builder-btn" type="button" class="btn-clear-text" hidden>Clear all</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="about" class="about-section">
+      <div class="container">
+        <div class="about-grid">
+          <div>
+            <h2 class="about-heading">How Tiny Tags work</h2>
+            <p class="about-text">
+              Tiny Tags are reusable prompt modifiers—not special model commands or standardized syntax. Because most modern AI models recognize well-known engineering, analysis, and writing frameworks, leading with a compact tag plus concrete context reliably shapes the response format without verbose prompting.
+            </p>
+          </div>
+          <div class="shortcuts-list" aria-label="Keyboard shortcuts">
+            <span class="shortcut-item"><kbd>/</kbd> Search tags</span>
+            <span class="shortcut-item"><kbd>Esc</kbd> Clear search</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div id="floating-dock" class="floating-dock" role="region" aria-label="Selected tags quick bar" hidden>
+    <span id="dock-tags" class="dock-tags"></span>
+    <button id="dock-jump-btn" type="button" class="dock-btn">Open builder</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GROUPS = [
+        {
+          id: 'understand',
+          name: 'Understand',
+          description: 'Clarify systems, unpack ambiguity, and distill complex material.'
+        },
+        {
+          id: 'diagnose',
+          name: 'Diagnose & Evaluate',
+          description: 'Isolate root causes, weigh trade-offs, and benchmark best practices.'
+        },
+        {
+          id: 'plan',
+          name: 'Plan & Decide',
+          description: 'Set measurable outcomes and record durable technical decisions.'
+        },
+        {
+          id: 'specify',
+          name: 'Specify & Build',
+          description: 'Translate ideas into concrete product scope and build criteria.'
+        }
+      ];
+
+      const TAGS = [
+        {
+          id: 'IPOS',
+          tag: 'IPOS',
+          meaning: 'Input → Process → Output → Storage',
+          group: 'understand',
+          explanation: 'Breaks any system, workflow, or feature into four clear stages: what enters, what transforms it, what comes out, and what gets persisted.',
+          useWhen: 'Mapping a new feature, documenting a data pipeline, or untangling a messy operational workflow.',
+          prompt: 'IPOS: Break down [system, feature, or workflow] into Input, Process, Output, and Storage. Keep each stage to 2–3 concrete bullets and flag any missing handoffs or edge cases.',
+          builderStep: 'Break down the system into Input, Process, Output, and Storage (IPOS), noting key handoffs.',
+          keywords: 'system workflow pipeline architecture data stages flow'
+        },
+        {
+          id: 'RE',
+          tag: 'RE',
+          meaning: 'Reverse Engineer',
+          group: 'understand',
+          explanation: 'Works backward from a finished artifact, product, or outcome to uncover the underlying structure, rules, and decisions that produced it.',
+          useWhen: 'Deconstructing a competitor’s onboarding flow, studying a strong essay, or unpacking how a pricing model works.',
+          prompt: 'RE: Reverse engineer [product, example, or outcome]. Identify the core building blocks, hidden constraints, and step-by-step mechanics that make it work, then list what can be adapted for [my goal].',
+          builderStep: 'Reverse engineer (RE) the underlying mechanics, hidden constraints, and reusable building blocks.',
+          keywords: 'deconstruct analyze backward competitor teardown mechanics'
+        },
+        {
+          id: 'ELI5',
+          tag: 'ELI5',
+          meaning: 'Explain Like I’m 5',
+          group: 'understand',
+          explanation: 'Strips away jargon and explains a complex idea using plain words, everyday analogies, and a single intuitive mental model.',
+          useWhen: 'Learning an unfamiliar technical topic, briefing non-technical stakeholders, or testing whether an explanation is genuinely clear.',
+          prompt: 'ELI5: Explain [complex concept or system] in plain language with one everyday analogy. Avoid jargon; if a technical term is unavoidable, define it in one short sentence.',
+          builderStep: 'Explain the core concept in plain language with one everyday analogy (ELI5).',
+          keywords: 'simple plain language analogy beginner teach clarify'
+        },
+        {
+          id: 'TLDR',
+          tag: 'TL;DR',
+          meaning: 'Too Long; Didn’t Read',
+          group: 'understand',
+          explanation: 'Compresses long text, transcripts, or research into the essential takeaway first—saving time without losing the core point.',
+          useWhen: 'Distilling meeting notes, summarizing long articles, or writing an executive opening for a dense document.',
+          prompt: 'TL;DR: Summarize [text, thread, or document] in one headline sentence followed by 3 concise bullets covering the main decision, key evidence, and next step.',
+          builderStep: 'Provide a crisp TL;DR summary: one headline takeaway followed by 3 essential bullets.',
+          keywords: 'summary summarize brief executive abstract condense short'
+        },
+        {
+          id: 'TOC',
+          tag: 'TOC',
+          meaning: 'Table of Contents',
+          group: 'understand',
+          explanation: 'Generates a structured outline of sections and sub-sections before drafting full prose, so you can align on scope and order first.',
+          useWhen: 'Planning a long guide, structuring a proposal, or scoping documentation before committing to a full write-up.',
+          prompt: 'TOC: Create a clear Table of Contents for [document, guide, or course] aimed at [audience]. Use 2 levels of hierarchy and include a one-line scope note under each top-level section.',
+          builderStep: 'Outline a 2-level Table of Contents (TOC) with a one-line scope note per section.',
+          keywords: 'outline structure sections hierarchy index plan document'
+        },
+        {
+          id: 'WDYM',
+          tag: 'WDYM',
+          meaning: 'What Do You Mean?',
+          group: 'understand',
+          explanation: 'Prompts the AI to unpack vague phrasing, hidden assumptions, or ambiguous terms into concrete definitions and clarifying questions.',
+          useWhen: 'Reviewing fuzzy requirements, decoding buzzword-heavy feedback, or pressure-testing a loose idea before acting on it.',
+          prompt: 'WDYM: Unpack the statement “[vague claim or requirement]”. List 3 possible interpretations, surface the hidden assumptions, and suggest clarifying questions to resolve the ambiguity.',
+          builderStep: 'Unpack ambiguities and hidden assumptions (WDYM), listing concrete interpretations and clarifying questions.',
+          keywords: 'clarify ambiguous vague assumptions define unpack meaning'
+        },
+        {
+          id: 'RCA',
+          tag: 'RCA',
+          meaning: 'Root Cause Analysis',
+          group: 'diagnose',
+          explanation: 'Traces a symptom or failure back past surface issues to isolate the underlying cause and separate quick patches from durable fixes.',
+          useWhen: 'Investigating a recurring bug, diagnosing a drop in conversion, or running a postmortem after an outage.',
+          prompt: 'RCA: Run a Root Cause Analysis on [incident, bug, or metric drop]. Separate symptoms from root causes using 5 Whys, identify the most likely primary cause, and propose immediate vs. permanent fixes.',
+          builderStep: 'Run a Root Cause Analysis (RCA) separating symptoms from the underlying cause and proposing immediate vs. permanent fixes.',
+          keywords: 'debug bug failure incident postmortem 5 whys diagnose'
+        },
+        {
+          id: 'MCDA',
+          tag: 'MCDA',
+          meaning: 'Multi-Criteria Decision Analysis',
+          group: 'diagnose',
+          explanation: 'Evaluates competing options against weighted criteria so trade-offs become explicit and defensible instead of gut-feel.',
+          useWhen: 'Choosing a vendor, comparing tech stacks, or deciding between roadmap initiatives with competing priorities.',
+          prompt: 'MCDA: Compare [Option A], [Option B], and [Option C] for [goal]. Score each option (1–5) across weighted criteria—[cost, speed, quality, risk]—show weighted totals, and highlight the key trade-off.',
+          builderStep: 'Evaluate the top options using Multi-Criteria Decision Analysis (MCDA) with weighted criteria and clear trade-offs.',
+          keywords: 'compare decision matrix trade-offs evaluate options weighted score'
+        },
+        {
+          id: 'SOTA',
+          tag: 'SOTA',
+          meaning: 'State of the Art',
+          group: 'diagnose',
+          explanation: 'Benchmarks the current best-in-class methods, tools, or standards in a domain—and notes when a simpler baseline is still better.',
+          useWhen: 'Surveying modern approaches before designing a system, checking if a technique is outdated, or scoping R&D.',
+          prompt: 'SOTA: Outline the current State of the Art for [problem or domain]. Compare the leading approaches, note what recently became obsolete, and state when a simpler baseline is still the better choice.',
+          builderStep: 'Benchmark the current State of the Art (SOTA), noting leading approaches and when a simpler baseline suffices.',
+          keywords: 'benchmark modern best practice frontier research latest'
+        },
+        {
+          id: 'OKR',
+          tag: 'OKR',
+          meaning: 'Objectives and Key Results',
+          group: 'plan',
+          explanation: 'Translates an ambitious direction into one qualitative Objective paired with measurable, outcome-based Key Results.',
+          useWhen: 'Setting quarterly team goals, aligning a project around measurable progress, or turning a wishlist into concrete targets.',
+          prompt: 'OKR: Draft 1 clear Objective and 3 measurable Key Results for [team or project] over [timeframe]. Focus Key Results on measurable outcomes rather than task checklists, and include baseline-to-target metrics.',
+          builderStep: 'Define 1 clear Objective and 3 measurable, outcome-based Key Results (OKR).',
+          keywords: 'goals metrics targets quarterly strategy outcomes planning'
+        },
+        {
+          id: 'ADR',
+          tag: 'ADR',
+          meaning: 'Architecture Decision Record',
+          group: 'plan',
+          explanation: 'Captures a significant technical or design decision in a compact log: context, options considered, decision made, and consequences.',
+          useWhen: 'Recording why a library, pattern, or data model was chosen so teammates understand the trade-offs without relitigating them.',
+          prompt: 'ADR: Write an Architecture Decision Record for [decision]. Include: Context, Options Considered, Decision, and Consequences (both benefits and trade-offs). Keep it concise and scannable.',
+          builderStep: 'Document the choice as an Architecture Decision Record (ADR): Context, Options Considered, Decision, and Consequences.',
+          keywords: 'architecture technical decision log trade-offs engineering record'
+        },
+        {
+          id: 'PRD',
+          tag: 'PRD',
+          meaning: 'Product Requirements Document',
+          group: 'specify',
+          explanation: 'Defines what to build and why—covering the user problem, goals, non-goals, core user flows, and acceptance criteria.',
+          useWhen: 'Scoping a new feature, aligning design and engineering, or turning a rough concept into an actionable build brief.',
+          prompt: 'PRD: Draft a lightweight Product Requirements Document for [feature or product] targeting [user persona]. Include Problem Statement, Goals & Non-Goals, Core User Flow, Functional Requirements, and Success Metrics.',
+          builderStep: 'Specify the build in a lightweight Product Requirements Document (PRD) with goals, non-goals, core flow, and acceptance criteria.',
+          keywords: 'product spec requirements build feature scope acceptance criteria'
+        }
+      ];
+
+      // State
+      const state = {
+        query: '',
+        category: 'all',
+        selectedTagIds: [],
+        builderTopic: '',
+        builderStyle: 'structured'
+      };
+
+      // DOM refs
+      const searchInput = document.getElementById('tag-search');
+      const searchKbd = document.getElementById('search-kbd');
+      const searchClear = document.getElementById('search-clear');
+      const resultsStatus = document.getElementById('results-status');
+      const categoryFiltersEl = document.getElementById('category-filters');
+      const tagGroupsContainer = document.getElementById('tag-groups-container');
+      const emptyStateEl = document.getElementById('empty-state');
+      const emptyDescEl = document.getElementById('empty-desc');
+      const resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+      const navBuilderBadge = document.getElementById('nav-builder-badge');
+      const builderTagPicker = document.getElementById('builder-tag-picker');
+      const builderTopicInput = document.getElementById('builder-topic');
+      const builderCountLabel = document.getElementById('builder-count-label');
+      const selectedSequenceEl = document.getElementById('selected-sequence');
+      const composedPreviewEl = document.getElementById('composed-preview');
+      const copyComposedBtn = document.getElementById('copy-composed-btn');
+      const copyTagsOnlyBtn = document.getElementById('copy-tags-only-btn');
+      const clearBuilderBtn = document.getElementById('clear-builder-btn');
+      const floatingDock = document.getElementById('floating-dock');
+      const dockTags = document.getElementById('dock-tags');
+      const dockJumpBtn = document.getElementById('dock-jump-btn');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      let isBuilderInView = false;
+
+      // Icons (Phosphor-style 1.5px / 20px-grid stroke SVGs)
+      const ICON_COPY = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="88" y="88" width="128" height="128" rx="12"></rect><path d="M168 88V52a12 12 0 0 0-12-12H52a12 12 0 0 0-12 12v104a12 12 0 0 0 12 12h36"></path></svg>';
+      const ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>';
+      const ICON_PLUS = '<svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line><line x1="128" y1="40" x2="128" y2="216"></line></svg>';
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatPromptHtml(promptText) {
+        const escaped = escapeHtml(promptText);
+        return escaped.replace(/\[([^\]]+)\]/g, '<span class="prompt-placeholder">[$1]</span>');
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('is-visible');
+        }, 2000);
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function flashButtonCopied(btn, copiedLabel) {
+        if (!btn) return;
+        const originalHtml = btn.dataset.originalHtml || btn.innerHTML;
+        btn.dataset.originalHtml = originalHtml;
+        if (btn._copyTimeout) clearTimeout(btn._copyTimeout);
+        btn.classList.add('is-copied');
+        btn.innerHTML = ICON_CHECK + '<span>' + copiedLabel + '</span>';
+        btn._copyTimeout = setTimeout(function () {
+          btn.classList.remove('is-copied');
+          btn.innerHTML = originalHtml;
+        }, 1600);
+      }
+
+      function getGroupName(groupId) {
+        const found = GROUPS.find(function (g) { return g.id === groupId; });
+        return found ? found.name : '';
+      }
+
+      function getFilteredTags() {
+        const q = state.query.trim().toLowerCase();
+        return TAGS.filter(function (item) {
+          if (state.category !== 'all' && item.group !== state.category) {
+            return false;
+          }
+          if (!q) return true;
+          const groupName = getGroupName(item.group).toLowerCase();
+          const haystack = [
+            item.tag,
+            item.meaning,
+            item.explanation,
+            item.useWhen,
+            item.prompt,
+            item.keywords,
+            groupName
+          ].join(' ').toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function renderCategoryFilters() {
+        const pills = [{ id: 'all', name: 'All', count: TAGS.length }].concat(
+          GROUPS.map(function (g) {
+            return {
+              id: g.id,
+              name: g.name,
+              count: TAGS.filter(function (t) { return t.group === g.id; }).length
+            };
+          })
+        );
+
+        categoryFiltersEl.innerHTML = pills.map(function (pill) {
+          const active = state.category === pill.id;
+          return (
+            '<button type="button" class="filter-pill" data-category="' + pill.id + '" aria-pressed="' + active + '">' +
+              '<span>' + escapeHtml(pill.name) + '</span>' +
+              '<span class="pill-count">' + pill.count + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      function renderTagGroups() {
+        const filtered = getFilteredTags();
+        const total = TAGS.length;
+        const isSearching = state.query.trim().length > 0;
+
+        if (isSearching) {
+          resultsStatus.textContent = filtered.length + (filtered.length === 1 ? ' match' : ' matches') + ' for “' + state.query.trim() + '”';
+        } else if (state.category !== 'all') {
+          resultsStatus.textContent = 'Showing ' + filtered.length + ' in ' + getGroupName(state.category);
+        } else {
+          resultsStatus.textContent = 'Showing ' + total + ' of ' + total + ' tags';
+        }
+
+        if (filtered.length === 0) {
+          tagGroupsContainer.innerHTML = '';
+          emptyStateEl.hidden = false;
+          if (isSearching) {
+            emptyDescEl.textContent = 'No tags matched “' + state.query.trim() + '”' + (state.category !== 'all' ? ' in ' + getGroupName(state.category) : '') + '. Try another keyword or reset your filters.';
+          } else {
+            emptyDescEl.textContent = 'No tags match the current filter.';
+          }
+          return;
+        }
+
+        emptyStateEl.hidden = true;
+
+        const visibleGroups = GROUPS.filter(function (g) {
+          return filtered.some(function (t) { return t.group === g.id; });
+        });
+
+        tagGroupsContainer.innerHTML = visibleGroups.map(function (group) {
+          const groupTags = filtered.filter(function (t) { return t.group === group.id; });
+          const cardsHtml = groupTags.map(function (item) {
+            const isSelected = state.selectedTagIds.indexOf(item.id) !== -1;
+            const badgeHtml = isSearching
+              ? '<span class="tag-group-badge">' + escapeHtml(group.name) + '</span>'
+              : '';
+            return (
+              '<article class="tag-card' + (isSelected ? ' is-selected' : '') + '" data-tag-id="' + item.id + '">' +
+                '<div class="card-top">' +
+                  '<div class="tag-identity">' +
+                    '<h3 class="tag-code">' + escapeHtml(item.tag) + '</h3>' +
+                    badgeHtml +
+                  '</div>' +
+                  '<div class="card-top-actions">' +
+                    '<button type="button" class="btn btn-sm btn-ghost" data-action="copy-tag" data-tag-id="' + item.id + '" aria-label="Copy tag ' + escapeHtml(item.tag) + '">' +
+                      ICON_COPY + '<span>Copy tag</span>' +
+                    '</button>' +
+                    '<button type="button" class="btn btn-sm btn-add" data-action="toggle-builder" data-tag-id="' + item.id + '" aria-pressed="' + isSelected + '" aria-label="' + (isSelected ? 'Remove ' : 'Add ') + escapeHtml(item.tag) + ' to prompt builder">' +
+                      (isSelected ? ICON_CHECK + '<span>Added</span>' : ICON_PLUS + '<span>Add</span>') +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+                '<p class="tag-meaning">' + escapeHtml(item.meaning) + '</p>' +
+                '<p class="tag-desc">' + escapeHtml(item.explanation) + '</p>' +
+                '<p class="tag-use-when"><span class="micro-label">Use when</span>' + escapeHtml(item.useWhen) + '</p>' +
+                '<div class="prompt-box">' +
+                  '<div class="prompt-box-header">' +
+                    '<span class="micro-label" style="margin:0;">Prompt template</span>' +
+                    '<button type="button" class="btn btn-sm btn-ghost" data-action="copy-prompt" data-tag-id="' + item.id + '" aria-label="Copy prompt template for ' + escapeHtml(item.tag) + '">' +
+                      ICON_COPY + '<span>Copy prompt</span>' +
+                    '</button>' +
+                  '</div>' +
+                  '<p class="prompt-text">' + formatPromptHtml(item.prompt) + '</p>' +
+                '</div>' +
+              '</article>'
+            );
+          }).join('');
+
+          return (
+            '<div class="tag-group">' +
+              '<div class="group-header">' +
+                '<div class="group-title-wrap">' +
+                  '<h2 class="group-title">' + escapeHtml(group.name) + '</h2>' +
+                  '<p class="group-desc">' + escapeHtml(group.description) + '</p>' +
+                '</div>' +
+                '<span class="group-count">' + groupTags.length + (groupTags.length === 1 ? ' tag' : ' tags') + '</span>' +
+              '</div>' +
+              '<div class="tag-grid">' + cardsHtml + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function buildComposedPrompt() {
+        if (state.selectedTagIds.length === 0) return '';
+
+        const chosen = state.selectedTagIds.map(function (id) {
+          return TAGS.find(function (t) { return t.id === id; });
+        }).filter(Boolean);
+
+        const topic = state.builderTopic.trim() || '[your topic, document, or problem]';
+        const tagHeader = chosen.map(function (t) { return t.tag; }).join(' + ');
+
+        if (chosen.length === 1) {
+          const single = chosen[0];
+          if (state.builderTopic.trim()) {
+            const styleSuffix = state.builderStyle === 'concise'
+              ? ' Keep the response concise and scannable.'
+              : state.builderStyle === 'step-by-step'
+              ? ' Present the answer as a clear step-by-step sequence.'
+              : ' Use clear headings and bullet points.';
+            return single.tag + ' — Topic: ' + topic + '\n\n' + single.builderStep + styleSuffix;
+          }
+          return single.prompt;
+        }
+
+        const styleLine = state.builderStyle === 'concise'
+          ? 'Keep each section tight and scannable—aim for concise bullets over long prose.'
+          : state.builderStyle === 'step-by-step'
+          ? 'Work through each stage sequentially, building directly on the previous section.'
+          : 'Use clear section headings for each tag and highlight concrete takeaways.';
+
+        const steps = chosen.map(function (t, idx) {
+          return (idx + 1) + '. [' + t.tag + ' — ' + t.meaning + '] ' + t.builderStep;
+        }).join('\n');
+
+        return (
+          'Use the following frameworks in order for: ' + topic + '\n' +
+          'Tags: ' + tagHeader + '\n\n' +
+          steps + '\n\n' +
+          styleLine
+        );
+      }
+
+      function renderBuilder() {
+        const count = state.selectedTagIds.length;
+
+        navBuilderBadge.textContent = String(count);
+        navBuilderBadge.hidden = count === 0;
+
+        builderCountLabel.textContent = count + (count === 1 ? ' tag selected' : ' tags selected');
+
+        builderTagPicker.innerHTML = TAGS.map(function (item) {
+          const orderIdx = state.selectedTagIds.indexOf(item.id);
+          const isSelected = orderIdx !== -1;
+          return (
+            '<button type="button" class="picker-chip" data-pick-id="' + item.id + '" aria-pressed="' + isSelected + '" title="' + escapeHtml(item.meaning) + '">' +
+              (isSelected ? '<span class="chip-order">' + (orderIdx + 1) + '.</span>' : '') +
+              '<span>' + escapeHtml(item.tag) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        if (count === 0) {
+          selectedSequenceEl.innerHTML = '';
+        } else {
+          selectedSequenceEl.innerHTML = state.selectedTagIds.map(function (id, idx) {
+            const item = TAGS.find(function (t) { return t.id === id; });
+            if (!item) return '';
+            return (
+              '<span class="seq-pill">' +
+                '<span>' + (idx + 1) + '. ' + escapeHtml(item.tag) + '</span>' +
+                '<button type="button" class="seq-remove" data-remove-id="' + item.id + '" aria-label="Remove ' + escapeHtml(item.tag) + '">' +
+                  '<svg width="11" height="11" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"></line><line x1="200" y1="200" x2="56" y2="56"></line></svg>' +
+                '</button>' +
+              '</span>'
+            );
+          }).join('');
+        }
+
+        const composed = buildComposedPrompt();
+        if (!composed) {
+          composedPreviewEl.textContent = 'Select one or more tags on the left—or click “+ Add” on any tag card above—to compose a ready-to-run prompt.';
+          composedPreviewEl.classList.add('is-empty');
+        } else {
+          composedPreviewEl.textContent = composed;
+          composedPreviewEl.classList.remove('is-empty');
+        }
+
+        copyComposedBtn.disabled = count === 0;
+        copyTagsOnlyBtn.disabled = count === 0;
+        clearBuilderBtn.hidden = count === 0;
+
+        updateFloatingDock();
+      }
+
+      function updateFloatingDock() {
+        const count = state.selectedTagIds.length;
+        const shouldHide = count === 0 || isBuilderInView;
+        floatingDock.hidden = shouldHide;
+        document.body.classList.toggle('has-dock', !shouldHide);
+        if (shouldHide) return;
+
+        const names = state.selectedTagIds.map(function (id) {
+          const t = TAGS.find(function (x) { return x.id === id; });
+          return t ? t.tag : id;
+        });
+        dockTags.textContent = count + (count === 1 ? ' tag: ' : ' tags: ') + names.join(' + ');
+      }
+
+      function toggleTagInBuilder(tagId) {
+        const idx = state.selectedTagIds.indexOf(tagId);
+        if (idx === -1) {
+          state.selectedTagIds.push(tagId);
+        } else {
+          state.selectedTagIds.splice(idx, 1);
+        }
+        renderTagGroups();
+        renderBuilder();
+      }
+
+      function updateSearchUI() {
+        const hasValue = state.query.length > 0;
+        searchClear.hidden = !hasValue;
+        searchKbd.style.display = hasValue ? 'none' : '';
+      }
+
+      // Event Listeners
+      searchInput.addEventListener('input', function (e) {
+        state.query = e.target.value;
+        updateSearchUI();
+        renderTagGroups();
+      });
+
+      searchClear.addEventListener('click', function () {
+        state.query = '';
+        searchInput.value = '';
+        updateSearchUI();
+        renderTagGroups();
+        searchInput.focus();
+      });
+
+      categoryFiltersEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        state.category = btn.dataset.category;
+        renderCategoryFilters();
+        renderTagGroups();
+      });
+
+      tagGroupsContainer.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const tagId = btn.dataset.tagId;
+        const item = TAGS.find(function (t) { return t.id === tagId; });
+        if (!item) return;
+
+        if (action === 'copy-tag') {
+          copyToClipboard(item.tag).then(function () {
+            flashButtonCopied(btn, 'Copied');
+            showToast('Copied tag: ' + item.tag);
+          });
+        } else if (action === 'copy-prompt') {
+          copyToClipboard(item.prompt).then(function () {
+            flashButtonCopied(btn, 'Copied');
+            showToast('Copied ' + item.tag + ' prompt template');
+          });
+        } else if (action === 'toggle-builder') {
+          const wasAdded = state.selectedTagIds.indexOf(tagId) !== -1;
+          toggleTagInBuilder(tagId);
+          showToast(wasAdded ? 'Removed ' + item.tag + ' from builder' : 'Added ' + item.tag + ' to prompt builder');
+        }
+      });
+
+      emptyStateEl.addEventListener('click', function (e) {
+        const chip = e.target.closest('.suggestion-chip');
+        if (!chip) return;
+        state.query = chip.dataset.suggest;
+        state.category = 'all';
+        searchInput.value = state.query;
+        updateSearchUI();
+        renderCategoryFilters();
+        renderTagGroups();
+      });
+
+      resetFiltersBtn.addEventListener('click', function () {
+        state.query = '';
+        state.category = 'all';
+        searchInput.value = '';
+        updateSearchUI();
+        renderCategoryFilters();
+        renderTagGroups();
+        searchInput.focus();
+      });
+
+      // Builder listeners
+      builderTagPicker.addEventListener('click', function (e) {
+        const btn = e.target.closest('.picker-chip');
+        if (!btn) return;
+        toggleTagInBuilder(btn.dataset.pickId);
+      });
+
+      selectedSequenceEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.seq-remove');
+        if (!btn) return;
+        toggleTagInBuilder(btn.dataset.removeId);
+      });
+
+      builderTopicInput.addEventListener('input', function (e) {
+        state.builderTopic = e.target.value;
+        renderBuilder();
+      });
+
+      document.querySelectorAll('.segment-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.builderStyle = btn.dataset.style;
+          document.querySelectorAll('.segment-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          renderBuilder();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const rawTags = btn.dataset.preset.split(',');
+          const ids = rawTags.map(function (tagName) {
+            const found = TAGS.find(function (t) { return t.tag === tagName || t.id === tagName; });
+            return found ? found.id : null;
+          }).filter(Boolean);
+          state.selectedTagIds = ids;
+          renderTagGroups();
+          renderBuilder();
+          showToast('Loaded preset: ' + rawTags.join(' + '));
+        });
+      });
+
+      copyComposedBtn.addEventListener('click', function () {
+        const text = buildComposedPrompt();
+        if (!text) return;
+        copyToClipboard(text).then(function () {
+          flashButtonCopied(copyComposedBtn, 'Copied prompt');
+          showToast('Copied combined prompt');
+        });
+      });
+
+      copyTagsOnlyBtn.addEventListener('click', function () {
+        if (state.selectedTagIds.length === 0) return;
+        const text = state.selectedTagIds.map(function (id) {
+          const t = TAGS.find(function (x) { return x.id === id; });
+          return t ? t.tag : id;
+        }).join(' + ');
+        copyToClipboard(text).then(function () {
+          flashButtonCopied(copyTagsOnlyBtn, 'Copied tags');
+          showToast('Copied tags: ' + text);
+        });
+      });
+
+      clearBuilderBtn.addEventListener('click', function () {
+        state.selectedTagIds = [];
+        renderTagGroups();
+        renderBuilder();
+        showToast('Cleared prompt builder');
+      });
+
+      dockJumpBtn.addEventListener('click', function () {
+        document.getElementById('builder').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', function (e) {
+        const tagName = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        const isTyping = tagName === 'input' || tagName === 'textarea' || (document.activeElement && document.activeElement.isContentEditable);
+
+        if (e.key === '/' && !isTyping) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        } else if (e.key === 'Escape' && document.activeElement === searchInput && state.query) {
+          state.query = '';
+          searchInput.value = '';
+          updateSearchUI();
+          renderTagGroups();
+        }
+      });
+
+      // Observe builder section visibility for floating dock
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            isBuilderInView = entry.isIntersecting;
+            updateFloatingDock();
+          });
+        }, { threshold: 0.15 });
+        observer.observe(document.getElementById('builder'));
+      }
+
+      // Initial render
+      renderCategoryFilters();
+      renderTagGroups();
+      renderBuilder();
+    })();
+  </script>
+</body>
+</html>
