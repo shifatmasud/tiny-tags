@@ -23,7 +23,8 @@ import {
   IconX,
   IconSpeakerOn,
   IconSpeakerOff,
-  IconSearch
+  IconSearch,
+  TinyTagsMark
 } from './components/Icons.jsx';
 
 const SPRING_PANEL = { type: 'spring', stiffness: 360, damping: 34, mass: 0.8 };
@@ -207,6 +208,7 @@ export default function App() {
       <header className="site-header">
         <div className="container header-inner">
           <a href="#top" className="wordmark">
+            <TinyTagsMark size={20} />
             <span>Tiny Tags</span>
           </a>
           <nav className="header-nav" aria-label="Primary">
@@ -240,7 +242,7 @@ export default function App() {
       </header>
 
       <main id="main">
-        {/* Hero — 1 Exclusive 3D Protagonist (Zero Catalog Duplicates) */}
+        {/* Hero — 1 Exclusive 3D Protagonist, Every Piece Earns Its Place */}
         <section className="hero" id="top" aria-labelledby="hero-heading">
           <div className="container hero-grid">
             <div className="hero-copy">
@@ -285,9 +287,6 @@ export default function App() {
                 className="hero-stage"
                 ariaLabel="Interactive 4-stage Tiny Tags 3D prism"
               />
-              <div className="t-label hero-showcase-label">
-                Understand · Diagnose · Decide · Build
-              </div>
             </div>
           </div>
         </section>
@@ -655,13 +654,10 @@ export default function App() {
                   </div>
 
                   <p className="t-paragraph">{openTag.explanation}</p>
-                  <p className="t-label" style={{ color: 'var(--ink-secondary)' }}>
-                    Best when: {openTag.useWhen}
-                  </p>
 
                   <div className="modal-template-box">
                     <span className="t-label" style={{ color: 'var(--ink-secondary)' }}>
-                      Ready-to-run prompt template
+                      Prompt template
                     </span>
                     <p className="modal-template-text">{openTag.prompt}</p>
                   </div>

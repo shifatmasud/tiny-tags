@@ -7,7 +7,7 @@
   --surface-dark: #161616;
   --surface-dark-2: #1E1E1E;
   --ink-primary: #000000;
-  --ink-secondary: #3D3D3D;   /* >= 9.6:1 on #FFFFFF */
+  --ink-secondary: #3D3D3D;   /* >= 9.6:1 on #FFFFFF (WCAG AAA / APCA Lc >= 90) */
   --ink-on-dark: #FFFFFF;
   --ink-muted-dark: #D4D4D4;  /* >= 11.9:1 on #000000 */
   --ink-disabled-dark: #A3A3A3; /* >= 5.9:1 on #1E1E1E */
@@ -28,9 +28,9 @@
   --space-32: 128px;
 
   /* All-Level Concentric Corner Radii (R_outer = R_inner + padding) */
-  --r-modal: 44px;        /* outer 44 = inner 28 + pad 16 */
-  --r-panel: 32px;        /* outer 32 = inner 16 + pad 16 */
-  --r-card: 28px;         /* outer 28 = inner 16 + pad 12 */
+  --r-modal: 44px;
+  --r-panel: 32px;
+  --r-card: 28px;
   --r-stage: 16px;
   --r-inner: 12px;
   --r-pill: 999px;
@@ -115,13 +115,13 @@ button {
   transform: translate3d(0, 0, 0);
 }
 
-/* 3-Level Optical Typography Scale + Mandatory CSS text-box-trim for vertical optical alignment */
+/* 3-Level Optical Typography Scale + Descender-Safe CSS text-box-trim */
 .t-headline-hero {
   margin: 0;
   font-size: clamp(2.75rem, 5.8vw, 4.5rem);
   font-weight: 600;
   letter-spacing: -0.045em;
-  line-height: 1.04;
+  line-height: 1.08;
   text-wrap: balance;
   margin-left: -0.04em;
   text-box-trim: trim-both;
@@ -133,7 +133,7 @@ button {
   font-size: clamp(1.75rem, 3.2vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.036em;
-  line-height: 1.08;
+  line-height: 1.12;
   text-wrap: balance;
   margin-left: -0.025em;
   text-box-trim: trim-both;
@@ -145,24 +145,21 @@ button {
   font-size: clamp(1.25rem, 1.8vw, 1.5rem);
   font-weight: 600;
   letter-spacing: -0.028em;
-  line-height: 1.15;
+  line-height: 1.16;
   margin-left: -0.015em;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
+/* Compact copy <= 3 lines, <= 50 chars/line — NO destructive overflow:hidden descender clipping! */
 .t-paragraph {
   margin: 0;
   font-size: 1rem;
   font-weight: 400;
   letter-spacing: -0.01em;
-  line-height: 1.48;
+  line-height: 1.5;
   max-width: 44ch;
   text-wrap: pretty;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
@@ -176,11 +173,13 @@ button {
   text-box-edge: cap alphabetic;
 }
 
-/* Hard Motion Law: Explicit overflow: hidden mask for stacked opaque text swaps */
+/* Hard Motion Law: Descender-safe overflow:hidden mask for stacked opaque text swaps */
 .text-swap {
   display: inline-grid;
   overflow: hidden;
   vertical-align: middle;
+  padding-block: 0.22em;
+  margin-block: -0.22em;
 }
 
 .text-swap-layer {
@@ -191,9 +190,14 @@ button {
   text-box-edge: cap alphabetic;
 }
 
+/* Descender-safe explicit aperture mask helper (g/j/p/q/y NEVER clip!) */
 .mask-slot {
   overflow: hidden;
   display: block;
+  padding-top: 0.08em;
+  margin-top: -0.08em;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
 }
 
 .container {
@@ -203,7 +207,7 @@ button {
   padding: 0 var(--space-6);
 }
 
-/* Scoped Pill Buttons */
+/* Scoped Pill Buttons (descender-safe vertical optical centering) */
 .pill-btn {
   display: inline-flex;
   align-items: center;
@@ -215,8 +219,6 @@ button {
   white-space: nowrap;
   text-decoration: none;
   overflow: hidden;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
 }
 
 .pill-btn-sm {
@@ -344,9 +346,6 @@ button {
 .hero-showcase {
   padding: 0;
   background: transparent;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 }
 
 .stage-3d-slot {
@@ -375,10 +374,6 @@ button {
 
 .hero-stage {
   aspect-ratio: 4 / 3;
-}
-
-.hero-showcase-label {
-  color: var(--ink-secondary);
 }
 
 .toolbar-section {
@@ -458,6 +453,8 @@ button {
 
 .chapter {
   padding: var(--space-12) 0 var(--space-16);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .chapter-head {
@@ -600,8 +597,6 @@ button {
   border-radius: var(--r-pill);
   background: var(--white);
   color: var(--black);
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
 }
 
 .topic-input {
@@ -748,8 +743,6 @@ button {
   padding: var(--space-3) var(--space-5);
   border-radius: var(--r-pill);
   white-space: nowrap;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
 }
 
 .site-footer {
