@@ -156,14 +156,15 @@ button {
   text-box-edge: cap alphabetic;
 }
 
-/* Hard Motion Law: Descender-safe overflow:hidden mask for stacked opaque text swaps */
+/* Hard Motion Law: Descender-safe overflow:hidden mask for opaque curtain-up text reveals */
 .text-swap {
+  position: relative;
   display: inline-grid;
   align-items: center;
   overflow: hidden;
   vertical-align: middle;
-  padding-block: 0.16em;
-  margin-block: -0.16em;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
   line-height: 1.2;
 }
 
@@ -412,7 +413,7 @@ button {
   border-radius: var(--r-pill);
   color: var(--ink-secondary);
   background: var(--surface);
-  overflow: hidden;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-pill[aria-pressed='true'] {
@@ -425,6 +426,7 @@ button {
   border-radius: var(--r-pill);
   background: var(--black);
   z-index: 0;
+  pointer-events: none;
 }
 
 .filter-pill-label {

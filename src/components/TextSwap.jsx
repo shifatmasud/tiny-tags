@@ -2,22 +2,19 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
-const CURTAIN_TRANSITION = {
-  duration: 0.34,
+const SWAP_TRANSITION = {
+  duration: 0.26,
   ease: EASE_OUT_EXPO
 };
 
 /**
- * Opaque Curtain-Up Reveal Swap (CSS Grid 1/1 stacked, zero edge slivers).
- * - initial={false}: never animates on mount.
- * - New text sits stationary underneath (z-index: 1) on its new bg color.
- * - Old text acts as a solid opaque curtain on top (z-index: 2) carrying its
- *   own bg color, stretched 100% across the grid cell, sliding straight UP
- *   (-115%) to cleanly reveal the new state underneath.
+ * Dual-layer masked vertical slot roll (Linear / Apple / Framer style).
+ * - Zero opaque backgroundColor patches (works cleanly during pill color transitions).
+ * - Outgoing text rolls UP (-105%) and fades out while incoming text rolls UP (+105% -> 0%).
+ * - initial={false} prevents flash on mount.
  */
 export function TextSwap({
   text,
-  bg = 'transparent',
   className = '',
   style,
   align = 'left',
@@ -32,19 +29,15 @@ export function TextSwap({
       className={`text-swap ${className}`}
       style={{ justifyItems: justify, ...style }}
     >
-      <AnimatePresence initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={text}
           className="text-swap-layer"
-          style={{
-            justifyContent: justify,
-            backgroundColor: bg,
-            willChange: 'transform'
-          }}
-          initial={{ y: '0%', zIndex: 1 }}
-          animate={{ y: '0%', zIndex: 1 }}
-          exit={{ y: '-115%', zIndex: 2 }}
-          transition={CURTAIN_TRANSITION}
+          style={{ justifySelf: justify, willChange: 'transform, opacity' }}
+          initial={{ y: '105%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          exit={{ y: '-105%', opacity: 0 }}
+          transition={SWAP_TRANSITION}
         >
           {text}
         </motion.span>

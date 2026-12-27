@@ -290,24 +290,26 @@ export default function App() {
               {GROUPS.map((g) => {
                 const active = activeGroup === g.id;
                 return (
-                  <button
+                  <motion.button
                     key={g.id}
                     type="button"
                     className="filter-pill t-label"
                     aria-pressed={active}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 32 }}
                     onClick={() => handleGroupClick(g.id)}
                   >
                     {active && (
                       <motion.span
                         layoutId="activeFilterBg"
                         className="filter-pill-bg"
-                        transition={SPRING_PANEL}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
                       />
                     )}
                     <span className="filter-pill-label">
                       {g.label} · {g.count}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -378,7 +380,6 @@ export default function App() {
                             <span className="t-label tag-num">
                               <TextSwap
                                 text={metaRight}
-                                bg="var(--white)"
                                 align="right"
                               />
                             </span>
@@ -403,7 +404,6 @@ export default function App() {
                               )}
                               <TextSwap
                                 text={isSelected ? 'In bag' : 'Add to bag'}
-                                bg={isSelected ? 'var(--black)' : 'var(--surface)'}
                               />
                             </button>
 
@@ -425,7 +425,6 @@ export default function App() {
                               )}
                               <TextSwap
                                 text={isCopied ? 'Copied' : 'Copy'}
-                                bg="var(--surface)"
                               />
                             </button>
                           </div>
@@ -489,12 +488,12 @@ export default function App() {
                           return (
                             <motion.span
                               key={id}
-                              layout
+                              layout="position"
                               className="pipeline-chip t-label"
-                              initial={{ y: '110%' }}
-                              animate={{ y: '0%' }}
-                              exit={{ y: '110%' }}
-                              transition={SPRING_PANEL}
+                              initial={{ opacity: 0, scale: 0.86 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.86 }}
+                              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                             >
                               <span>
                                 {idx + 1}. {t.tag}
@@ -566,7 +565,6 @@ export default function App() {
                             ? 'Copied prompt'
                             : 'Copy prompt'
                         }
-                        bg="var(--white)"
                       />
                     </button>
                   </div>
@@ -677,7 +675,6 @@ export default function App() {
                             ? 'In bag'
                             : 'Add to bag'
                         }
-                        bg="var(--surface)"
                       />
                     </button>
                   </div>
