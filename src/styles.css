@@ -38,7 +38,7 @@
 
   /* Layout */
   --max-w: 1280px;
-  --header-h: 64px;
+  --header-h: 60px;
 
   /* Typography — 1 font (Inter), STRICTLY 3 styles: D (56px / 0.84), P (16px / 24px / 400), L (14px / 500). 0 overrides. */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -102,6 +102,7 @@ button {
 .skip-link {
   display: inline-flex;
   align-items: center;
+  height: 44px;
   min-height: 44px;
   padding: 0 var(--space-5);
   background: var(--black);
@@ -210,6 +211,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  height: 44px;
   min-height: 44px;
   padding: 0 var(--space-5);
   border-radius: var(--r-pill);
@@ -220,11 +222,14 @@ button {
 }
 
 .pill-btn-sm {
-  min-height: 36px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-4);
 }
 
 .pill-btn-icon {
+  width: 44px;
+  height: 44px;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
@@ -276,9 +281,9 @@ button {
   pointer-events: auto;
   width: 100%;
   max-width: var(--max-w);
-  height: 56px;
-  padding: 0 var(--space-3) 0 var(--space-5);
-  border-radius: var(--r-pill);
+  height: 60px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: 30px; /* Concentric with 44px inner pill (R_inner=22 + pad=8 = 30px) */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -414,7 +419,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   border-radius: var(--r-pill);
   color: var(--ink-secondary);
@@ -470,9 +476,10 @@ button {
   display: flex;
   align-items: center;
   background: var(--surface);
-  border-radius: var(--r-pill);
-  padding: 0 var(--space-3) 0 var(--space-4);
-  min-height: 40px;
+  border-radius: 22px; /* Concentric with 32px clear button (R_inner=16 + pad=6 = 22px) */
+  padding: 0 6px 0 var(--space-4);
+  height: 44px;
+  min-height: 44px;
   min-width: 240px;
   gap: var(--space-2);
 }
@@ -574,12 +581,15 @@ button {
 
 .tag-cta-primary {
   flex: 1;
-  min-height: 40px;
+  height: 44px;
+  min-height: 44px;
 }
 
 .tag-cta-icon {
-  min-width: 40px;
-  min-height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   background: transparent;
   color: var(--ink-secondary);
@@ -657,7 +667,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-3) 0 var(--space-4);
   border-radius: var(--r-pill);
   background: var(--white);
@@ -912,7 +923,8 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 48px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-6);
   gap: var(--space-2);
   border-radius: var(--r-pill);
@@ -930,7 +942,8 @@ button {
 }
 
 .pill--ink-sm {
-  height: 40px;
+  height: 44px;
+  min-height: 44px;
   padding: 0 var(--space-5);
   gap: var(--space-2);
   font-size: 14px;
@@ -941,17 +954,19 @@ button {
 }
 
 .pill--ink-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   gap: 0;
 }
 
 .search-clear-btn {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
 }
 
 .pill--ink:focus-visible {
@@ -959,38 +974,20 @@ button {
   outline-offset: 4px;
 }
 
-.pill--ink > .sroll {
+.pill--ink > .ink-base {
   position: relative;
   z-index: 1;
-}
-
-.pill--ink .sroll {
-  position: relative;
-  display: block;
-  overflow: hidden;
-}
-
-.pill--ink .lab {
-  padding: 0.12em 0;
-}
-
-.pill--ink .lab .ir-a {
-  display: block;
-}
-
-.pill--ink .lab .ir-b {
-  display: block;
-  position: absolute;
-  inset: 0.12em 0;
-  transform: translate3d(0, 100%, 0);
-}
-
-.pill--ink .ink-inner {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
   white-space: nowrap;
+  transform: none;
+}
+
+.pill--ink .ink-base svg,
+.pill--ink .ink svg {
+  flex-shrink: 0;
 }
 
 .pill--ink .ink {
