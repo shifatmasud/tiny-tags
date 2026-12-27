@@ -840,7 +840,7 @@ button {
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 960px) {
   .D {
     font-size: 52px;
   }
@@ -849,6 +849,10 @@ button {
     column-gap: var(--space-8);
     row-gap: var(--space-12);
   }
+}
+
+/* Keep horizontal side-by-side layout on phone "Desktop site" (~980px >= 721px) */
+@media (max-width: 720px) {
   .hero-copy,
   .builder-grid,
   .modal-card {
@@ -894,4 +898,113 @@ button {
 .chapter {
   content-visibility: auto;
   contain-intrinsic-size: auto 680px;
+}
+
+/* Ported from cost-of-design: .pill--ink ink-flood button & heights */
+.pill--ink {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  padding: 0 30px;
+  gap: 12px;
+  border-radius: var(--r-pill);
+  font: 600 18px/1 var(--font);
+  color: #fff;
+  background: #121315;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  text-decoration: none;
+}
+
+.pill--ink-sm {
+  height: 44px;
+  padding: 0 20px;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.pill--ink:focus-visible {
+  outline: 2px solid #121315;
+  outline-offset: 4px;
+}
+
+.pill--ink > .sroll {
+  position: relative;
+  z-index: 1;
+}
+
+.pill--ink .sroll {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.pill--ink .lab {
+  padding: 0.12em 0;
+}
+
+.pill--ink .lab .ir-a {
+  display: block;
+}
+
+.pill--ink .lab .ir-b {
+  display: block;
+  position: absolute;
+  inset: 0.12em 0;
+  transform: translate3d(0, 100%, 0);
+}
+
+.pill--ink .ink-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.pill--ink .ink {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: circle(0px at 0px 0px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 30px;
+  background: #fff;
+  color: #121315;
+  border-radius: inherit;
+}
+
+.pill--ink-sm .ink {
+  padding: 0 20px;
+  gap: 8px;
+}
+
+.pill--ink-light {
+  background: #fff;
+  color: #121315;
+}
+
+.pill--ink-light .ink {
+  background: #121315;
+  color: #fff;
+}
+
+.pill--ink-light:focus-visible {
+  outline-color: #fff;
+}
+
+.pill--ink:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

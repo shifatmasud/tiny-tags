@@ -13,6 +13,7 @@ import {
 } from './data/tags.js';
 import { Sound } from './sound/sound.js';
 import { TextSwap } from './components/TextSwap.jsx';
+import { InkButton } from './components/InkButton.jsx';
 import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
@@ -220,9 +221,10 @@ export default function App() {
             <span>Tiny Tags</span>
           </a>
           <nav className="header-nav" aria-label="Primary">
-            <a
+            <InkButton
+              as="a"
               href="#bag"
-              className="pill-btn pill-btn-sm pill-black L"
+              sm
               aria-label={`Shopping bag, ${selectedIds.length} tags selected`}
             >
               <motion.span
@@ -235,7 +237,7 @@ export default function App() {
                 <IconBag size={15} />
               </motion.span>
               <TextSwap text={String(selectedIds.length)} />
-            </a>
+            </InkButton>
           </nav>
         </div>
       </header>
@@ -498,9 +500,8 @@ export default function App() {
                     >
                       Clear bag
                     </button>
-                    <button
-                      type="button"
-                      className="pill-btn pill-white L"
+                    <InkButton
+                      light
                       disabled={!combinedPrompt}
                       onClick={() =>
                         handleCopy(combinedPrompt, 'Copied combined prompt', 'builder')
@@ -518,7 +519,7 @@ export default function App() {
                             : 'Copy prompt'
                         }
                       />
-                    </button>
+                    </InkButton>
                   </div>
                 </div>
               </div>
@@ -598,9 +599,7 @@ export default function App() {
                   </div>
 
                   <div className="modal-actions">
-                    <button
-                      type="button"
-                      className="pill-btn pill-black L"
+                    <InkButton
                       onClick={() =>
                         handleCopy(
                           openTag.prompt,
@@ -611,7 +610,7 @@ export default function App() {
                     >
                       <IconCopy size={15} />
                       <span>Copy prompt</span>
-                    </button>
+                    </InkButton>
                     <button
                       type="button"
                       className="pill-btn pill-surface L"

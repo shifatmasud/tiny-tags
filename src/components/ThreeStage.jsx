@@ -87,8 +87,8 @@ function buildTagSculpture(tagId, mats) {
   const add = (geo, mat, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = mat !== mats.glass;
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
     if (mat === mats.glass) mesh.renderOrder = 2;
     root.add(mesh);
     return mesh;
@@ -126,8 +126,8 @@ function buildTagSculpture(tagId, mats) {
     [-0.14, 0, 0.14].forEach((dy) => {
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 36), mats.metal);
       disc.position.y = dy;
-      disc.castShadow = true;
-      disc.receiveShadow = true;
+      disc.castShadow = false;
+      disc.receiveShadow = false;
       sGroup.add(disc);
     });
     root.add(sGroup);
@@ -143,7 +143,7 @@ function buildTagSculpture(tagId, mats) {
       const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.14, 20), mats.metal);
       arrow.position.copy(end);
       arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
-      arrow.castShadow = true;
+      arrow.castShadow = false;
       root.add(arrow);
       return curve;
     };
@@ -254,14 +254,14 @@ function buildTagSculpture(tagId, mats) {
     beam.position.set(0, -0.36, 0);
     root.add(beam);
     const bar = new THREE.Mesh(new RoundedBoxGeometry(2.14, 0.08, 0.28, 4, 0.025), mats.metal);
-    bar.castShadow = true;
-    bar.receiveShadow = true;
+    bar.castShadow = false;
+    bar.receiveShadow = false;
     beam.add(bar);
     [{ x: -0.76, h: 0.48, mat: mats.plastic }, { x: 0.0, h: 0.88, mat: mats.glass }, { x: 0.76, h: 0.66, mat: mats.plastic }].forEach((c) => {
       const m = new THREE.Mesh(new RoundedBoxGeometry(0.34, c.h, 0.34, 4, 0.055), c.mat);
       m.position.set(c.x, 0.06 + c.h / 2, 0);
-      m.castShadow = true;
-      m.receiveShadow = c.mat !== mats.glass;
+      m.castShadow = false;
+      m.receiveShadow = false;
       if (c.mat === mats.glass) m.renderOrder = 2;
       beam.add(m);
     });
@@ -359,7 +359,7 @@ function getSharedEngine() {
     return null;
   }
 
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.38;
@@ -380,21 +380,12 @@ function getSharedEngine() {
     scene.background = new THREE.Color(pal.bg);
     scene.environment = envTex;
 
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(10, 10),
-      new THREE.ShadowMaterial({ opacity: 0.22 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.08;
-    floor.receiveShadow = true;
-    scene.add(floor);
-
     const hemi = new THREE.HemisphereLight(0xffffff, pal.rim, 1.15);
     scene.add(hemi);
 
     const key = new THREE.DirectionalLight(0xffffff, 3.2);
     key.position.set(3.2, 5.0, 3.6);
-    key.castShadow = true;
+    key.castShadow = false;
     key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.near = 1.0;
     key.shadow.camera.far = 14.0;
