@@ -10,37 +10,26 @@
   <style>
     :root {
       --bg: #FFFFFF;
-      --surface: #FAFAFA;
-      --surface-subtle: #F4F4F4;
-      --surface-hover: #EFEFEF;
+      --surface: #F7F7F7;
+      --surface-soft: #F2F2F2;
+      --surface-hover: #EAEAEA;
       --ink: #0A0A0A;
       --ink-secondary: #525252;
       --ink-muted: #636363;
+      --silver: #C4C4C4;
       --border: #E8E8E8;
       --border-strong: #CCCCCC;
       --accent: #D9481E;
       --success: #157347;
       --success-soft: #EDF7F1;
-      --focus-ring: #0A0A0A;
 
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
       --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
       --radius-pill: 999px;
-
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-5: 20px;
-      --space-6: 24px;
-      --space-8: 32px;
-      --space-10: 40px;
-      --space-12: 48px;
-      --space-16: 64px;
     }
 
     *, *::before, *::after {
@@ -55,7 +44,7 @@
 
     body {
       margin: 0;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
       font-size: 16px;
@@ -63,12 +52,15 @@
       min-height: 100vh;
     }
 
-    /* Skip link for keyboard accessibility */
+    body.modal-open {
+      overflow: hidden;
+    }
+
     .skip-link {
       position: absolute;
       left: -9999px;
       top: 8px;
-      z-index: 100;
+      z-index: 120;
       background: var(--ink);
       color: var(--bg);
       padding: 8px 16px;
@@ -83,9 +75,8 @@
       outline-offset: 2px;
     }
 
-    /* Focus styles */
     :focus-visible {
-      outline: 2px solid var(--focus-ring);
+      outline: 2px solid var(--ink);
       outline-offset: 2px;
     }
 
@@ -96,9 +87,9 @@
 
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 0 var(--space-5);
+      padding: 0 24px;
     }
 
     /* Header */
@@ -117,7 +108,7 @@
       align-items: center;
       justify-content: space-between;
       height: 56px;
-      gap: var(--space-4);
+      gap: 16px;
     }
 
     .brand {
@@ -136,16 +127,15 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: var(--accent);
+      background: var(--accent);
       flex-shrink: 0;
     }
 
-    .brand-count {
+    .brand-index {
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 500;
       color: var(--ink-muted);
-      background: var(--surface-subtle);
+      background: var(--surface);
       padding: 2px 7px;
       border-radius: var(--radius-pill);
     }
@@ -153,7 +143,7 @@
     .site-nav {
       display: flex;
       align-items: center;
-      gap: var(--space-1);
+      gap: 4px;
     }
 
     .nav-link {
@@ -172,7 +162,7 @@
 
     .nav-link:hover {
       color: var(--ink);
-      background-color: var(--surface-subtle);
+      background: var(--surface);
     }
 
     .nav-badge {
@@ -188,216 +178,159 @@
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
-      line-height: 1;
     }
-
     .nav-badge[hidden] {
       display: none;
     }
 
-    /* Hero */
+    /* Editorial Poster Hero */
     .hero {
-      padding: var(--space-12) 0 var(--space-8);
+      padding: 56px 0 40px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 48px;
+      align-items: center;
     }
 
     .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       font-family: var(--font-mono);
       font-size: 11.5px;
       font-weight: 500;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--ink-muted);
-      margin: 0 0 var(--space-3);
+      margin: 0 0 16px;
     }
 
     .hero-title {
-      margin: 0 0 var(--space-3);
-      font-size: clamp(2.125rem, 4.6vw, 3.25rem);
+      margin: 0 0 16px;
+      font-size: clamp(2.5rem, 5.2vw, 4rem);
       font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.035em;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
       color: var(--ink);
-      max-width: 18ch;
+      max-width: 12ch;
     }
 
     .hero-subtitle {
-      margin: 0 0 var(--space-5);
-      font-size: clamp(1.0625rem, 1.8vw, 1.1875rem);
+      margin: 0 0 24px;
+      font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
       line-height: 1.55;
       color: var(--ink-secondary);
-      max-width: 56ch;
-      font-weight: 400;
+      max-width: 44ch;
     }
 
-    .hero-meta-row {
+    .hero-foot {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-4);
+      gap: 16px;
     }
 
-    .modifier-note {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 10px;
-      max-width: 60ch;
-      padding: 12px 16px;
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--ink-secondary);
-    }
-
-    .modifier-note svg {
-      flex-shrink: 0;
-      margin-top: 2px;
+    .hero-disclaimer {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
       color: var(--ink-muted);
+      max-width: 38ch;
     }
 
-    .modifier-note strong {
+    .hero-disclaimer strong {
       color: var(--ink);
       font-weight: 500;
     }
 
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      margin-left: auto;
+    /* Hero Visual Specimen Matrix (4 Modes) */
+    .hero-specimen {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    /* Controls Toolbar (Search + Categories) */
-    .controls-section {
-      padding: var(--space-2) 0 var(--space-5);
-      scroll-margin-top: 64px;
-    }
-
-    .controls-stack {
+    .mode-tile {
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
-    }
-
-    .search-row {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-      flex-wrap: wrap;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1 1 280px;
-      max-width: 480px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-muted);
-      pointer-events: none;
-      display: flex;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 44px;
-      padding: 0 44px 0 42px;
+      justify-content: space-between;
+      text-align: left;
+      padding: 18px;
+      min-height: 132px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      font-family: var(--font-sans);
-      font-size: 15px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-lg);
       color: var(--ink);
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .search-input::-webkit-search-cancel-button {
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    .search-input::placeholder {
-      color: var(--ink-muted);
-    }
-
-    .search-input:hover {
+    .mode-tile:hover {
       border-color: var(--border-strong);
-    }
-
-    .search-input:focus {
       background: var(--bg);
+    }
+
+    .mode-tile[aria-pressed="true"] {
       border-color: var(--ink);
+      background: var(--bg);
     }
 
-    .search-input:focus-visible {
-      outline: 2px solid var(--focus-ring);
-      outline-offset: 1px;
+    .mode-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 14px;
     }
 
-    .search-kbd {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
+    .mode-num {
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--ink-muted);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2px 6px;
-      pointer-events: none;
     }
 
-    .search-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 28px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      border-radius: var(--radius-sm);
-    }
-
-    .search-clear:hover {
+    .mode-glyph {
       color: var(--ink);
-      background: var(--surface-hover);
+      display: flex;
     }
 
-    .search-clear[hidden] {
-      display: none;
+    .mode-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 4px;
     }
 
-    .results-status {
-      font-size: 13.5px;
+    .mode-tags {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       color: var(--ink-muted);
-      margin-left: auto;
-      white-space: nowrap;
+      line-height: 1.4;
+    }
+
+    /* Controls Bar */
+    .controls-section {
+      padding: 12px 0 24px;
+      scroll-margin-top: 64px;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
     }
 
     .filter-pills {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       padding-bottom: 2px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-
     .filter-pills::-webkit-scrollbar {
       display: none;
     }
@@ -421,7 +354,6 @@
     .filter-pill:hover {
       border-color: var(--border-strong);
       color: var(--ink);
-      background: var(--surface);
     }
 
     .filter-pill[aria-pressed="true"] {
@@ -440,15 +372,121 @@
       color: #D4D4D4;
     }
 
-    /* Tag Groups & Grid */
+    .search-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 240px;
+      max-width: 380px;
+      justify-content: flex-end;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 36px 0 36px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:hover {
+      border-color: var(--border-strong);
+    }
+
+    .search-input:focus {
+      background: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .search-input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      border-radius: 50%;
+    }
+
+    .search-clear:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .search-clear[hidden] {
+      display: none;
+    }
+
+    .results-meta {
+      margin-top: 12px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    /* Visual Specimen Grid */
     .reference-section {
-      padding: var(--space-3) 0 var(--space-16);
+      padding: 8px 0 64px;
     }
 
     .tag-group {
-      margin-bottom: var(--space-12);
+      margin-bottom: 56px;
     }
-
     .tag-group:last-child {
       margin-bottom: 0;
     }
@@ -457,21 +495,21 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
+      gap: 16px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
     }
 
-    .group-title-wrap {
+    .group-title-row {
       display: flex;
       align-items: baseline;
-      gap: var(--space-3);
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .group-title {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--ink);
@@ -479,31 +517,31 @@
 
     .group-desc {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--ink-muted);
     }
 
     .group-count {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ink-muted);
     }
 
     .tag-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-5);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
     }
 
-    /* Tag Card */
+    /* Editorial Visual Card */
     .tag-card {
       display: flex;
       flex-direction: column;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: var(--space-6);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
     }
 
     .tag-card:hover {
@@ -512,50 +550,133 @@
 
     .tag-card.is-selected {
       border-color: var(--ink);
+    }
+
+    /* Visual Stage (Top ~144px) */
+    .card-visual {
+      position: relative;
+      height: 148px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+    }
+
+    .card-visual svg.diagram-svg {
+      width: 100%;
+      max-width: 210px;
+      height: 92px;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+
+    .tag-card:hover .card-visual svg.diagram-svg {
+      transform: scale(1.03);
+    }
+
+    .card-index {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .card-add-icon-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
       background: var(--bg);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
     }
 
-    .card-top {
+    .card-add-icon-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .card-add-icon-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* Card Editorial Body (Minimal, airy) */
+    .card-body {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      flex: 1;
+      padding: 18px 20px 18px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      gap: var(--space-3);
-      margin-bottom: var(--space-2);
-    }
-
-    .tag-identity {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      min-width: 0;
+      gap: 8px;
+      margin-bottom: 4px;
     }
 
     .tag-code {
       margin: 0;
-      font-family: var(--font-sans);
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      font-variant-numeric: tabular-nums;
       color: var(--ink);
       line-height: 1.2;
     }
 
-    .tag-group-badge {
-      font-size: 11.5px;
+    .tag-meaning {
+      margin: 0 0 10px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--ink-muted);
-      background: var(--surface-subtle);
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
+      line-height: 1.35;
     }
 
-    .card-top-actions {
+    .tag-summary {
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .tag-use {
+      margin: 0 0 16px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .micro-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 5px;
+    }
+
+    .card-actions {
+      margin-top: auto;
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
     }
 
     .btn {
@@ -564,7 +685,7 @@
       justify-content: center;
       gap: 6px;
       border-radius: var(--radius-sm);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       line-height: 1;
       text-decoration: none;
@@ -586,13 +707,22 @@
 
     .btn-ghost {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid transparent;
       color: var(--ink);
     }
 
     .btn-ghost:hover {
       background: var(--surface-hover);
-      border-color: var(--border-strong);
+    }
+
+    .btn-outline {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
     }
 
     .btn-primary {
@@ -607,28 +737,27 @@
     }
 
     .btn-primary:disabled,
-    .btn-ghost:disabled {
-      background: var(--surface-subtle);
+    .btn-outline:disabled {
+      background: var(--surface);
       border-color: var(--border);
       color: var(--ink-muted);
       cursor: not-allowed;
     }
 
-    .btn-add {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--ink-secondary);
+    .btn-icon-only {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      border-radius: var(--radius-sm);
     }
 
-    .btn-add:hover {
-      border-color: var(--ink);
+    .btn-icon-only:hover {
       color: var(--ink);
-    }
-
-    .btn-add[aria-pressed="true"] {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: var(--bg);
+      background: var(--surface);
     }
 
     .btn.is-copied {
@@ -637,96 +766,27 @@
       color: var(--success) !important;
     }
 
-    .tag-meaning {
-      margin: 0 0 var(--space-3);
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-
-    .tag-desc {
-      margin: 0 0 var(--space-4);
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--ink-secondary);
-    }
-
-    .tag-use-when {
-      margin: 0 0 var(--space-5);
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--ink-secondary);
-    }
-
-    .micro-label {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-right: 6px;
-    }
-
-    .prompt-box {
-      margin-top: auto;
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-    }
-
-    .prompt-box-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-    }
-
-    .prompt-text {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: #242424;
-      word-break: break-word;
-    }
-
-    .prompt-placeholder {
-      color: var(--ink);
-      background: #E8E8E8;
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-weight: 500;
-    }
-
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: var(--space-16) var(--space-6);
+      padding: 64px 24px;
       background: var(--surface);
       border-radius: var(--radius-lg);
     }
-
     .empty-state[hidden] {
       display: none;
     }
 
     .empty-title {
-      margin: 0 0 var(--space-2);
+      margin: 0 0 8px;
       font-size: 18px;
       font-weight: 600;
-      color: var(--ink);
     }
 
     .empty-desc {
-      margin: 0 auto var(--space-5);
+      margin: 0 auto 20px;
       max-width: 44ch;
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--ink-secondary);
     }
 
@@ -735,7 +795,7 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
-      margin-bottom: var(--space-5);
+      margin-bottom: 20px;
     }
 
     .suggestion-chip {
@@ -748,47 +808,43 @@
       font-size: 13px;
       font-weight: 500;
     }
-
     .suggestion-chip:hover {
       border-color: var(--ink);
       color: var(--ink);
     }
 
-    /* Prompt Builder Section */
+    /* Visual Prompt Builder */
     .builder-section {
-      padding: var(--space-10) 0 var(--space-16);
+      padding: 32px 0 72px;
       scroll-margin-top: 64px;
     }
 
     .builder-shell {
       background: var(--surface);
-      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: var(--space-8);
+      padding: 36px;
     }
 
-    .builder-header {
+    .builder-top {
       display: flex;
-      align-items: flex-start;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: var(--space-4);
-      margin-bottom: var(--space-6);
+      gap: 20px;
+      margin-bottom: 24px;
       flex-wrap: wrap;
     }
 
     .builder-title {
       margin: 0 0 6px;
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 600;
-      letter-spacing: -0.025em;
-      color: var(--ink);
+      letter-spacing: -0.03em;
     }
 
     .builder-subtitle {
       margin: 0;
-      font-size: 15px;
+      font-size: 14.5px;
       color: var(--ink-secondary);
-      max-width: 56ch;
     }
 
     .builder-presets {
@@ -796,17 +852,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      margin-bottom: var(--space-6);
-    }
-
-    .preset-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      margin-right: 4px;
+      margin-bottom: 28px;
     }
 
     .preset-btn {
@@ -820,31 +866,108 @@
       font-weight: 500;
       transition: all 0.15s ease;
     }
-
     .preset-btn:hover {
       border-color: var(--ink);
       color: var(--ink);
     }
 
+    /* Visual Pipeline Strip */
+    .pipeline-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 16px;
+      margin-bottom: 24px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-height: 92px;
+    }
+
+    .pipeline-empty {
+      width: 100%;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .pipeline-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 12px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .pipeline-node svg.mini-diagram {
+      width: 44px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .pipeline-node-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pipeline-node-code {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .pipeline-node-step {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .pipeline-remove {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .pipeline-remove:hover {
+      background: var(--border);
+      color: var(--ink);
+    }
+
+    .pipeline-arrow {
+      color: var(--silver);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+
     .builder-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      gap: var(--space-8);
+      gap: 28px;
       align-items: start;
     }
 
     .builder-col {
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: 20px;
     }
 
     .field-label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
-      margin-bottom: var(--space-2);
+      margin-bottom: 8px;
     }
 
     .builder-tag-picker {
@@ -863,23 +986,19 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 600;
       letter-spacing: -0.01em;
       transition: all 0.15s ease;
     }
-
     .picker-chip:hover {
       border-color: var(--ink);
     }
-
     .picker-chip[aria-pressed="true"] {
       background: var(--ink);
       border-color: var(--ink);
       color: var(--bg);
     }
-
     .picker-chip .chip-order {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -888,27 +1007,23 @@
 
     .text-input {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 14px;
+      height: 44px;
+      padding: 0 14px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       font-family: var(--font-sans);
       font-size: 14.5px;
       color: var(--ink);
-      transition: border-color 0.15s ease;
     }
-
     .text-input::placeholder {
       color: var(--ink-muted);
     }
-
     .text-input:focus {
       border-color: var(--ink);
     }
-
     .text-input:focus-visible {
-      outline: 2px solid var(--focus-ring);
+      outline: 2px solid var(--ink);
       outline-offset: 1px;
     }
 
@@ -920,7 +1035,6 @@
       padding: 3px;
       gap: 2px;
       width: fit-content;
-      max-width: 100%;
     }
 
     .segment-btn {
@@ -932,81 +1046,44 @@
       color: var(--ink-secondary);
       font-size: 13px;
       font-weight: 500;
-      transition: all 0.15s ease;
     }
-
     .segment-btn:hover {
       color: var(--ink);
     }
-
     .segment-btn[aria-pressed="true"] {
       background: var(--ink);
       color: var(--bg);
     }
 
-    /* Builder Output Panel */
     .output-panel {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: var(--space-5);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: 16px;
     }
 
-    .selected-sequence {
+    .output-head {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      min-height: 28px;
-    }
-
-    .seq-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 28px;
-      padding: 0 6px 0 10px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-subtle);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .seq-remove {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border: none;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--ink-muted);
-      padding: 0;
-    }
-
-    .seq-remove:hover {
-      background: var(--border);
-      color: var(--ink);
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .composed-preview {
       margin: 0;
-      padding: var(--space-4);
+      padding: 16px;
       background: var(--surface);
       border-radius: var(--radius-sm);
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.65;
       color: var(--ink);
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 140px;
+      min-height: 150px;
     }
 
     .composed-preview.is-empty {
@@ -1023,10 +1100,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-2);
+      gap: 8px;
     }
 
-    .output-actions .btn-clear-text {
+    .btn-clear-text {
       margin-left: auto;
       background: transparent;
       border: none;
@@ -1036,44 +1113,179 @@
       padding: 6px 8px;
       border-radius: var(--radius-sm);
     }
-
-    .output-actions .btn-clear-text:hover {
+    .btn-clear-text:hover {
       color: var(--ink);
-      background: var(--surface-subtle);
+      background: var(--surface);
     }
 
-    /* About / Principles Footer */
+    /* Specimen Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 10, 10, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 600px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .modal-visual {
+      position: relative;
+      height: 180px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-visual svg.diagram-svg {
+      width: 100%;
+      max-width: 260px;
+      height: 112px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      border-color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 24px 28px 28px;
+    }
+
+    .modal-tag-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .modal-tag-code {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .modal-group-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .modal-meaning {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .modal-desc {
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .modal-use {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .modal-prompt-box {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .modal-prompt-text {
+      margin: 8px 0 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .prompt-placeholder {
+      background: #E6E6E6;
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Footer */
     .about-section {
-      padding: var(--space-10) 0 var(--space-16);
+      padding: 40px 0 56px;
       border-top: 1px solid var(--border);
     }
 
     .about-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: var(--space-8);
+      gap: 32px;
       align-items: start;
     }
 
     .about-heading {
-      margin: 0 0 var(--space-2);
-      font-size: 15px;
+      margin: 0 0 8px;
+      font-size: 14.5px;
       font-weight: 600;
-      color: var(--ink);
     }
 
     .about-text {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.6;
       color: var(--ink-secondary);
-      max-width: 58ch;
+      max-width: 56ch;
     }
 
     .shortcuts-list {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-4);
+      gap: 16px;
       justify-content: flex-end;
       font-size: 13px;
       color: var(--ink-muted);
@@ -1089,13 +1301,13 @@
       font-family: var(--font-mono);
       font-size: 11px;
       color: var(--ink);
-      background: var(--surface-subtle);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 4px;
       padding: 2px 6px;
     }
 
-    /* Floating Builder Dock */
+    /* Floating Dock */
     .floating-dock {
       position: fixed;
       left: 50%;
@@ -1113,7 +1325,6 @@
       font-weight: 500;
       max-width: calc(100vw - 32px);
     }
-
     .floating-dock[hidden] {
       display: none;
     }
@@ -1139,17 +1350,16 @@
       font-weight: 600;
       white-space: nowrap;
     }
-
     .dock-btn:hover {
       background: #E8E8E8;
     }
 
-    /* Live Toast */
+    /* Toast */
     .toast {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 60;
+      z-index: 90;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -1164,7 +1374,6 @@
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
-
     .toast.is-visible {
       opacity: 1;
       transform: translateY(0);
@@ -1183,56 +1392,60 @@
     }
 
     /* Responsive */
-    @media (max-width: 900px) {
-      .tag-grid {
+    @media (max-width: 1024px) {
+      .hero-grid {
         grid-template-columns: 1fr;
+        gap: 32px;
+      }
+      .tag-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .builder-grid {
         grid-template-columns: 1fr;
-        gap: var(--space-6);
       }
       .about-grid {
         grid-template-columns: 1fr;
-        gap: var(--space-5);
+        gap: 20px;
       }
       .shortcuts-list {
         justify-content: flex-start;
       }
-      .hero-actions {
-        margin-left: 0;
-      }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .container {
-        padding: 0 var(--space-4);
+        padding: 0 16px;
       }
       .hero {
-        padding: var(--space-8) 0 var(--space-6);
+        padding: 36px 0 28px;
       }
-      .brand-count {
+      .hero-specimen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .mode-tile {
+        padding: 14px;
+        min-height: 112px;
+      }
+      .tag-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-cluster {
+        max-width: none;
+        width: 100%;
+      }
+      .search-kbd {
+        display: none;
+      }
+      .brand-index {
         display: none;
       }
       .nav-link {
         padding: 6px 8px;
         font-size: 13px;
       }
-      .tag-card {
-        padding: var(--space-5);
-      }
-      .card-top {
-        flex-wrap: wrap;
-        row-gap: 10px;
-      }
       .builder-shell {
-        padding: var(--space-5);
-      }
-      .results-status {
-        margin-left: 0;
-        width: 100%;
-      }
-      .search-kbd {
-        display: none;
+        padding: 20px;
       }
       .segment-btn {
         padding: 0 10px;
@@ -1279,10 +1492,10 @@
       <a href="#top" class="brand" aria-label="Tiny Tags home">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Tiny Tags</span>
-        <span class="brand-count">12</span>
+        <span class="brand-index">01–12</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="#reference" class="nav-link">Reference</a>
+        <a href="#reference" class="nav-link">Specimens</a>
         <a href="#builder" class="nav-link">
           <span><span class="nav-prompt-prefix">Prompt </span>Builder</span>
           <span id="nav-builder-badge" class="nav-badge" hidden>0</span>
@@ -1295,26 +1508,95 @@
   <main id="top">
     <section class="hero">
       <div class="container">
-        <p class="hero-eyebrow">Prompt Vocabulary · 12 Compact Tags</p>
-        <h1 class="hero-title">Small tags. Clearer instructions.</h1>
-        <p class="hero-subtitle">A compact vocabulary for directing how AI understands, evaluates, plans, and produces.</p>
-        <div class="hero-meta-row">
-          <div class="modifier-note" role="note">
-            <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="128" cy="128" r="96"></circle>
-              <line x1="128" y1="120" x2="128" y2="176"></line>
-              <circle cx="128" cy="84" r="6" fill="currentColor" stroke="none"></circle>
-            </svg>
-            <span><strong>Reusable prompt modifiers, not magic commands.</strong> These tags aren’t built-in syntax or universal model codes—they’re shared mental models that give any AI clear structure in a few characters.</span>
+        <div class="hero-grid">
+          <div>
+            <p class="hero-eyebrow">Visual Prompt Vocabulary · 12 Tags</p>
+            <h1 class="hero-title">Small tags. Clearer instructions.</h1>
+            <p class="hero-subtitle">A compact vocabulary for directing how AI understands, evaluates, plans, and produces.</p>
+            <div class="hero-foot">
+              <a href="#builder" class="btn btn-md btn-primary">
+                <span>Build a prompt</span>
+                <svg width="15" height="15" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="40" y1="128" x2="216" y2="128"></line>
+                  <polyline points="144 56 216 128 144 200"></polyline>
+                </svg>
+              </a>
+              <p class="hero-disclaimer"><strong>Reusable prompt modifiers</strong>, not magic commands or universal syntax.</p>
+            </div>
           </div>
-          <div class="hero-actions">
-            <a href="#builder" class="btn btn-md btn-primary">
-              <span>Build a prompt</span>
-              <svg width="15" height="15" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="40" y1="128" x2="216" y2="128"></line>
-                <polyline points="144 56 216 128 144 200"></polyline>
-              </svg>
-            </a>
+
+          <div id="hero-specimen" class="hero-specimen" role="group" aria-label="Jump to category">
+            <button type="button" class="mode-tile" data-hero-cat="understand" aria-pressed="false">
+              <div class="mode-tile-top">
+                <span class="mode-num">01 / 6 TAGS</span>
+                <span class="mode-glyph" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <circle cx="13" cy="16" r="7" stroke="#0A0A0A" stroke-width="1.6"/>
+                    <circle cx="21" cy="16" r="5" stroke="#A3A3A3" stroke-width="1.5"/>
+                    <circle cx="13" cy="16" r="2.2" fill="#D9481E"/>
+                  </svg>
+                </span>
+              </div>
+              <div>
+                <div class="mode-name">Understand</div>
+                <div class="mode-tags">IPOS · RE · ELI5 · TL;DR · TOC · WDYM</div>
+              </div>
+            </button>
+
+            <button type="button" class="mode-tile" data-hero-cat="diagnose" aria-pressed="false">
+              <div class="mode-tile-top">
+                <span class="mode-num">02 / 3 TAGS</span>
+                <span class="mode-glyph" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <line x1="6" y1="24" x2="26" y2="24" stroke="#A3A3A3" stroke-width="1.5"/>
+                    <rect x="8" y="15" width="4" height="9" rx="1" stroke="#0A0A0A" stroke-width="1.5"/>
+                    <rect x="14" y="10" width="4" height="14" rx="1" stroke="#0A0A0A" stroke-width="1.5"/>
+                    <rect x="20" y="6" width="4" height="18" rx="1" fill="#0A0A0A"/>
+                    <circle cx="22" cy="4" r="2" fill="#D9481E"/>
+                  </svg>
+                </span>
+              </div>
+              <div>
+                <div class="mode-name">Diagnose &amp; Evaluate</div>
+                <div class="mode-tags">RCA · MCDA · SOTA</div>
+              </div>
+            </button>
+
+            <button type="button" class="mode-tile" data-hero-cat="plan" aria-pressed="false">
+              <div class="mode-tile-top">
+                <span class="mode-num">03 / 2 TAGS</span>
+                <span class="mode-glyph" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <path d="M6 16H14L22 9" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 16L22 23" stroke="#A3A3A3" stroke-width="1.5" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
+                    <circle cx="24" cy="9" r="2.5" fill="#D9481E"/>
+                  </svg>
+                </span>
+              </div>
+              <div>
+                <div class="mode-name">Plan &amp; Decide</div>
+                <div class="mode-tags">OKR · ADR</div>
+              </div>
+            </button>
+
+            <button type="button" class="mode-tile" data-hero-cat="specify" aria-pressed="false">
+              <div class="mode-tile-top">
+                <span class="mode-num">04 / 1 TAG</span>
+                <span class="mode-glyph" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <rect x="7" y="6" width="18" height="20" rx="2.5" stroke="#0A0A0A" stroke-width="1.6"/>
+                    <line x1="11" y1="12" x2="21" y2="12" stroke="#0A0A0A" stroke-width="1.5" stroke-linecap="round"/>
+                    <line x1="11" y1="16" x2="18" y2="16" stroke="#A3A3A3" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="12" cy="21" r="2" fill="#D9481E"/>
+                    <line x1="16" y1="21" x2="21" y2="21" stroke="#A3A3A3" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </div>
+              <div>
+                <div class="mode-name">Specify &amp; Build</div>
+                <div class="mode-tags">PRD</div>
+              </div>
+            </button>
           </div>
         </div>
       </div>
@@ -1322,11 +1604,12 @@
 
     <section id="reference" class="controls-section" aria-label="Search and filter tags">
       <div class="container">
-        <div class="controls-stack">
-          <div class="search-row">
+        <div class="controls-bar">
+          <div id="category-filters" class="filter-pills" role="group" aria-label="Filter by category"></div>
+          <div class="search-cluster">
             <div class="search-wrap">
               <span class="search-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="15" height="15" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="116" cy="116" r="84"></circle>
                   <line x1="175.4" y1="175.4" x2="224" y2="224"></line>
                 </svg>
@@ -1336,33 +1619,31 @@
                 id="tag-search"
                 type="search"
                 class="search-input"
-                placeholder="Search by tag, meaning, or use case..."
+                placeholder="Search tags or purpose..."
                 autocomplete="off"
                 spellcheck="false"
               />
               <span id="search-kbd" class="search-kbd" aria-hidden="true">/</span>
               <button id="search-clear" type="button" class="search-clear" aria-label="Clear search" hidden>
-                <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="200" y1="56" x2="56" y2="200"></line>
                   <line x1="200" y1="200" x2="56" y2="56"></line>
                 </svg>
               </button>
             </div>
-            <div id="results-status" class="results-status" aria-live="polite">Showing 12 of 12 tags</div>
           </div>
-
-          <div id="category-filters" class="filter-pills" role="group" aria-label="Filter by category"></div>
         </div>
+        <div id="results-status" class="results-meta" aria-live="polite">12 OF 12 SPECIMENS · CLICK ANY DIAGRAM TO INSPECT TEMPLATE</div>
       </div>
     </section>
 
-    <section id="main-content" class="reference-section" aria-label="Tag reference list">
+    <section id="main-content" class="reference-section" aria-label="Tag reference specimens">
       <div class="container">
         <div id="tag-groups-container"></div>
 
         <div id="empty-state" class="empty-state" hidden>
           <h2 class="empty-title">No matching tags</h2>
-          <p id="empty-desc" class="empty-desc">Try searching by a broader purpose or pick one of these common starting points.</p>
+          <p id="empty-desc" class="empty-desc">Try a broader keyword or pick one of these starting points.</p>
           <div class="empty-suggestions">
             <button type="button" class="suggestion-chip" data-suggest="decision">decision</button>
             <button type="button" class="suggestion-chip" data-suggest="root cause">root cause</button>
@@ -1370,7 +1651,7 @@
             <button type="button" class="suggestion-chip" data-suggest="architecture">architecture</button>
             <button type="button" class="suggestion-chip" data-suggest="requirements">requirements</button>
           </div>
-          <button id="reset-filters-btn" type="button" class="btn btn-md btn-primary">Reset search &amp; filters</button>
+          <button id="reset-filters-btn" type="button" class="btn btn-md btn-primary">Reset filters</button>
         </div>
       </div>
     </section>
@@ -1378,35 +1659,40 @@
     <section id="builder" class="builder-section" aria-labelledby="builder-heading">
       <div class="container">
         <div class="builder-shell">
-          <div class="builder-header">
+          <div class="builder-top">
             <div>
               <h2 id="builder-heading" class="builder-title">Build a prompt</h2>
-              <p class="builder-subtitle">Combine multiple tags into a single structured instruction. Select tags in the order you want the AI to think.</p>
+              <p class="builder-subtitle">Chain tags in sequence to compose one structured instruction.</p>
             </div>
+            <span id="builder-count-label" class="group-count">0 tags selected</span>
           </div>
 
           <div class="builder-presets" role="group" aria-label="Quick prompt combinations">
-            <span class="preset-label">Try a combo</span>
-            <button type="button" class="preset-btn" data-preset="RCA,ADR">Diagnose &amp; Document (RCA + ADR)</button>
-            <button type="button" class="preset-btn" data-preset="SOTA,MCDA,OKR">Strategy Brief (SOTA + MCDA + OKR)</button>
-            <button type="button" class="preset-btn" data-preset="ELI5,TOC,PRD">Clarify &amp; Spec (ELI5 + TOC + PRD)</button>
-            <button type="button" class="preset-btn" data-preset="WDYM,IPOS,TL;DR">Untangle Workflow (WDYM + IPOS + TL;DR)</button>
+            <span class="micro-label">Combos</span>
+            <button type="button" class="preset-btn" data-preset="RCA,ADR">RCA → ADR</button>
+            <button type="button" class="preset-btn" data-preset="SOTA,MCDA,OKR">SOTA → MCDA → OKR</button>
+            <button type="button" class="preset-btn" data-preset="ELI5,TOC,PRD">ELI5 → TOC → PRD</button>
+            <button type="button" class="preset-btn" data-preset="WDYM,IPOS,TL;DR">WDYM → IPOS → TL;DR</button>
+          </div>
+
+          <div id="pipeline-strip" class="pipeline-strip" aria-label="Visual sequence of selected tags">
+            <div class="pipeline-empty">Select tags below—or click “+ Add” on any specimen card—to chain a visual thinking sequence.</div>
           </div>
 
           <div class="builder-grid">
             <div class="builder-col">
               <div>
-                <span class="field-label" id="picker-label">1. Choose tags (in order)</span>
+                <span class="field-label" id="picker-label">1. Select tags in order</span>
                 <div id="builder-tag-picker" class="builder-tag-picker" role="group" aria-labelledby="picker-label"></div>
               </div>
 
               <div>
-                <label for="builder-topic" class="field-label">2. Add your topic or context (optional)</label>
+                <label for="builder-topic" class="field-label">2. Topic or context (optional)</label>
                 <input
                   id="builder-topic"
                   type="text"
                   class="text-input"
-                  placeholder="e.g., Redesigning our checkout onboarding flow"
+                  placeholder="e.g., Redesigning checkout onboarding"
                 />
               </div>
 
@@ -1422,27 +1708,24 @@
 
             <div class="builder-col">
               <div class="output-panel">
-                <div class="prompt-box-header">
-                  <span class="micro-label" style="margin:0;">Composed Prompt</span>
-                  <span id="builder-count-label" class="group-count">0 tags selected</span>
+                <div class="output-head">
+                  <span class="micro-label" style="margin:0;">Ready-to-run prompt</span>
                 </div>
 
-                <div id="selected-sequence" class="selected-sequence" aria-label="Selected tags in order"></div>
-
-                <pre id="composed-preview" class="composed-preview is-empty" aria-live="polite">Select one or more tags on the left—or click “+ Add” on any tag card above—to compose a ready-to-run prompt.</pre>
+                <pre id="composed-preview" class="composed-preview is-empty" aria-live="polite">Your composed prompt will appear here once you select at least one tag.</pre>
 
                 <div class="output-actions">
                   <button id="copy-composed-btn" type="button" class="btn btn-md btn-primary" disabled>
-                    <svg width="15" height="15" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="88" y="88" width="128" height="128" rx="12"></rect>
                       <path d="M168 88V52a12 12 0 0 0-12-12H52a12 12 0 0 0-12 12v104a12 12 0 0 0 12 12h36"></path>
                     </svg>
                     <span>Copy combined prompt</span>
                   </button>
-                  <button id="copy-tags-only-btn" type="button" class="btn btn-md btn-ghost" disabled>
+                  <button id="copy-tags-only-btn" type="button" class="btn btn-md btn-outline" disabled>
                     <span>Copy tags only</span>
                   </button>
-                  <button id="clear-builder-btn" type="button" class="btn-clear-text" hidden>Clear all</button>
+                  <button id="clear-builder-btn" type="button" class="btn-clear-text" hidden>Clear</button>
                 </div>
               </div>
             </div>
@@ -1455,19 +1738,54 @@
       <div class="container">
         <div class="about-grid">
           <div>
-            <h2 class="about-heading">How Tiny Tags work</h2>
+            <h2 class="about-heading">Reusable modifiers, not magic commands</h2>
             <p class="about-text">
-              Tiny Tags are reusable prompt modifiers—not special model commands or standardized syntax. Because most modern AI models recognize well-known engineering, analysis, and writing frameworks, leading with a compact tag plus concrete context reliably shapes the response format without verbose prompting.
+              Tiny Tags aren’t special model syntax or universal commands—they’re well-known mental models that shape how any AI structures its response when paired with clear context.
             </p>
           </div>
           <div class="shortcuts-list" aria-label="Keyboard shortcuts">
-            <span class="shortcut-item"><kbd>/</kbd> Search tags</span>
-            <span class="shortcut-item"><kbd>Esc</kbd> Clear search</span>
+            <span class="shortcut-item"><kbd>/</kbd> Search</span>
+            <span class="shortcut-item"><kbd>Esc</kbd> Close / Clear</span>
           </div>
         </div>
       </div>
     </footer>
   </main>
+
+  <!-- Specimen Inspector Modal -->
+  <div id="specimen-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-tag-code" hidden>
+    <div class="modal-dialog">
+      <div class="modal-visual">
+        <div id="modal-diagram"></div>
+        <button id="modal-close-btn" type="button" class="modal-close" aria-label="Close specimen">
+          <svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="200" y1="56" x2="56" y2="200"></line>
+            <line x1="200" y1="200" x2="56" y2="56"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tag-row">
+          <h2 id="modal-tag-code" class="modal-tag-code"></h2>
+          <span id="modal-group-label" class="modal-group-label"></span>
+        </div>
+        <p id="modal-meaning" class="modal-meaning"></p>
+        <p id="modal-desc" class="modal-desc"></p>
+        <p id="modal-use" class="modal-use"></p>
+
+        <div class="modal-prompt-box">
+          <span class="micro-label">Prompt template</span>
+          <p id="modal-prompt-text" class="modal-prompt-text"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button id="modal-copy-prompt-btn" type="button" class="btn btn-md btn-primary"></button>
+          <button id="modal-copy-tag-btn" type="button" class="btn btn-md btn-outline"></button>
+          <button id="modal-toggle-builder-btn" type="button" class="btn btn-md btn-ghost"></button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="floating-dock" class="floating-dock" role="region" aria-label="Selected tags quick bar" hidden>
     <span id="dock-tags" class="dock-tags"></span>
@@ -1481,170 +1799,309 @@
       'use strict';
 
       const GROUPS = [
-        {
-          id: 'understand',
-          name: 'Understand',
-          description: 'Clarify systems, unpack ambiguity, and distill complex material.'
-        },
-        {
-          id: 'diagnose',
-          name: 'Diagnose & Evaluate',
-          description: 'Isolate root causes, weigh trade-offs, and benchmark best practices.'
-        },
-        {
-          id: 'plan',
-          name: 'Plan & Decide',
-          description: 'Set measurable outcomes and record durable technical decisions.'
-        },
-        {
-          id: 'specify',
-          name: 'Specify & Build',
-          description: 'Translate ideas into concrete product scope and build criteria.'
-        }
+        { id: 'understand', name: 'Understand', description: 'Clarify systems, unpack ambiguity, and distill complex material.' },
+        { id: 'diagnose', name: 'Diagnose & Evaluate', description: 'Isolate root causes, weigh trade-offs, and benchmark best practices.' },
+        { id: 'plan', name: 'Plan & Decide', description: 'Set measurable outcomes and record durable technical decisions.' },
+        { id: 'specify', name: 'Specify & Build', description: 'Translate ideas into concrete product scope and build criteria.' }
       ];
+
+      // Bespoke Swiss/Dieter-Rams geometric SVG diagrams (monochrome + single #D9481E focal point)
+      const DIAGRAMS = {
+        IPOS: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <rect x="8" y="30" width="34" height="32" rx="6" stroke="#0A0A0A" stroke-width="1.6"/>
+          <rect x="60" y="24" width="38" height="44" rx="6" fill="#0A0A0A"/>
+          <rect x="116" y="30" width="34" height="32" rx="6" stroke="#0A0A0A" stroke-width="1.6"/>
+          <rect x="168" y="30" width="34" height="32" rx="6" stroke="#A3A3A3" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="42" y1="46" x2="58" y2="46" stroke="#0A0A0A" stroke-width="1.5"/>
+          <line x1="98" y1="46" x2="114" y2="46" stroke="#0A0A0A" stroke-width="1.5"/>
+          <line x1="150" y1="46" x2="166" y2="46" stroke="#A3A3A3" stroke-width="1.5"/>
+          <circle cx="79" cy="46" r="4" fill="#D9481E"/>
+          <text x="25" y="78" text-anchor="middle" font-family="monospace" font-size="9" fill="#636363">IN</text>
+          <text x="79" y="80" text-anchor="middle" font-family="monospace" font-size="9" fill="#0A0A0A">PROC</text>
+          <text x="133" y="78" text-anchor="middle" font-family="monospace" font-size="9" fill="#636363">OUT</text>
+          <text x="185" y="78" text-anchor="middle" font-family="monospace" font-size="9" fill="#636363">STORE</text>
+        </svg>`,
+
+        RE: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <rect x="140" y="24" width="46" height="44" rx="8" fill="#0A0A0A"/>
+          <circle cx="163" cy="46" r="5" fill="#D9481E"/>
+          <path d="M132 46H94" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round"/>
+          <polyline points="102 38 94 46 102 54" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="24" y="16" width="52" height="14" rx="4" stroke="#0A0A0A" stroke-width="1.5"/>
+          <rect x="24" y="39" width="52" height="14" rx="4" stroke="#0A0A0A" stroke-width="1.5"/>
+          <rect x="24" y="62" width="52" height="14" rx="4" stroke="#A3A3A3" stroke-width="1.5" stroke-dasharray="3 3"/>
+        </svg>`,
+
+        ELI5: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <path d="M22 46 C32 18, 48 74, 58 30 C66 12, 74 78, 86 46" stroke="#A3A3A3" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M26 32 C42 66, 54 14, 72 60" stroke="#0A0A0A" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+          <line x1="98" y1="46" x2="128" y2="46" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round"/>
+          <polyline points="121 40 128 46 121 52" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="164" cy="46" r="22" stroke="#0A0A0A" stroke-width="1.8"/>
+          <circle cx="164" cy="46" r="6" fill="#D9481E"/>
+        </svg>`,
+
+        TLDR: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <line x1="22" y1="22" x2="108" y2="22" stroke="#BDBDBD" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="22" y1="34" x2="96" y2="34" stroke="#BDBDBD" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="22" y1="46" x2="104" y2="46" stroke="#BDBDBD" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="22" y1="58" x2="88" y2="58" stroke="#BDBDBD" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="22" y1="70" x2="74" y2="70" stroke="#BDBDBD" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M118 46H136" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round"/>
+          <polyline points="130 41 136 46 130 51" stroke="#0A0A0A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="144" y="34" width="46" height="24" rx="12" fill="#0A0A0A"/>
+          <circle cx="158" cy="46" r="3.5" fill="#D9481E"/>
+          <line x1="167" y1="46" x2="180" y2="46" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+
+        TOC: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <circle cx="38" cy="22" r="3.5" fill="#D9481E"/>
+          <line x1="50" y1="22" x2="146" y2="22" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="62" y1="38" x2="128" y2="38" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+          <line x1="62" y1="50" x2="114" y2="50" stroke="#A3A3A3" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="38" cy="68" r="3.5" fill="#0A0A0A"/>
+          <line x1="50" y1="68" x2="164" y2="68" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="38" y1="28" x2="38" y2="62" stroke="#D4D4D4" stroke-width="1.5"/>
+        </svg>`,
+
+        WDYM: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <circle cx="54" cy="46" r="20" stroke="#A3A3A3" stroke-width="1.6" stroke-dasharray="4 4"/>
+          <text x="54" y="51" text-anchor="middle" font-family="sans-serif" font-weight="600" font-size="16" fill="#0A0A0A">?</text>
+          <path d="M78 46H112 L144 22" stroke="#0A0A0A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M112 46H144" stroke="#0A0A0A" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M112 46L144 70" stroke="#A3A3A3" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="154" cy="22" r="6" fill="#D9481E"/>
+          <circle cx="154" cy="46" r="6" fill="#0A0A0A"/>
+          <circle cx="154" cy="70" r="6" stroke="#0A0A0A" stroke-width="1.6"/>
+        </svg>`,
+
+        RCA: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <line x1="34" y1="20" x2="176" y2="20" stroke="#BDBDBD" stroke-width="2" stroke-linecap="round"/>
+          <line x1="56" y1="36" x2="154" y2="36" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/>
+          <line x1="78" y1="52" x2="132" y2="52" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round"/>
+          <line x1="105" y1="20" x2="105" y2="66" stroke="#0A0A0A" stroke-width="1.4" stroke-dasharray="2 3"/>
+          <circle cx="105" cy="72" r="8" fill="#D9481E"/>
+          <circle cx="105" cy="72" r="14" stroke="#D9481E" stroke-width="1.2" opacity="0.4"/>
+        </svg>`,
+
+        MCDA: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <rect x="34" y="16" width="38" height="60" rx="6" stroke="#D4D4D4" stroke-width="1.5"/>
+          <rect x="86" y="16" width="38" height="60" rx="6" fill="#0A0A0A"/>
+          <rect x="138" y="16" width="38" height="60" rx="6" stroke="#D4D4D4" stroke-width="1.5"/>
+          <circle cx="53" cy="34" r="3.5" fill="#A3A3A3"/>
+          <circle cx="53" cy="50" r="3.5" fill="#A3A3A3"/>
+          <circle cx="105" cy="32" r="4" fill="#D9481E"/>
+          <circle cx="105" cy="46" r="4" fill="#FFFFFF"/>
+          <circle cx="105" cy="60" r="4" fill="#FFFFFF"/>
+          <circle cx="157" cy="34" r="3.5" fill="#A3A3A3"/>
+          <circle cx="157" cy="58" r="3.5" fill="#A3A3A3"/>
+        </svg>`,
+
+        SOTA: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <line x1="26" y1="74" x2="184" y2="74" stroke="#D4D4D4" stroke-width="1.5"/>
+          <path d="M32 68 C68 66, 98 54, 128 36 C144 26, 158 22, 174 20" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round"/>
+          <line x1="174" y1="20" x2="174" y2="74" stroke="#D9481E" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <circle cx="174" cy="20" r="6" fill="#D9481E"/>
+          <circle cx="82" cy="58" r="3.5" fill="#A3A3A3"/>
+          <circle cx="128" cy="36" r="3.5" fill="#0A0A0A"/>
+        </svg>`,
+
+        OKR: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <circle cx="48" cy="46" r="18" stroke="#0A0A0A" stroke-width="1.8"/>
+          <circle cx="48" cy="46" r="6" fill="#D9481E"/>
+          <line x1="72" y1="46" x2="96" y2="46" stroke="#A3A3A3" stroke-width="1.5"/>
+          <rect x="102" y="20" width="84" height="10" rx="5" fill="#E5E5E5"/>
+          <rect x="102" y="20" width="66" height="10" rx="5" fill="#0A0A0A"/>
+          <rect x="102" y="41" width="84" height="10" rx="5" fill="#E5E5E5"/>
+          <rect x="102" y="41" width="52" height="10" rx="5" fill="#0A0A0A"/>
+          <rect x="102" y="62" width="84" height="10" rx="5" fill="#E5E5E5"/>
+          <rect x="102" y="62" width="76" height="10" rx="5" fill="#D9481E"/>
+        </svg>`,
+
+        ADR: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <circle cx="32" cy="46" r="5" fill="#0A0A0A"/>
+          <path d="M37 46H92 L148 24H178" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M92 46 L148 68H174" stroke="#BDBDBD" stroke-width="1.6" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="178" cy="24" r="6" fill="#D9481E"/>
+          <circle cx="174" cy="68" r="4" stroke="#BDBDBD" stroke-width="1.5"/>
+        </svg>`,
+
+        PRD: `<svg class="diagram-svg" viewBox="0 0 210 92" fill="none" aria-hidden="true">
+          <rect x="46" y="10" width="118" height="72" rx="8" stroke="#0A0A0A" stroke-width="1.7" fill="#FFFFFF"/>
+          <line x1="62" y1="26" x2="112" y2="26" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="62" y="38" width="86" height="14" rx="4" fill="#F2F2F2"/>
+          <circle cx="70" cy="64" r="4" fill="#D9481E"/>
+          <line x1="80" y1="64" x2="122" y2="64" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="130" y1="64" x2="148" y2="64" stroke="#A3A3A3" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      };
 
       const TAGS = [
         {
           id: 'IPOS',
+          num: '01',
           tag: 'IPOS',
           meaning: 'Input → Process → Output → Storage',
           group: 'understand',
+          shortSummary: 'Maps any system into four clean operational stages.',
           explanation: 'Breaks any system, workflow, or feature into four clear stages: what enters, what transforms it, what comes out, and what gets persisted.',
-          useWhen: 'Mapping a new feature, documenting a data pipeline, or untangling a messy operational workflow.',
+          useWhen: 'Mapping a new feature, data pipeline, or workflow.',
           prompt: 'IPOS: Break down [system, feature, or workflow] into Input, Process, Output, and Storage. Keep each stage to 2–3 concrete bullets and flag any missing handoffs or edge cases.',
           builderStep: 'Break down the system into Input, Process, Output, and Storage (IPOS), noting key handoffs.',
           keywords: 'system workflow pipeline architecture data stages flow'
         },
         {
           id: 'RE',
+          num: '02',
           tag: 'RE',
           meaning: 'Reverse Engineer',
           group: 'understand',
+          shortSummary: 'Works backward from an outcome to reveal its mechanics.',
           explanation: 'Works backward from a finished artifact, product, or outcome to uncover the underlying structure, rules, and decisions that produced it.',
-          useWhen: 'Deconstructing a competitor’s onboarding flow, studying a strong essay, or unpacking how a pricing model works.',
+          useWhen: 'Deconstructing a competitor flow, essay, or pricing model.',
           prompt: 'RE: Reverse engineer [product, example, or outcome]. Identify the core building blocks, hidden constraints, and step-by-step mechanics that make it work, then list what can be adapted for [my goal].',
           builderStep: 'Reverse engineer (RE) the underlying mechanics, hidden constraints, and reusable building blocks.',
           keywords: 'deconstruct analyze backward competitor teardown mechanics'
         },
         {
           id: 'ELI5',
+          num: '03',
           tag: 'ELI5',
           meaning: 'Explain Like I’m 5',
           group: 'understand',
+          shortSummary: 'Strips jargon into plain language and one clear analogy.',
           explanation: 'Strips away jargon and explains a complex idea using plain words, everyday analogies, and a single intuitive mental model.',
-          useWhen: 'Learning an unfamiliar technical topic, briefing non-technical stakeholders, or testing whether an explanation is genuinely clear.',
+          useWhen: 'Learning an unfamiliar concept or briefing non-technical readers.',
           prompt: 'ELI5: Explain [complex concept or system] in plain language with one everyday analogy. Avoid jargon; if a technical term is unavoidable, define it in one short sentence.',
           builderStep: 'Explain the core concept in plain language with one everyday analogy (ELI5).',
           keywords: 'simple plain language analogy beginner teach clarify'
         },
         {
           id: 'TLDR',
+          num: '04',
           tag: 'TL;DR',
           meaning: 'Too Long; Didn’t Read',
           group: 'understand',
+          shortSummary: 'Compresses long text into the essential takeaway first.',
           explanation: 'Compresses long text, transcripts, or research into the essential takeaway first—saving time without losing the core point.',
-          useWhen: 'Distilling meeting notes, summarizing long articles, or writing an executive opening for a dense document.',
+          useWhen: 'Distilling meeting notes, long threads, or research briefs.',
           prompt: 'TL;DR: Summarize [text, thread, or document] in one headline sentence followed by 3 concise bullets covering the main decision, key evidence, and next step.',
           builderStep: 'Provide a crisp TL;DR summary: one headline takeaway followed by 3 essential bullets.',
           keywords: 'summary summarize brief executive abstract condense short'
         },
         {
           id: 'TOC',
+          num: '05',
           tag: 'TOC',
           meaning: 'Table of Contents',
           group: 'understand',
+          shortSummary: 'Outlines sections and hierarchy before drafting prose.',
           explanation: 'Generates a structured outline of sections and sub-sections before drafting full prose, so you can align on scope and order first.',
-          useWhen: 'Planning a long guide, structuring a proposal, or scoping documentation before committing to a full write-up.',
+          useWhen: 'Structuring a guide, proposal, or documentation.',
           prompt: 'TOC: Create a clear Table of Contents for [document, guide, or course] aimed at [audience]. Use 2 levels of hierarchy and include a one-line scope note under each top-level section.',
           builderStep: 'Outline a 2-level Table of Contents (TOC) with a one-line scope note per section.',
           keywords: 'outline structure sections hierarchy index plan document'
         },
         {
           id: 'WDYM',
+          num: '06',
           tag: 'WDYM',
           meaning: 'What Do You Mean?',
           group: 'understand',
+          shortSummary: 'Unpacks vague claims into concrete definitions and questions.',
           explanation: 'Prompts the AI to unpack vague phrasing, hidden assumptions, or ambiguous terms into concrete definitions and clarifying questions.',
-          useWhen: 'Reviewing fuzzy requirements, decoding buzzword-heavy feedback, or pressure-testing a loose idea before acting on it.',
+          useWhen: 'Clarifying fuzzy requirements or buzzword-heavy feedback.',
           prompt: 'WDYM: Unpack the statement “[vague claim or requirement]”. List 3 possible interpretations, surface the hidden assumptions, and suggest clarifying questions to resolve the ambiguity.',
           builderStep: 'Unpack ambiguities and hidden assumptions (WDYM), listing concrete interpretations and clarifying questions.',
           keywords: 'clarify ambiguous vague assumptions define unpack meaning'
         },
         {
           id: 'RCA',
+          num: '07',
           tag: 'RCA',
           meaning: 'Root Cause Analysis',
           group: 'diagnose',
+          shortSummary: 'Traces symptoms past surface issues to the real cause.',
           explanation: 'Traces a symptom or failure back past surface issues to isolate the underlying cause and separate quick patches from durable fixes.',
-          useWhen: 'Investigating a recurring bug, diagnosing a drop in conversion, or running a postmortem after an outage.',
+          useWhen: 'Investigating bugs, metric drops, or incident postmortems.',
           prompt: 'RCA: Run a Root Cause Analysis on [incident, bug, or metric drop]. Separate symptoms from root causes using 5 Whys, identify the most likely primary cause, and propose immediate vs. permanent fixes.',
           builderStep: 'Run a Root Cause Analysis (RCA) separating symptoms from the underlying cause and proposing immediate vs. permanent fixes.',
           keywords: 'debug bug failure incident postmortem 5 whys diagnose'
         },
         {
           id: 'MCDA',
+          num: '08',
           tag: 'MCDA',
           meaning: 'Multi-Criteria Decision Analysis',
           group: 'diagnose',
+          shortSummary: 'Scores competing options against weighted criteria.',
           explanation: 'Evaluates competing options against weighted criteria so trade-offs become explicit and defensible instead of gut-feel.',
-          useWhen: 'Choosing a vendor, comparing tech stacks, or deciding between roadmap initiatives with competing priorities.',
+          useWhen: 'Comparing vendors, tech stacks, or roadmap bets.',
           prompt: 'MCDA: Compare [Option A], [Option B], and [Option C] for [goal]. Score each option (1–5) across weighted criteria—[cost, speed, quality, risk]—show weighted totals, and highlight the key trade-off.',
           builderStep: 'Evaluate the top options using Multi-Criteria Decision Analysis (MCDA) with weighted criteria and clear trade-offs.',
           keywords: 'compare decision matrix trade-offs evaluate options weighted score'
         },
         {
           id: 'SOTA',
+          num: '09',
           tag: 'SOTA',
           meaning: 'State of the Art',
           group: 'diagnose',
+          shortSummary: 'Benchmarks current best-in-class methods and baselines.',
           explanation: 'Benchmarks the current best-in-class methods, tools, or standards in a domain—and notes when a simpler baseline is still better.',
-          useWhen: 'Surveying modern approaches before designing a system, checking if a technique is outdated, or scoping R&D.',
+          useWhen: 'Surveying modern approaches before designing or scoping R&D.',
           prompt: 'SOTA: Outline the current State of the Art for [problem or domain]. Compare the leading approaches, note what recently became obsolete, and state when a simpler baseline is still the better choice.',
           builderStep: 'Benchmark the current State of the Art (SOTA), noting leading approaches and when a simpler baseline suffices.',
           keywords: 'benchmark modern best practice frontier research latest'
         },
         {
           id: 'OKR',
+          num: '10',
           tag: 'OKR',
           meaning: 'Objectives and Key Results',
           group: 'plan',
+          shortSummary: 'Pairs one clear direction with measurable outcomes.',
           explanation: 'Translates an ambitious direction into one qualitative Objective paired with measurable, outcome-based Key Results.',
-          useWhen: 'Setting quarterly team goals, aligning a project around measurable progress, or turning a wishlist into concrete targets.',
+          useWhen: 'Setting quarterly goals or turning wishlists into targets.',
           prompt: 'OKR: Draft 1 clear Objective and 3 measurable Key Results for [team or project] over [timeframe]. Focus Key Results on measurable outcomes rather than task checklists, and include baseline-to-target metrics.',
           builderStep: 'Define 1 clear Objective and 3 measurable, outcome-based Key Results (OKR).',
           keywords: 'goals metrics targets quarterly strategy outcomes planning'
         },
         {
           id: 'ADR',
+          num: '11',
           tag: 'ADR',
           meaning: 'Architecture Decision Record',
           group: 'plan',
+          shortSummary: 'Logs a technical choice, its alternatives, and trade-offs.',
           explanation: 'Captures a significant technical or design decision in a compact log: context, options considered, decision made, and consequences.',
-          useWhen: 'Recording why a library, pattern, or data model was chosen so teammates understand the trade-offs without relitigating them.',
+          useWhen: 'Recording why a library, pattern, or architecture was chosen.',
           prompt: 'ADR: Write an Architecture Decision Record for [decision]. Include: Context, Options Considered, Decision, and Consequences (both benefits and trade-offs). Keep it concise and scannable.',
           builderStep: 'Document the choice as an Architecture Decision Record (ADR): Context, Options Considered, Decision, and Consequences.',
           keywords: 'architecture technical decision log trade-offs engineering record'
         },
         {
           id: 'PRD',
+          num: '12',
           tag: 'PRD',
           meaning: 'Product Requirements Document',
           group: 'specify',
+          shortSummary: 'Defines user problem, goals, flows, and build criteria.',
           explanation: 'Defines what to build and why—covering the user problem, goals, non-goals, core user flows, and acceptance criteria.',
-          useWhen: 'Scoping a new feature, aligning design and engineering, or turning a rough concept into an actionable build brief.',
+          useWhen: 'Scoping a new feature or aligning design and engineering.',
           prompt: 'PRD: Draft a lightweight Product Requirements Document for [feature or product] targeting [user persona]. Include Problem Statement, Goals & Non-Goals, Core User Flow, Functional Requirements, and Success Metrics.',
           builderStep: 'Specify the build in a lightweight Product Requirements Document (PRD) with goals, non-goals, core flow, and acceptance criteria.',
           keywords: 'product spec requirements build feature scope acceptance criteria'
         }
       ];
 
-      // State
       const state = {
         query: '',
         category: 'all',
         selectedTagIds: [],
         builderTopic: '',
-        builderStyle: 'structured'
+        builderStyle: 'structured',
+        activeModalTagId: null
       };
 
       // DOM refs
@@ -1653,16 +2110,17 @@
       const searchClear = document.getElementById('search-clear');
       const resultsStatus = document.getElementById('results-status');
       const categoryFiltersEl = document.getElementById('category-filters');
+      const heroSpecimenEl = document.getElementById('hero-specimen');
       const tagGroupsContainer = document.getElementById('tag-groups-container');
       const emptyStateEl = document.getElementById('empty-state');
       const emptyDescEl = document.getElementById('empty-desc');
       const resetFiltersBtn = document.getElementById('reset-filters-btn');
 
       const navBuilderBadge = document.getElementById('nav-builder-badge');
+      const pipelineStrip = document.getElementById('pipeline-strip');
       const builderTagPicker = document.getElementById('builder-tag-picker');
       const builderTopicInput = document.getElementById('builder-topic');
       const builderCountLabel = document.getElementById('builder-count-label');
-      const selectedSequenceEl = document.getElementById('selected-sequence');
       const composedPreviewEl = document.getElementById('composed-preview');
       const copyComposedBtn = document.getElementById('copy-composed-btn');
       const copyTagsOnlyBtn = document.getElementById('copy-tags-only-btn');
@@ -1672,13 +2130,28 @@
       const dockJumpBtn = document.getElementById('dock-jump-btn');
       const toastEl = document.getElementById('toast');
 
+      // Modal refs
+      const modalBackdrop = document.getElementById('specimen-modal');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalDiagram = document.getElementById('modal-diagram');
+      const modalTagCode = document.getElementById('modal-tag-code');
+      const modalGroupLabel = document.getElementById('modal-group-label');
+      const modalMeaning = document.getElementById('modal-meaning');
+      const modalDesc = document.getElementById('modal-desc');
+      const modalUse = document.getElementById('modal-use');
+      const modalPromptText = document.getElementById('modal-prompt-text');
+      const modalCopyPromptBtn = document.getElementById('modal-copy-prompt-btn');
+      const modalCopyTagBtn = document.getElementById('modal-copy-tag-btn');
+      const modalToggleBuilderBtn = document.getElementById('modal-toggle-builder-btn');
+
       let toastTimer = null;
       let isBuilderInView = false;
 
-      // Icons (Phosphor-style 1.5px / 20px-grid stroke SVGs)
-      const ICON_COPY = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="88" y="88" width="128" height="128" rx="12"></rect><path d="M168 88V52a12 12 0 0 0-12-12H52a12 12 0 0 0-12 12v104a12 12 0 0 0 12 12h36"></path></svg>';
-      const ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>';
-      const ICON_PLUS = '<svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line><line x1="128" y1="40" x2="128" y2="216"></line></svg>';
+      const ICON_COPY = '<svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="88" y="88" width="128" height="128" rx="12"></rect><path d="M168 88V52a12 12 0 0 0-12-12H52a12 12 0 0 0-12 12v104a12 12 0 0 0 12 12h36"></path></svg>';
+      const ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>';
+      const ICON_PLUS = '<svg width="12" height="12" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line><line x1="128" y1="40" x2="128" y2="216"></line></svg>';
+      const ICON_EXPAND = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="168 48 208 48 208 88"></polyline><line x1="152" y1="104" x2="208" y2="48"></line><polyline points="88 208 48 208 48 168"></polyline><line x1="104" y1="152" x2="48" y2="208"></line></svg>';
+      const ICON_ARROW = '<svg width="16" height="16" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line><polyline points="144 56 216 128 144 200"></polyline></svg>';
 
       function escapeHtml(str) {
         return str
@@ -1689,8 +2162,7 @@
       }
 
       function formatPromptHtml(promptText) {
-        const escaped = escapeHtml(promptText);
-        return escaped.replace(/\[([^\]]+)\]/g, '<span class="prompt-placeholder">[$1]</span>');
+        return escapeHtml(promptText).replace(/\[([^\]]+)\]/g, '<span class="prompt-placeholder">[$1]</span>');
       }
 
       function showToast(message) {
@@ -1720,11 +2192,7 @@
         document.body.appendChild(ta);
         ta.select();
         let ok = false;
-        try {
-          ok = document.execCommand('copy');
-        } catch (e) {
-          ok = false;
-        }
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         document.body.removeChild(ta);
         return ok;
       }
@@ -1750,21 +2218,19 @@
       function getFilteredTags() {
         const q = state.query.trim().toLowerCase();
         return TAGS.filter(function (item) {
-          if (state.category !== 'all' && item.group !== state.category) {
-            return false;
-          }
+          if (state.category !== 'all' && item.group !== state.category) return false;
           if (!q) return true;
-          const groupName = getGroupName(item.group).toLowerCase();
           const haystack = [
-            item.tag,
-            item.meaning,
-            item.explanation,
-            item.useWhen,
-            item.prompt,
-            item.keywords,
-            groupName
+            item.tag, item.meaning, item.shortSummary, item.explanation,
+            item.useWhen, item.prompt, item.keywords, getGroupName(item.group)
           ].join(' ').toLowerCase();
           return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function syncHeroTiles() {
+        heroSpecimenEl.querySelectorAll('.mode-tile').forEach(function (tile) {
+          tile.setAttribute('aria-pressed', String(tile.dataset.heroCat === state.category));
         });
       }
 
@@ -1788,29 +2254,27 @@
             '</button>'
           );
         }).join('');
+        syncHeroTiles();
       }
 
       function renderTagGroups() {
         const filtered = getFilteredTags();
-        const total = TAGS.length;
         const isSearching = state.query.trim().length > 0;
 
         if (isSearching) {
-          resultsStatus.textContent = filtered.length + (filtered.length === 1 ? ' match' : ' matches') + ' for “' + state.query.trim() + '”';
+          resultsStatus.textContent = filtered.length + (filtered.length === 1 ? ' MATCH' : ' MATCHES') + ' FOR “' + state.query.trim().toUpperCase() + '”';
         } else if (state.category !== 'all') {
-          resultsStatus.textContent = 'Showing ' + filtered.length + ' in ' + getGroupName(state.category);
+          resultsStatus.textContent = filtered.length + ' SPECIMENS IN ' + getGroupName(state.category).toUpperCase() + ' · CLICK ANY DIAGRAM FOR FULL TEMPLATE';
         } else {
-          resultsStatus.textContent = 'Showing ' + total + ' of ' + total + ' tags';
+          resultsStatus.textContent = TAGS.length + ' OF ' + TAGS.length + ' SPECIMENS · CLICK ANY DIAGRAM FOR FULL TEMPLATE';
         }
 
         if (filtered.length === 0) {
           tagGroupsContainer.innerHTML = '';
           emptyStateEl.hidden = false;
-          if (isSearching) {
-            emptyDescEl.textContent = 'No tags matched “' + state.query.trim() + '”' + (state.category !== 'all' ? ' in ' + getGroupName(state.category) : '') + '. Try another keyword or reset your filters.';
-          } else {
-            emptyDescEl.textContent = 'No tags match the current filter.';
-          }
+          emptyDescEl.textContent = isSearching
+            ? 'No tags matched “' + state.query.trim() + '”. Try another keyword or reset filters.'
+            : 'No tags match the current filter.';
           return;
         }
 
@@ -1824,36 +2288,33 @@
           const groupTags = filtered.filter(function (t) { return t.group === group.id; });
           const cardsHtml = groupTags.map(function (item) {
             const isSelected = state.selectedTagIds.indexOf(item.id) !== -1;
-            const badgeHtml = isSearching
-              ? '<span class="tag-group-badge">' + escapeHtml(group.name) + '</span>'
-              : '';
             return (
               '<article class="tag-card' + (isSelected ? ' is-selected' : '') + '" data-tag-id="' + item.id + '">' +
-                '<div class="card-top">' +
-                  '<div class="tag-identity">' +
-                    '<h3 class="tag-code">' + escapeHtml(item.tag) + '</h3>' +
-                    badgeHtml +
-                  '</div>' +
-                  '<div class="card-top-actions">' +
-                    '<button type="button" class="btn btn-sm btn-ghost" data-action="copy-tag" data-tag-id="' + item.id + '" aria-label="Copy tag ' + escapeHtml(item.tag) + '">' +
-                      ICON_COPY + '<span>Copy tag</span>' +
-                    '</button>' +
-                    '<button type="button" class="btn btn-sm btn-add" data-action="toggle-builder" data-tag-id="' + item.id + '" aria-pressed="' + isSelected + '" aria-label="' + (isSelected ? 'Remove ' : 'Add ') + escapeHtml(item.tag) + ' to prompt builder">' +
-                      (isSelected ? ICON_CHECK + '<span>Added</span>' : ICON_PLUS + '<span>Add</span>') +
-                    '</button>' +
-                  '</div>' +
+                '<div class="card-visual" data-action="inspect" data-tag-id="' + item.id + '" role="button" tabindex="0" aria-label="Inspect ' + escapeHtml(item.tag) + ' prompt template">' +
+                  '<span class="card-index">' + item.num + '</span>' +
+                  DIAGRAMS[item.id] +
+                  '<button type="button" class="card-add-icon-btn" data-action="toggle-builder" data-tag-id="' + item.id + '" aria-pressed="' + isSelected + '" aria-label="' + (isSelected ? 'Remove ' : 'Add ') + escapeHtml(item.tag) + ' to prompt builder">' +
+                    (isSelected ? ICON_CHECK + '<span>Added</span>' : ICON_PLUS + '<span>Add</span>') +
+                  '</button>' +
                 '</div>' +
-                '<p class="tag-meaning">' + escapeHtml(item.meaning) + '</p>' +
-                '<p class="tag-desc">' + escapeHtml(item.explanation) + '</p>' +
-                '<p class="tag-use-when"><span class="micro-label">Use when</span>' + escapeHtml(item.useWhen) + '</p>' +
-                '<div class="prompt-box">' +
-                  '<div class="prompt-box-header">' +
-                    '<span class="micro-label" style="margin:0;">Prompt template</span>' +
+                '<div class="card-body">' +
+                  '<div class="card-head">' +
+                    '<h3 class="tag-code">' + escapeHtml(item.tag) + '</h3>' +
+                  '</div>' +
+                  '<p class="tag-meaning">' + escapeHtml(item.meaning) + '</p>' +
+                  '<p class="tag-summary">' + escapeHtml(item.shortSummary) + '</p>' +
+                  '<p class="tag-use"><span class="micro-label">Use</span>' + escapeHtml(item.useWhen) + '</p>' +
+                  '<div class="card-actions">' +
+                    '<button type="button" class="btn btn-sm btn-outline" data-action="copy-tag" data-tag-id="' + item.id + '" aria-label="Copy tag ' + escapeHtml(item.tag) + '">' +
+                      ICON_COPY + '<span>Tag</span>' +
+                    '</button>' +
                     '<button type="button" class="btn btn-sm btn-ghost" data-action="copy-prompt" data-tag-id="' + item.id + '" aria-label="Copy prompt template for ' + escapeHtml(item.tag) + '">' +
                       ICON_COPY + '<span>Copy prompt</span>' +
                     '</button>' +
+                    '<button type="button" class="btn btn-icon-only" data-action="inspect" data-tag-id="' + item.id + '" aria-label="View full template for ' + escapeHtml(item.tag) + '" title="View full template">' +
+                      ICON_EXPAND +
+                    '</button>' +
                   '</div>' +
-                  '<p class="prompt-text">' + formatPromptHtml(item.prompt) + '</p>' +
                 '</div>' +
               '</article>'
             );
@@ -1862,7 +2323,7 @@
           return (
             '<div class="tag-group">' +
               '<div class="group-header">' +
-                '<div class="group-title-wrap">' +
+                '<div class="group-title-row">' +
                   '<h2 class="group-title">' + escapeHtml(group.name) + '</h2>' +
                   '<p class="group-desc">' + escapeHtml(group.description) + '</p>' +
                 '</div>' +
@@ -1874,9 +2335,40 @@
         }).join('');
       }
 
+      function openSpecimenModal(tagId) {
+        const item = TAGS.find(function (t) { return t.id === tagId; });
+        if (!item) return;
+        state.activeModalTagId = tagId;
+        const isSelected = state.selectedTagIds.indexOf(tagId) !== -1;
+
+        modalDiagram.innerHTML = DIAGRAMS[item.id];
+        modalTagCode.textContent = item.tag;
+        modalGroupLabel.textContent = item.num + ' · ' + getGroupName(item.group);
+        modalMeaning.textContent = item.meaning;
+        modalDesc.textContent = item.explanation;
+        modalUse.innerHTML = '<span class="micro-label">Use when</span>' + escapeHtml(item.useWhen);
+        modalPromptText.innerHTML = formatPromptHtml(item.prompt);
+
+        modalCopyPromptBtn.innerHTML = ICON_COPY + '<span>Copy prompt</span>';
+        modalCopyPromptBtn.classList.remove('is-copied');
+        modalCopyTagBtn.innerHTML = ICON_COPY + '<span>Copy ' + escapeHtml(item.tag) + '</span>';
+        modalCopyTagBtn.classList.remove('is-copied');
+        modalToggleBuilderBtn.innerHTML = isSelected ? ICON_CHECK + '<span>Added to builder</span>' : ICON_PLUS + '<span>Add to builder</span>';
+
+        modalBackdrop.hidden = false;
+        document.body.classList.add('modal-open');
+        modalCloseBtn.focus();
+      }
+
+      function closeSpecimenModal() {
+        if (modalBackdrop.hidden) return;
+        modalBackdrop.hidden = true;
+        document.body.classList.remove('modal-open');
+        state.activeModalTagId = null;
+      }
+
       function buildComposedPrompt() {
         if (state.selectedTagIds.length === 0) return '';
-
         const chosen = state.selectedTagIds.map(function (id) {
           return TAGS.find(function (t) { return t.id === id; });
         }).filter(Boolean);
@@ -1917,12 +2409,35 @@
 
       function renderBuilder() {
         const count = state.selectedTagIds.length;
-
         navBuilderBadge.textContent = String(count);
         navBuilderBadge.hidden = count === 0;
-
         builderCountLabel.textContent = count + (count === 1 ? ' tag selected' : ' tags selected');
 
+        // Visual pipeline strip
+        if (count === 0) {
+          pipelineStrip.innerHTML = '<div class="pipeline-empty">Select tags below—or click “+ Add” on any specimen card—to chain a visual thinking sequence.</div>';
+        } else {
+          pipelineStrip.innerHTML = state.selectedTagIds.map(function (id, idx) {
+            const item = TAGS.find(function (t) { return t.id === id; });
+            if (!item) return '';
+            const miniSvg = DIAGRAMS[item.id].replace('class="diagram-svg"', 'class="mini-diagram"');
+            const arrow = idx < count - 1 ? '<span class="pipeline-arrow" aria-hidden="true">' + ICON_ARROW + '</span>' : '';
+            return (
+              '<div class="pipeline-node">' +
+                miniSvg +
+                '<div class="pipeline-node-text">' +
+                  '<span class="pipeline-node-step">STEP 0' + (idx + 1) + '</span>' +
+                  '<span class="pipeline-node-code">' + escapeHtml(item.tag) + '</span>' +
+                '</div>' +
+                '<button type="button" class="pipeline-remove" data-remove-id="' + item.id + '" aria-label="Remove ' + escapeHtml(item.tag) + '">' +
+                  '<svg width="12" height="12" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"></line><line x1="200" y1="200" x2="56" y2="56"></line></svg>' +
+                '</button>' +
+              '</div>' + arrow
+            );
+          }).join('');
+        }
+
+        // Picker chips
         builderTagPicker.innerHTML = TAGS.map(function (item) {
           const orderIdx = state.selectedTagIds.indexOf(item.id);
           const isSelected = orderIdx !== -1;
@@ -1934,26 +2449,9 @@
           );
         }).join('');
 
-        if (count === 0) {
-          selectedSequenceEl.innerHTML = '';
-        } else {
-          selectedSequenceEl.innerHTML = state.selectedTagIds.map(function (id, idx) {
-            const item = TAGS.find(function (t) { return t.id === id; });
-            if (!item) return '';
-            return (
-              '<span class="seq-pill">' +
-                '<span>' + (idx + 1) + '. ' + escapeHtml(item.tag) + '</span>' +
-                '<button type="button" class="seq-remove" data-remove-id="' + item.id + '" aria-label="Remove ' + escapeHtml(item.tag) + '">' +
-                  '<svg width="11" height="11" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="200" y1="56" x2="56" y2="200"></line><line x1="200" y1="200" x2="56" y2="56"></line></svg>' +
-                '</button>' +
-              '</span>'
-            );
-          }).join('');
-        }
-
         const composed = buildComposedPrompt();
         if (!composed) {
-          composedPreviewEl.textContent = 'Select one or more tags on the left—or click “+ Add” on any tag card above—to compose a ready-to-run prompt.';
+          composedPreviewEl.textContent = 'Your composed prompt will appear here once you select at least one tag.';
           composedPreviewEl.classList.add('is-empty');
         } else {
           composedPreviewEl.textContent = composed;
@@ -1963,6 +2461,11 @@
         copyComposedBtn.disabled = count === 0;
         copyTagsOnlyBtn.disabled = count === 0;
         clearBuilderBtn.hidden = count === 0;
+
+        if (state.activeModalTagId) {
+          const isSelected = state.selectedTagIds.indexOf(state.activeModalTagId) !== -1;
+          modalToggleBuilderBtn.innerHTML = isSelected ? ICON_CHECK + '<span>Added to builder</span>' : ICON_PLUS + '<span>Add to builder</span>';
+        }
 
         updateFloatingDock();
       }
@@ -1978,16 +2481,13 @@
           const t = TAGS.find(function (x) { return x.id === id; });
           return t ? t.tag : id;
         });
-        dockTags.textContent = count + (count === 1 ? ' tag: ' : ' tags: ') + names.join(' + ');
+        dockTags.textContent = count + (count === 1 ? ' tag: ' : ' tags: ') + names.join(' → ');
       }
 
       function toggleTagInBuilder(tagId) {
         const idx = state.selectedTagIds.indexOf(tagId);
-        if (idx === -1) {
-          state.selectedTagIds.push(tagId);
-        } else {
-          state.selectedTagIds.splice(idx, 1);
-        }
+        if (idx === -1) state.selectedTagIds.push(tagId);
+        else state.selectedTagIds.splice(idx, 1);
         renderTagGroups();
         renderBuilder();
       }
@@ -1998,7 +2498,17 @@
         searchKbd.style.display = hasValue ? 'none' : '';
       }
 
-      // Event Listeners
+      // Events
+      heroSpecimenEl.addEventListener('click', function (e) {
+        const tile = e.target.closest('.mode-tile');
+        if (!tile) return;
+        const cat = tile.dataset.heroCat;
+        state.category = state.category === cat ? 'all' : cat;
+        renderCategoryFilters();
+        renderTagGroups();
+        document.getElementById('reference').scrollIntoView({ behavior: 'smooth' });
+      });
+
       searchInput.addEventListener('input', function (e) {
         state.query = e.target.value;
         updateSearchUI();
@@ -2022,28 +2532,72 @@
       });
 
       tagGroupsContainer.addEventListener('click', function (e) {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const action = btn.dataset.action;
-        const tagId = btn.dataset.tagId;
+        const actionEl = e.target.closest('[data-action]');
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+        const tagId = actionEl.dataset.tagId;
         const item = TAGS.find(function (t) { return t.id === tagId; });
         if (!item) return;
 
-        if (action === 'copy-tag') {
+        if (action === 'toggle-builder') {
+          e.stopPropagation();
+          const wasAdded = state.selectedTagIds.indexOf(tagId) !== -1;
+          toggleTagInBuilder(tagId);
+          showToast(wasAdded ? 'Removed ' + item.tag + ' from builder' : 'Added ' + item.tag + ' to prompt builder');
+        } else if (action === 'copy-tag') {
           copyToClipboard(item.tag).then(function () {
-            flashButtonCopied(btn, 'Copied');
+            flashButtonCopied(actionEl, 'Copied');
             showToast('Copied tag: ' + item.tag);
           });
         } else if (action === 'copy-prompt') {
           copyToClipboard(item.prompt).then(function () {
-            flashButtonCopied(btn, 'Copied');
-            showToast('Copied ' + item.tag + ' prompt template');
+            flashButtonCopied(actionEl, 'Copied');
+            showToast('Copied ' + item.tag + ' prompt');
           });
-        } else if (action === 'toggle-builder') {
-          const wasAdded = state.selectedTagIds.indexOf(tagId) !== -1;
-          toggleTagInBuilder(tagId);
-          showToast(wasAdded ? 'Removed ' + item.tag + ' from builder' : 'Added ' + item.tag + ' to prompt builder');
+        } else if (action === 'inspect') {
+          openSpecimenModal(tagId);
         }
+      });
+
+      tagGroupsContainer.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const visual = e.target.closest('.card-visual');
+        if (visual && e.target === visual) {
+          e.preventDefault();
+          openSpecimenModal(visual.dataset.tagId);
+        }
+      });
+
+      // Modal events
+      modalCloseBtn.addEventListener('click', closeSpecimenModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeSpecimenModal();
+      });
+
+      modalCopyPromptBtn.addEventListener('click', function () {
+        const item = TAGS.find(function (t) { return t.id === state.activeModalTagId; });
+        if (!item) return;
+        copyToClipboard(item.prompt).then(function () {
+          flashButtonCopied(modalCopyPromptBtn, 'Copied prompt');
+          showToast('Copied ' + item.tag + ' prompt');
+        });
+      });
+
+      modalCopyTagBtn.addEventListener('click', function () {
+        const item = TAGS.find(function (t) { return t.id === state.activeModalTagId; });
+        if (!item) return;
+        copyToClipboard(item.tag).then(function () {
+          flashButtonCopied(modalCopyTagBtn, 'Copied');
+          showToast('Copied tag: ' + item.tag);
+        });
+      });
+
+      modalToggleBuilderBtn.addEventListener('click', function () {
+        if (!state.activeModalTagId) return;
+        const item = TAGS.find(function (t) { return t.id === state.activeModalTagId; });
+        const wasAdded = state.selectedTagIds.indexOf(state.activeModalTagId) !== -1;
+        toggleTagInBuilder(state.activeModalTagId);
+        showToast(wasAdded ? 'Removed ' + item.tag + ' from builder' : 'Added ' + item.tag + ' to prompt builder');
       });
 
       emptyStateEl.addEventListener('click', function (e) {
@@ -2067,15 +2621,15 @@
         searchInput.focus();
       });
 
-      // Builder listeners
+      // Builder events
       builderTagPicker.addEventListener('click', function (e) {
         const btn = e.target.closest('.picker-chip');
         if (!btn) return;
         toggleTagInBuilder(btn.dataset.pickId);
       });
 
-      selectedSequenceEl.addEventListener('click', function (e) {
-        const btn = e.target.closest('.seq-remove');
+      pipelineStrip.addEventListener('click', function (e) {
+        const btn = e.target.closest('.pipeline-remove');
         if (!btn) return;
         toggleTagInBuilder(btn.dataset.removeId);
       });
@@ -2105,7 +2659,7 @@
           state.selectedTagIds = ids;
           renderTagGroups();
           renderBuilder();
-          showToast('Loaded preset: ' + rawTags.join(' + '));
+          showToast('Loaded combo: ' + rawTags.join(' → '));
         });
       });
 
@@ -2143,22 +2697,28 @@
 
       // Keyboard shortcuts
       document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!modalBackdrop.hidden) {
+            closeSpecimenModal();
+            return;
+          }
+          if (document.activeElement === searchInput && state.query) {
+            state.query = '';
+            searchInput.value = '';
+            updateSearchUI();
+            renderTagGroups();
+          }
+          return;
+        }
         const tagName = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
         const isTyping = tagName === 'input' || tagName === 'textarea' || (document.activeElement && document.activeElement.isContentEditable);
-
-        if (e.key === '/' && !isTyping) {
+        if (e.key === '/' && !isTyping && modalBackdrop.hidden) {
           e.preventDefault();
           searchInput.focus();
           searchInput.select();
-        } else if (e.key === 'Escape' && document.activeElement === searchInput && state.query) {
-          state.query = '';
-          searchInput.value = '';
-          updateSearchUI();
-          renderTagGroups();
         }
       });
 
-      // Observe builder section visibility for floating dock
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
