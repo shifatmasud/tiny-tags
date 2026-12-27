@@ -85,7 +85,7 @@ export function IconSearch({ size = 16 }) {
   );
 }
 
-export function TinyTagsMark({ size = 20 }) {
+export function TinyTagsMark({ size = 18 }) {
   return (
     <svg
       width={size}
@@ -94,9 +94,12 @@ export function TinyTagsMark({ size = 20 }) {
       fill="none"
       aria-hidden="true"
     >
-      <polygon points="4,3 19,3 22,8.5 1,8.5" fill="currentColor" />
-      <polygon points="14.2,9.8 20.6,9.8 11.4,17.8 8.0,15.0" fill="currentColor" />
-      <polygon points="7.4,15.6 11.8,19.3 16.2,15.6 16.2,19.4 11.8,23.2 7.4,19.4" fill="currentColor" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M2 6C2 4.89543 2.89543 4 4 4H14.5858C15.1162 4 15.6249 4.21071 16 4.58579L21.4142 10C22.5188 11.1046 22.5188 12.8954 21.4142 14L16 19.4142C15.6249 19.7893 15.1162 20 14.5858 20H4C2.89543 20 2 19.1046 2 18V6ZM16.5 14C17.6046 14 18.5 13.1046 18.5 12C18.5 10.8954 17.6046 10 16.5 10C15.3954 10 14.5 10.8954 14.5 12C14.5 13.1046 15.3954 14 16.5 14Z"
+        fill="currentColor"
+      />
     </svg>
   );
 }
