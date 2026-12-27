@@ -181,7 +181,7 @@ export default function App() {
       </div>
 
       <header className="site-header">
-        <div className="container header-inner">
+        <div className="header-pill">
           <a href="#top" className="wordmark">
             <TinyTagsMark size={18} />
             <span>Tiny Tags</span>
@@ -331,9 +331,7 @@ export default function App() {
                 <AnimatePresence mode="popLayout">
                   {filteredTags.map((tag) => {
                     const isSelected = selectedIds.includes(tag.id);
-                    const seqIndex = selectedIds.indexOf(tag.id);
                     const isCopied = copiedId === tag.id;
-                    const metaRight = isSelected ? `#${seqIndex + 1}` : tag.num;
                     return (
                       <motion.article
                         key={tag.id}
@@ -354,12 +352,6 @@ export default function App() {
                         <div className="tag-card-body">
                           <div className="tag-card-top">
                             <h2 className="t-headline-card">{tag.tag}</h2>
-                            <span className="t-label tag-num">
-                              <TextSwap
-                                text={metaRight}
-                                align="right"
-                              />
-                            </span>
                           </div>
                           <div className="t-label tag-meaning">{tag.meaning}</div>
                           <div className="tag-card-actions">

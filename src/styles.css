@@ -260,20 +260,32 @@ button {
 }
 
 .site-header {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: var(--space-3);
+  left: 0;
+  right: 0;
   z-index: 40;
-  height: var(--header-h);
-  background: var(--white);
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  pointer-events: none;
 }
 
-
-.header-inner {
-  height: 100%;
+.header-pill {
+  pointer-events: auto;
+  width: 100%;
+  max-width: var(--max-w);
+  height: 56px;
+  padding: 0 var(--space-3) 0 var(--space-5);
+  border-radius: var(--r-pill);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.65), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
 }
 
 .wordmark {
@@ -317,7 +329,7 @@ button {
   flex-direction: column;
   justify-content: center;
   gap: var(--space-6);
-  padding: var(--space-16) var(--space-8) var(--space-16) max(var(--space-6), calc((100vw - var(--max-w)) / 2 + var(--space-6)));
+  padding: calc(var(--header-h) + var(--space-10)) var(--space-8) var(--space-16) max(var(--space-6), calc((100vw - var(--max-w)) / 2 + var(--space-6)));
 }
 
 .hero-sub {
@@ -814,7 +826,7 @@ button {
     row-gap: var(--space-12);
   }
   .hero-copy {
-    padding: var(--space-12) var(--space-5) var(--space-6);
+    padding: calc(var(--header-h) + var(--space-8)) var(--space-5) var(--space-6);
   }
   .hero-showcase {
     min-height: 320px;
