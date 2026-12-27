@@ -159,14 +159,40 @@ export default function App() {
   };
 
   const filteredTags = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return TAGS.filter((t) => {
-      const groupMatch = activeGroup === 'all' || t.group === activeGroup;
-      if (!groupMatch) return false;
-      if (!q) return true;
-      const hay = `${t.tag} ${t.meaning} ${t.shortSummary} ${t.keywords}`.toLowerCase();
-      return hay.includes(q);
-    });
+    const raw = searchQuery.trim().toLowerCase();
+    const norm = raw.replace(/[^a-z0-9\s]/g, '');
+    if (!raw) {
+      return TAGS.filter((t) => activeGroup === 'all' || t.group === activeGroup);
+    }
+    const queryWords = norm.split(/\s+/).filter(Boolean);
+    const matches = TAGS.map((t) => {
+      const idLow = t.id.toLowerCase();
+      const tagLow = t.tag.toLowerCase();
+      const tagNorm = tagLow.replace(/[^a-z0-9]/g, '');
+      const meaningLow = t.meaning.toLowerCase();
+      const fields = `${t.id} ${t.tag} ${tagNorm} ${t.meaning} ${t.shortSummary} ${t.useWhen || ''} ${t.keywords}`.toLowerCase();
+      const tokens = fields.split(/[^a-z0-9]+/).filter(Boolean);
+
+      let score = 0;
+      if (idLow === norm || tagLow === raw || tagNorm === norm) {
+        score = 100;
+      } else if (idLow.startsWith(norm) || tagLow.startsWith(raw) || tagNorm.startsWith(norm)) {
+        score = 80;
+      } else if (meaningLow.split(/[^a-z0-9]+/).some((w) => w.startsWith(norm))) {
+        score = 60;
+      } else if (queryWords.length > 0 && queryWords.every((qw) => (
+        qw.length <= 2
+          ? tokens.some((tok) => tok.startsWith(qw))
+          : fields.includes(qw)
+      ))) {
+        score = 40;
+      }
+      return { tag: t, score };
+    })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.tag);
+    return matches;
   }, [activeGroup, searchQuery]);
 
   const combinedPrompt = useMemo(
@@ -250,11 +276,12 @@ export default function App() {
               onSelect={handleGroupClick}
             />
 
-            <label className="search-wrap" aria-label="Search tags">
+            <div className="search-wrap" role="search">
               <IconSearch size={16} />
               <input
                 type="search"
                 className="search-input"
+                aria-label="Search tags"
                 placeholder="Search tag or use case..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -270,7 +297,7 @@ export default function App() {
                   <IconX size={14} />
                 </button>
               )}
-            </label>
+            </div>
           </div>
         </section>
 
