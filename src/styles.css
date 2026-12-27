@@ -317,7 +317,7 @@ button {
 
 .hero {
   width: 100%;
-  background: #3B28FF;
+  background: #5B29EE; /* Matches Three.js ACESFilmic (exposure=1.38) output of #3B28FF */
   color: var(--white);
   padding: 0;
   overflow: hidden;
@@ -357,7 +357,7 @@ button {
   height: 100%;
   min-height: clamp(360px, 56svh, 660px);
   padding: 0;
-  background: #3B28FF;
+  background: #5B29EE; /* Matches Three.js ACESFilmic (exposure=1.38) output of #3B28FF */
 }
 
 .stage-3d-slot {
@@ -392,7 +392,7 @@ button {
 }
 
 .toolbar-section {
-  padding: var(--space-8) 0 var(--space-8);
+  padding: var(--space-6) 0 var(--space-8);
 }
 
 .toolbar-bar {
@@ -827,6 +827,10 @@ button {
 
 /* Core Web Vitals scalability for large catalogs */
 .catalog-grid-section {
+  padding: var(--space-8) 0 var(--space-24);
+}
+
+.chapter {
   content-visibility: auto;
-  contain-intrinsic-size: auto 1800px;
+  contain-intrinsic-size: auto 680px;
 }
