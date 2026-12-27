@@ -39,10 +39,8 @@
   --max-w: 1280px;
   --header-h: 64px;
 
-  /* Typography — 1 font (Inter), STRICTLY 2 sizes, 3 weights (300 Display / 400 Paragraph / 500 Button) */
+  /* Typography — 1 font (Inter), 3 proportional roles */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --size-display: clamp(2.15rem, 4.4vw, 3.5rem);
-  --size-body: 0.9375rem;
 }
 
 *,
@@ -117,15 +115,13 @@ button {
   transform: translate3d(0, 0, 0);
 }
 
-/* 3-Style / 2-Size Optical Typography System + Descender-Safe CSS text-box-trim */
-.t-headline-hero,
-.t-headline-section,
-.t-headline-card {
+/* 3-Level Optical Typography Scale + Descender-Safe CSS text-box-trim */
+.t-headline-hero {
   margin: 0;
-  font-size: var(--size-display);
-  font-weight: 300;
+  font-size: clamp(2.35rem, 5.0vw, 4.0rem);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   line-height: 0.9;
   text-wrap: balance;
   margin-left: -0.03em;
@@ -133,10 +129,33 @@ button {
   text-box-edge: cap alphabetic;
 }
 
-/* Paragraph style: --size-body, weight 400 (Regular) */
+.t-headline-section {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.036em;
+  line-height: 0.98;
+  text-wrap: balance;
+  margin-left: -0.025em;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.t-headline-card {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 0.96;
+  margin-left: -0.015em;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+/* Compact copy <= 3 lines, <= 50 chars/line — NO destructive overflow:hidden descender clipping! */
 .t-paragraph {
   margin: 0;
-  font-size: var(--size-body);
+  font-size: 1rem;
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.5;
@@ -146,25 +165,23 @@ button {
   text-box-edge: cap alphabetic;
 }
 
-/* Button / interactive label style: --size-body, weight 500 (Medium) */
 .t-label {
-  font-size: var(--size-body);
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: -0.005em;
-  line-height: 1.2;
+  letter-spacing: 0.01em;
+  line-height: 1.33;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
-/* Hard Motion Law: Descender-safe overflow:hidden mask for opaque curtain-up text reveals */
+/* Hard Motion Law: Descender-safe overflow:hidden mask for stacked opaque text swaps */
 .text-swap {
-  position: relative;
   display: inline-grid;
   align-items: center;
   overflow: hidden;
   vertical-align: middle;
-  padding-block: 0.14em;
-  margin-block: -0.14em;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
   line-height: 1.2;
 }
 
@@ -293,8 +310,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--size-body);
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1;
   text-decoration: none;
@@ -413,7 +430,7 @@ button {
   border-radius: var(--r-pill);
   color: var(--ink-secondary);
   background: var(--surface);
-  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
 }
 
 .filter-pill[aria-pressed='true'] {
@@ -426,7 +443,6 @@ button {
   border-radius: var(--r-pill);
   background: var(--black);
   z-index: 0;
-  pointer-events: none;
 }
 
 .filter-pill-label {
@@ -453,8 +469,7 @@ button {
   border: 0;
   background: transparent;
   outline: none;
-  font-size: var(--size-body);
-  font-weight: 400;
+  font-size: 0.875rem;
   min-width: 0;
 }
 
@@ -505,9 +520,8 @@ button {
 .tag-card-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
   padding: 0 var(--space-1);
-  flex: 1;
 }
 
 .tag-card-top {
@@ -526,21 +540,34 @@ button {
 .tag-meaning {
   color: var(--ink-secondary);
   font-weight: 400;
-  margin-top: calc(var(--space-1) * -1);
-}
-
-.tag-summary {
-  color: var(--ink-secondary);
-  line-height: 1.6;
-  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tag-card-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding-top: var(--space-3);
+}
+
+.tag-cta-primary {
+  flex: 1;
+  min-height: 40px;
+}
+
+.tag-cta-icon {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+}
+
+.tag-cta-icon:hover {
+  background: var(--surface);
+  color: var(--ink-primary);
 }
 
 .builder-section {
@@ -626,8 +653,7 @@ button {
   resize: vertical;
   background: var(--surface-dark);
   color: var(--ink-on-dark);
-  font-size: var(--size-body);
-  font-weight: 400;
+  font-size: 0.95rem;
   line-height: 1.5;
 }
 
@@ -648,8 +674,7 @@ button {
   margin: 0;
   white-space: pre-wrap;
   font-family: var(--font-sans);
-  font-size: var(--size-body);
-  font-weight: 400;
+  font-size: 0.92rem;
   line-height: 1.55;
   color: var(--ink-on-dark);
   min-height: 148px;
@@ -734,8 +759,7 @@ button {
 
 .modal-template-text {
   margin: 0;
-  font-size: var(--size-body);
-  font-weight: 400;
+  font-size: 0.92rem;
   line-height: 1.5;
   color: var(--ink-primary);
 }

@@ -290,26 +290,24 @@ export default function App() {
               {GROUPS.map((g) => {
                 const active = activeGroup === g.id;
                 return (
-                  <motion.button
+                  <button
                     key={g.id}
                     type="button"
                     className="filter-pill t-label"
                     aria-pressed={active}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 520, damping: 32 }}
                     onClick={() => handleGroupClick(g.id)}
                   >
                     {active && (
                       <motion.span
                         layoutId="activeFilterBg"
                         className="filter-pill-bg"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
+                        transition={SPRING_PANEL}
                       />
                     )}
                     <span className="filter-pill-label">
                       {g.label} · {g.count}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
@@ -338,7 +336,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Unified Continuous 4x3 Gallery Grid — Zero Section Breaks, Zero Orphan Cards */}
+        {/* Unified Continuous 4x3 Gallery Grid — Minimal 2-Line Cards, Clear CTA Hierarchy */}
         <section className="catalog-grid-section" aria-label="Tiny Tags catalog">
           <div className="container">
             {filteredTags.length === 0 ? (
@@ -385,14 +383,11 @@ export default function App() {
                             </span>
                           </div>
                           <div className="t-label tag-meaning">{tag.meaning}</div>
-                          <p className="t-paragraph tag-summary">
-                            {tag.shortSummary}
-                          </p>
                           <div className="tag-card-actions">
                             <button
                               type="button"
-                              className={`pill-btn pill-btn-sm t-label ${
-                                isSelected ? 'pill-black' : 'pill-surface'
+                              className={`pill-btn tag-cta-primary t-label ${
+                                isSelected ? 'pill-surface' : 'pill-black'
                               }`}
                               aria-pressed={isSelected}
                               onClick={() => toggleSelected(tag.id)}
@@ -409,7 +404,9 @@ export default function App() {
 
                             <button
                               type="button"
-                              className="pill-btn pill-btn-sm pill-surface t-label"
+                              className="pill-btn tag-cta-icon"
+                              aria-label={isCopied ? `Copied ${tag.tag} prompt` : `Copy ${tag.tag} prompt`}
+                              title={isCopied ? 'Copied' : 'Copy prompt'}
                               onClick={() =>
                                 handleCopy(
                                   tag.prompt,
@@ -419,13 +416,10 @@ export default function App() {
                               }
                             >
                               {isCopied ? (
-                                <IconCheck size={14} />
+                                <IconCheck size={15} />
                               ) : (
-                                <IconCopy size={14} />
+                                <IconCopy size={15} />
                               )}
-                              <TextSwap
-                                text={isCopied ? 'Copied' : 'Copy'}
-                              />
                             </button>
                           </div>
                         </div>
@@ -488,12 +482,12 @@ export default function App() {
                           return (
                             <motion.span
                               key={id}
-                              layout="position"
+                              layout
                               className="pipeline-chip t-label"
-                              initial={{ opacity: 0, scale: 0.86 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.86 }}
-                              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                              initial={{ y: '110%' }}
+                              animate={{ y: '0%' }}
+                              exit={{ y: '110%' }}
+                              transition={SPRING_PANEL}
                             >
                               <span>
                                 {idx + 1}. {t.tag}
@@ -648,20 +642,6 @@ export default function App() {
                     <button
                       type="button"
                       className="pill-btn pill-black t-label"
-                      onClick={() =>
-                        handleCopy(
-                          openTag.prompt,
-                          `Copied ${openTag.tag} prompt`,
-                          `modal-${openTag.id}`
-                        )
-                      }
-                    >
-                      <IconCopy size={15} />
-                      <span>Copy prompt</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="pill-btn pill-surface t-label"
                       onClick={() => toggleSelected(openTag.id)}
                     >
                       {selectedIds.includes(openTag.id) ? (
@@ -676,6 +656,20 @@ export default function App() {
                             : 'Add to bag'
                         }
                       />
+                    </button>
+                    <button
+                      type="button"
+                      className="pill-btn pill-surface t-label"
+                      onClick={() =>
+                        handleCopy(
+                          openTag.prompt,
+                          `Copied ${openTag.tag} prompt`,
+                          `modal-${openTag.id}`
+                        )
+                      }
+                    >
+                      <IconCopy size={15} />
+                      <span>Copy prompt</span>
                     </button>
                   </div>
                 </div>
