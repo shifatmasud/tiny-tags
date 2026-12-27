@@ -40,7 +40,7 @@
   --max-w: 1280px;
   --header-h: 64px;
 
-  /* Typography — 1 font (Inter), STRICTLY 3 styles: D (56px/52px/48px / 0.84), P (16px / 24px / 400), L (14px / 500). 0 overrides. */
+  /* Typography — 1 font (Inter), STRICTLY 3 styles: D (56px / 0.84), P (16px / 24px / 400), L (14px / 500). 0 overrides. */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -315,22 +315,26 @@ button {
 
 .hero-fullbleed-grid {
   width: 100%;
-  min-height: clamp(480px, 68svh, 660px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.0fr) minmax(0, 1.1fr);
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-6);
-  padding: calc(var(--header-h) + var(--space-10)) var(--space-8) var(--space-16) max(var(--space-6), calc((100vw - var(--max-w)) / 2 + var(--space-6)));
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+  column-gap: var(--space-12);
+  row-gap: var(--space-6);
+  align-items: end;
+  padding: calc(var(--header-h) + var(--space-10)) var(--space-6) var(--space-12);
 }
 
 .hero-sub {
-  max-width: 40ch;
+  max-width: 36ch;
+  justify-self: end;
+  padding-bottom: var(--space-1);
   color: var(--ink-secondary);
 }
 
@@ -344,8 +348,7 @@ button {
 .hero-showcase {
   position: relative;
   width: 100%;
-  height: 100%;
-  min-height: clamp(360px, 56svh, 660px);
+  height: clamp(380px, 54svh, 540px);
   padding: 0;
   background: #5B29EE; /* Matches Three.js ACESFilmic (exposure=1.38) output of #3B28FF */
 }
@@ -846,10 +849,14 @@ button {
     column-gap: var(--space-8);
     row-gap: var(--space-12);
   }
-  .hero-fullbleed-grid,
+  .hero-copy,
   .builder-grid,
   .modal-card {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-sub {
+    justify-self: start;
+    padding-bottom: 0;
   }
   .modal-body {
     padding: var(--space-2) var(--space-3) var(--space-3);
@@ -868,10 +875,10 @@ button {
     row-gap: var(--space-12);
   }
   .hero-copy {
-    padding: calc(var(--header-h) + var(--space-8)) var(--space-5) var(--space-6);
+    padding: calc(var(--header-h) + var(--space-8)) var(--space-5) var(--space-8);
   }
   .hero-showcase {
-    min-height: 320px;
+    height: 320px;
   }
   .search-wrap {
     width: 100%;
