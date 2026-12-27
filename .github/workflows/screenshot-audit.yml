@@ -23,6 +23,7 @@ jobs:
       - name: Run WebGL2 screenshot audit
         env:
           TARGET_URL: https://tiny-tags-plum.vercel.app
+          COMMIT_SHA: ${{ github.sha }}
         run: node scripts/audit-screenshots.mjs
 
       - name: Upload audit artifacts
@@ -30,9 +31,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: screenshot-audit
-          path: |
-            audit-screenshots/**
-            screenshots/**
-            *.png
-            *.json
-          if-no-files-found: warn
+          path: audit-out/**
+          if-no-files-found: error
