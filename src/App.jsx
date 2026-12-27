@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
-  motion,
-  useScroll,
-  useSpring
+  motion
 } from 'framer-motion';
 import Lenis from 'lenis';
 import {
@@ -62,13 +60,6 @@ export default function App() {
   const lenisRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const modalCloseBtnRef = useRef(null);
-
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 32,
-    restDelta: 0.001
-  });
 
   useEffect(() => {
     const prefersReduced =
@@ -171,11 +162,6 @@ export default function App() {
     });
   }, [activeGroup, searchQuery]);
 
-  const groupLabelMap = useMemo(
-    () => Object.fromEntries(GROUPS.map((g) => [g.id, g.label])),
-    []
-  );
-
   const combinedPrompt = useMemo(
     () => buildCombinedPrompt(selectedIds, topic),
     [selectedIds, topic]
@@ -204,6 +190,7 @@ export default function App() {
             <a
               href="#bag"
               className="pill-btn pill-btn-sm pill-black t-label"
+              aria-label={`Shopping bag, ${selectedIds.length} tags selected`}
             >
               <motion.span
                 key={selectedIds.length}
@@ -212,17 +199,11 @@ export default function App() {
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 460, damping: 22 }}
               >
-                <IconBag size={14} />
+                <IconBag size={15} />
               </motion.span>
-              <TextSwap text={`Bag · ${selectedIds.length}`} />
+              <TextSwap text={String(selectedIds.length)} />
             </a>
           </nav>
-        </div>
-        <div className="scroll-progress-track" aria-hidden="true">
-          <motion.div
-            className="scroll-progress-bar"
-            style={{ scaleX: smoothProgress }}
-          />
         </div>
       </header>
 
@@ -290,24 +271,26 @@ export default function App() {
               {GROUPS.map((g) => {
                 const active = activeGroup === g.id;
                 return (
-                  <button
+                  <motion.button
                     key={g.id}
                     type="button"
                     className="filter-pill t-label"
                     aria-pressed={active}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 32 }}
                     onClick={() => handleGroupClick(g.id)}
                   >
                     {active && (
                       <motion.span
                         layoutId="activeFilterBg"
                         className="filter-pill-bg"
-                        transition={SPRING_PANEL}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.7 }}
                       />
                     )}
                     <span className="filter-pill-label">
                       {g.label} · {g.count}
                     </span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -336,7 +319,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Unified Continuous 4x3 Gallery Grid — Minimal 2-Line Cards, Clear CTA Hierarchy */}
+        {/* Unified Continuous 4x3 Gallery Grid — Zero Section Breaks, Zero Orphan Cards */}
         <section className="catalog-grid-section" aria-label="Tiny Tags catalog">
           <div className="container">
             {filteredTags.length === 0 ? (
@@ -350,11 +333,7 @@ export default function App() {
                     const isSelected = selectedIds.includes(tag.id);
                     const seqIndex = selectedIds.indexOf(tag.id);
                     const isCopied = copiedId === tag.id;
-                    const metaRight = isSelected
-                      ? `#${seqIndex + 1}`
-                      : activeGroup === 'all'
-                        ? groupLabelMap[tag.group]
-                        : tag.num;
+                    const metaRight = isSelected ? `#${seqIndex + 1}` : tag.num;
                     return (
                       <motion.article
                         key={tag.id}
@@ -367,7 +346,7 @@ export default function App() {
                       >
                         <TagStage3D
                           tagId={tag.id}
-                          radius={24}
+                          radius={12}
                           className="tag-card-stage"
                           ariaLabel={`Inspect ${tag.tag} 3D sculpture`}
                           onClick={(e) => openModal(tag.id, e.currentTarget)}
@@ -482,12 +461,12 @@ export default function App() {
                           return (
                             <motion.span
                               key={id}
-                              layout
+                              layout="position"
                               className="pipeline-chip t-label"
-                              initial={{ y: '110%' }}
-                              animate={{ y: '0%' }}
-                              exit={{ y: '110%' }}
-                              transition={SPRING_PANEL}
+                              initial={{ opacity: 0, scale: 0.86 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.86 }}
+                              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                             >
                               <span>
                                 {idx + 1}. {t.tag}
@@ -601,7 +580,7 @@ export default function App() {
                 <div className="modal-stage-wrap">
                   <TagStage3D
                     tagId={openTag.id}
-                    radius={28}
+                    radius={12}
                     isModal
                     className="modal-stage"
                     ariaLabel={`Interactive 3D specimen for ${openTag.tag}`}
@@ -642,6 +621,20 @@ export default function App() {
                     <button
                       type="button"
                       className="pill-btn pill-black t-label"
+                      onClick={() =>
+                        handleCopy(
+                          openTag.prompt,
+                          `Copied ${openTag.tag} prompt`,
+                          `modal-${openTag.id}`
+                        )
+                      }
+                    >
+                      <IconCopy size={15} />
+                      <span>Copy prompt</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="pill-btn pill-surface t-label"
                       onClick={() => toggleSelected(openTag.id)}
                     >
                       {selectedIds.includes(openTag.id) ? (
@@ -656,20 +649,6 @@ export default function App() {
                             : 'Add to bag'
                         }
                       />
-                    </button>
-                    <button
-                      type="button"
-                      className="pill-btn pill-surface t-label"
-                      onClick={() =>
-                        handleCopy(
-                          openTag.prompt,
-                          `Copied ${openTag.tag} prompt`,
-                          `modal-${openTag.id}`
-                        )
-                      }
-                    >
-                      <IconCopy size={15} />
-                      <span>Copy prompt</span>
                     </button>
                   </div>
                 </div>

@@ -28,10 +28,10 @@
   --space-32: 128px;
 
   /* All-Level Concentric Corner Radii (R_outer = R_inner + padding) */
-  --r-modal: 44px;
-  --r-panel: 32px;
-  --r-card: 28px;
-  --r-stage: 16px;
+  --r-modal: 28px;
+  --r-panel: 24px;
+  --r-card: 16px;
+  --r-stage: 12px;
   --r-inner: 12px;
   --r-pill: 999px;
 
@@ -39,8 +39,10 @@
   --max-w: 1280px;
   --header-h: 64px;
 
-  /* Typography — 1 font (Inter), 3 proportional roles */
+  /* Typography — 1 font (Inter), STRICTLY 2 sizes, 3 weights (300 Display / 400 Paragraph / 500 Button) */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --size-display: clamp(2.15rem, 4.4vw, 3.5rem);
+  --size-body: 0.9375rem;
 }
 
 *,
@@ -115,47 +117,26 @@ button {
   transform: translate3d(0, 0, 0);
 }
 
-/* 3-Level Optical Typography Scale + Descender-Safe CSS text-box-trim */
-.t-headline-hero {
+/* 3-Style / 2-Size Optical Typography System + Descender-Safe CSS text-box-trim */
+.t-headline-hero,
+.t-headline-section,
+.t-headline-card {
   margin: 0;
-  font-size: clamp(2.35rem, 5.0vw, 4.0rem);
-  font-weight: 600;
+  font-size: var(--size-display);
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: -0.025em;
-  line-height: 0.9;
+  letter-spacing: -0.03em;
+  line-height: 0.84;
   text-wrap: balance;
   margin-left: -0.03em;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
-.t-headline-section {
-  margin: 0;
-  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-  font-weight: 600;
-  letter-spacing: -0.036em;
-  line-height: 0.98;
-  text-wrap: balance;
-  margin-left: -0.025em;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-.t-headline-card {
-  margin: 0;
-  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
-  font-weight: 600;
-  letter-spacing: -0.028em;
-  line-height: 0.96;
-  margin-left: -0.015em;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-/* Compact copy <= 3 lines, <= 50 chars/line — NO destructive overflow:hidden descender clipping! */
+/* Paragraph style: --size-body, weight 400 (Regular) */
 .t-paragraph {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--size-body);
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.5;
@@ -165,23 +146,27 @@ button {
   text-box-edge: cap alphabetic;
 }
 
+/* Button / interactive label style: --size-body, weight 500 (Medium) */
 .t-label {
-  font-size: 0.75rem;
+  font-size: var(--size-body);
   font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.33;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
 }
 
-/* Hard Motion Law: Descender-safe overflow:hidden mask for stacked opaque text swaps */
+/* Hard Motion Law: Descender-safe overflow:hidden mask for opaque curtain-up text reveals */
 .text-swap {
+  position: relative;
   display: inline-grid;
   align-items: center;
   overflow: hidden;
   vertical-align: middle;
-  padding-block: 0.16em;
-  margin-block: -0.16em;
+  padding-top: 0.12em;
+  margin-top: -0.12em;
+  padding-bottom: 0.38em;
+  margin-bottom: -0.38em;
   line-height: 1.2;
 }
 
@@ -282,21 +267,6 @@ button {
   background: var(--white);
 }
 
-.scroll-progress-track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  overflow: hidden;
-}
-
-.scroll-progress-bar {
-  width: 100%;
-  height: 100%;
-  background: var(--black);
-  transform-origin: 0% 50%;
-}
 
 .header-inner {
   height: 100%;
@@ -310,8 +280,8 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--size-body);
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1;
   text-decoration: none;
@@ -430,7 +400,7 @@ button {
   border-radius: var(--r-pill);
   color: var(--ink-secondary);
   background: var(--surface);
-  overflow: hidden;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-pill[aria-pressed='true'] {
@@ -443,6 +413,7 @@ button {
   border-radius: var(--r-pill);
   background: var(--black);
   z-index: 0;
+  pointer-events: none;
 }
 
 .filter-pill-label {
@@ -469,7 +440,8 @@ button {
   border: 0;
   background: transparent;
   outline: none;
-  font-size: 0.875rem;
+  font-size: var(--size-body);
+  font-weight: 400;
   min-width: 0;
 }
 
@@ -653,7 +625,8 @@ button {
   resize: vertical;
   background: var(--surface-dark);
   color: var(--ink-on-dark);
-  font-size: 0.95rem;
+  font-size: var(--size-body);
+  font-weight: 400;
   line-height: 1.5;
 }
 
@@ -674,7 +647,8 @@ button {
   margin: 0;
   white-space: pre-wrap;
   font-family: var(--font-sans);
-  font-size: 0.92rem;
+  font-size: var(--size-body);
+  font-weight: 400;
   line-height: 1.55;
   color: var(--ink-on-dark);
   min-height: 148px;
@@ -759,7 +733,8 @@ button {
 
 .modal-template-text {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--size-body);
+  font-weight: 400;
   line-height: 1.5;
   color: var(--ink-primary);
 }
