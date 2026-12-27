@@ -1,21 +1,20 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { MOTION_TRANSITION } from '../tokens/designTokens.js';
 
 /**
- * SOTA Dual-Layer clip-path Filter Chips (from/to-only mask):
- * 1. Dual-layer `clip-path: inset(Tpx Rpx Bpx Lpx round 999px)` active overlay slides
- *    smoothly from the previous ("from") chip to the newly selected ("to") chip.
+ * SOTA Dual-Layer clip-path Filter Chips (100% Framer Motion, 400ms unified duration):
+ * 1. Dual-layer `clipPath: inset(Tpx Rpx Bpx Lpx round 999px)` animated via Framer Motion
+ *    from the previous ("from") chip to the newly selected ("to") chip.
  * 2. Only the "from" and "to" chips render in the overlay; all intermediate chips stay
  *    `visibility: hidden` in the overlay (preserving exact flex layout) so intermediate
- *    chips never flash or show the sliding pill as it crosses.
+ *    chips never flash as the pill crosses.
  * 3. Shared-layout hover ghost pill (`layoutId="filterHoverBg"`) glides under inactive chips.
  * 4. Multi-row safe: measures all 4 insets + updates via ResizeObserver.
  */
 
-const HOVER_SPRING = { type: 'spring', stiffness: 480, damping: 36, mass: 0.7 };
-const TAP_SPRING = { type: 'spring', stiffness: 540, damping: 30 };
-
 export function FilterChips({ groups, activeGroup, onSelect }) {
+  const prefersReduced = useReducedMotion();
   const wrapRef = useRef(null);
   const btnRefs = useRef(new Map());
   const prevActiveRef = useRef(activeGroup);
@@ -24,7 +23,6 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
   const [clipPath, setClipPath] = useState('inset(0px 100% 0px 0px round 999px)');
   const [ready, setReady] = useState(false);
 
-  // Track the "from" chip whenever activeGroup changes so only from & to chips paint in the overlay
   if (prevActiveRef.current !== activeGroup) {
     setFromGroup(prevActiveRef.current);
     prevActiveRef.current = activeGroup;
@@ -63,6 +61,8 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
     return () => ro.disconnect();
   }, [measure]);
 
+  const motionTransition = prefersReduced ? { duration: 0 } : MOTION_TRANSITION;
+
   return (
     <div
       ref={wrapRef}
@@ -84,8 +84,10 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
               type="button"
               className="filter-pill L"
               aria-pressed={active}
-              whileTap={{ scale: 0.96 }}
-              transition={TAP_SPRING}
+              animate={{
+                color: isHovered ? 'var(--content-1)' : 'var(--content-2)'
+              }}
+              transition={motionTransition}
               onMouseEnter={() => setHoveredId(g.id)}
               onFocus={() => setHoveredId(g.id)}
               onBlur={() => setHoveredId(null)}
@@ -95,7 +97,7 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
                 <motion.span
                   layoutId="filterHoverBg"
                   className="filter-pill-hover"
-                  transition={HOVER_SPRING}
+                  transition={motionTransition}
                 />
               )}
               <span className="filter-pill-label">
@@ -106,15 +108,15 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
         })}
       </div>
 
-      {/* Clip-path active layer: black pill + pure white ink, painted ONLY on from & to chips */}
-      <div
-        className={`filter-track filter-track-overlay${ready ? ' is-ready' : ''}`}
+      {/* Framer Motion clip-path active layer: black pill + pure white ink, painted ONLY on from & to chips */}
+      <motion.div
+        className="filter-track filter-track-overlay"
         aria-hidden="true"
-        style={{ clipPath }}
-        onTransitionEnd={(e) => {
-          if (e.propertyName === 'clip-path') {
-            setFromGroup(activeGroup);
-          }
+        initial={false}
+        animate={{ clipPath }}
+        transition={ready ? motionTransition : { duration: 0 }}
+        onAnimationComplete={() => {
+          setFromGroup(activeGroup);
         }}
       >
         {groups.map((g) => {
@@ -130,7 +132,7 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
             </span>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

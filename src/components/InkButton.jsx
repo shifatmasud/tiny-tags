@@ -2,10 +2,9 @@ import React, { forwardRef, useEffect, useRef } from 'react';
 import { bindInk, inkKeyDown, inkKeyUp } from './inkButton.js';
 
 /**
- * Pure clip-path ink-flood button.
- * Base layer and ink mask overlay share identical static geometry:
- * NO text slide, NO icon slide, NO opacity fade on state change.
- * Content swaps are revealed strictly by the circular ink fill mask.
+ * Pure clip-path Material 3 semi-transparent state-layer ink button.
+ * Content sits on .ink-base above the translucent .ink state-layer overlay
+ * so text and icons remain crisp with zero doubled glyphs.
  */
 export const InkButton = forwardRef(function InkButton(
   {
@@ -15,6 +14,10 @@ export const InkButton = forwardRef(function InkButton(
     full = false,
     icon = false,
     light = false,
+    secondary = false,
+    ghost = false,
+    compact = false,
+    xs = false,
     noRoll = true,
     disabled = false,
     className = '',
@@ -46,6 +49,10 @@ export const InkButton = forwardRef(function InkButton(
     full ? 'pill--ink-full' : '',
     icon ? 'pill--ink-icon' : '',
     light ? 'pill--ink-light' : '',
+    secondary ? 'pill--ink-secondary' : '',
+    ghost ? 'pill--ink-ghost' : '',
+    compact ? 'pill--ink-compact' : '',
+    xs ? 'pill--ink-xs' : '',
     className
   ]
     .filter(Boolean)
@@ -77,10 +84,8 @@ export const InkButton = forwardRef(function InkButton(
       onKeyUp={handleKeyUp}
       {...rest}
     >
+      <span className="ink" aria-hidden="true" />
       <span className="ink-base">{children}</span>
-      <span className="ink" aria-hidden="true">
-        {children}
-      </span>
     </Tag>
   );
 });

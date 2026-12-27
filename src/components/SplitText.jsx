@@ -1,17 +1,17 @@
 import React, { useEffect, useRef } from 'react';
+import { animate } from 'framer-motion';
+import { MOTION_DURATION_S, MOTION_EASE } from '../tokens/designTokens.js';
 
 /**
- * Ported from shifatmasud/cost-of-design:
- * - Native Web Animations API (el.animate) on `transform` only -> runs on GPU compositor,
- *   completely immune to main-thread JS work.
+ * 100% Framer Motion masked word/line reveal (zero CSS keyframes, zero raw WAAPI):
+ * - Uses Framer Motion's `animate()` on `y` (`transform` only) -> GPU compositor accelerated.
+ * - Unified 400ms (`MOTION_DURATION_S`) everywhere.
  * - Hero intro gate: heavy work (12 catalog WebGL2 scenes) waits for `whenIntroDone()`
  *   so the hero entrance never stutters or jump-cuts.
  * - Real 97% cubic-bezier landing point (`EASE97`) chains subtitle right as the headline settles.
- * - Headings animate word-by-word; paragraphs animate line-by-line (grouped by offsetTop).
  */
 
-const EASE_TUPLE = [0.22, 1, 0.36, 1];
-const EASE_CSS = `cubic-bezier(${EASE_TUPLE.join(',')})`;
+const EASE_TUPLE = MOTION_EASE;
 
 function makeBezier(x1, y1, x2, y2) {
   const cx = 3 * x1;
@@ -52,8 +52,8 @@ const prefersReduced = () =>
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Compositor-only WAAPI transform slide, resolving at 97% of real timeline
-export function slideWord(el, delaySec, durSec) {
+// Framer Motion transform slide, resolving at 97% of real timeline
+export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
     if (prefersReduced()) {
@@ -67,39 +67,20 @@ export function slideWord(el, delaySec, durSec) {
         resolve();
       }
     };
-    let anim;
-    try {
-      anim = el.animate(
-        [{ transform: 'translateY(125%)' }, { transform: 'translateY(0%)' }],
-        {
-          duration: durSec * 1000,
-          delay: delaySec * 1000,
-          easing: EASE_CSS,
-          fill: 'backwards'
-        }
-      );
-    } catch {
-      el.style.transform = 'none';
-      return land();
-    }
-    anim.ready.then(
-      () => {
-        const ms = Math.max(
-          0,
-          (delaySec + durSec * EASE97) * 1000 - (anim.currentTime || 0)
-        );
-        window.setTimeout(land, ms);
-      },
-      land
+    const controls = animate(
+      el,
+      { y: ['125%', '0%'] },
+      {
+        duration: durSec,
+        delay: delaySec,
+        ease: EASE_TUPLE
+      }
     );
-    anim.finished.then(
+    const ms = Math.max(0, (delaySec + durSec * EASE97) * 1000);
+    window.setTimeout(land, ms);
+    controls.then(
       () => {
         el.style.transform = 'none';
-        try {
-          anim.cancel();
-        } catch {
-          // ignore
-        }
         land();
       },
       () => {
@@ -110,7 +91,7 @@ export function slideWord(el, delaySec, durSec) {
   });
 }
 
-// --- Shared Hero Intro & 3D Gate (exact cost-of-design pattern) ---
+// --- Shared Hero Intro & 3D Gate ---
 let hero3dResolved = false;
 let resolveHero3d;
 const hero3dPromise = new Promise((r) => {
@@ -130,7 +111,6 @@ if (typeof window !== 'undefined') {
     resolveHero3d();
     resolveIntroDone();
   } else {
-    // Safety fallbacks so nothing can ever stall
     window.setTimeout(() => notifyHero3dReady(), 1200);
     window.setTimeout(() => openIntroGate(), 3600);
   }
@@ -182,9 +162,7 @@ function renderWords(text) {
 }
 
 /**
- * HeroHeadline + HeroSubtitle orchestrator:
- * Waits for fonts + Hero 3D first frame, slides headline words up (1.1s, 0.11s gap),
- * chains subtitle line-by-line at 97% landing point, then opens `introGate` for catalog 3D.
+ * HeroHeadline + HeroSubtitle orchestrator (100% Framer Motion, 400ms duration).
  */
 export function HeroSplitSequence({ lines, subtitle }) {
   const titleRef = useRef(null);
@@ -213,15 +191,12 @@ export function HeroSplitSequence({ lines, subtitle }) {
         return;
       }
 
-      // Step 1: Word-by-word masked slide-up on hero display headline
       const HERO_START = 0.04;
-      const HERO_GAP = 0.11;
-      const HERO_DUR = 1.1;
+      const HERO_GAP = 0.06;
       const titlePromises = titleWords.map((w, i) =>
-        slideWord(w, HERO_START + i * HERO_GAP, HERO_DUR)
+        slideWord(w, HERO_START + i * HERO_GAP, MOTION_DURATION_S)
       );
 
-      // Step 2: Chain subtitle line-by-line right as the last headline word lands (97%)
       Promise.all(titlePromises).then(() => {
         if (cancelled) return;
         let line = -1;
@@ -232,7 +207,7 @@ export function HeroSplitSequence({ lines, subtitle }) {
             line++;
             top = t;
           }
-          return slideWord(w, 0.04 + line * 0.08, 0.85);
+          return slideWord(w, 0.04 + line * 0.06, MOTION_DURATION_S);
         });
         Promise.all(subPromises).then(() => {
           openIntroGate();
@@ -262,8 +237,7 @@ export function HeroSplitSequence({ lines, subtitle }) {
 }
 
 /**
- * Scroll-triggered masked word/line reveal (cost-of-design inView port).
- * Headings animate word-by-word; paragraphs animate line-by-line by offsetTop.
+ * Scroll-triggered masked word/line reveal (100% Framer Motion, 400ms duration).
  */
 export function ScrollSplitText({
   as: Tag = 'p',
@@ -301,8 +275,8 @@ export function ScrollSplitText({
           line++;
           top = t;
         }
-        const d = delay + line * 0.08 + (isHeading ? wi++ * 0.045 : 0);
-        slideWord(w, d, 0.85);
+        const d = delay + line * 0.06 + (isHeading ? wi++ * 0.04 : 0);
+        slideWord(w, d, MOTION_DURATION_S);
       });
     };
 

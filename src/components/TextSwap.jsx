@@ -1,11 +1,9 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
-const SWAP_TRANSITION = {
-  duration: 0.26,
-  ease: EASE_OUT_EXPO
-};
+import { MOTION_TRANSITION } from '../tokens/designTokens.js';
+
+const SWAP_TRANSITION = MOTION_TRANSITION;
 
 /**
  * Dual-layer masked vertical slot roll (Linear / Apple / Framer style).
@@ -33,10 +31,10 @@ export function TextSwap({
         <motion.span
           key={text}
           className="text-swap-layer"
-          style={{ justifySelf: justify, willChange: 'transform, opacity' }}
-          initial={{ y: '105%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          exit={{ y: '-105%', opacity: 0 }}
+          style={{ justifySelf: justify, willChange: 'transform' }}
+          initial={{ y: '115%' }}
+          animate={{ y: '0%' }}
+          exit={{ y: '-115%' }}
           transition={SWAP_TRANSITION}
         >
           {text}
