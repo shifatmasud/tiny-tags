@@ -1,0 +1,38 @@
+name: Screenshot Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium --with-deps
+
+      - name: Run WebGL2 screenshot audit
+        env:
+          TARGET_URL: https://tiny-tags-plum.vercel.app
+        run: node scripts/audit-screenshots.mjs
+
+      - name: Upload audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-audit
+          path: |
+            audit-screenshots/**
+            screenshots/**
+            *.png
+            *.json
+          if-no-files-found: warn
