@@ -421,11 +421,17 @@ button {
   background: var(--surface);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  transition: color 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .filter-pill:hover {
   color: var(--ink-primary);
+}
+
+.filter-pill.is-active,
+.filter-pill.is-active:hover {
+  color: var(--white);
 }
 
 .filter-pill-hover {
@@ -437,28 +443,21 @@ button {
   pointer-events: none;
 }
 
-.filter-pill-label {
-  position: relative;
-  z-index: 1;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-}
-
-.filter-track-overlay {
+.filter-pill-active-bg {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  will-change: clip-path;
-}
-
-.filter-track-overlay.is-ready {
-  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.filter-pill-active-clone {
+  border-radius: var(--r-pill);
   background: var(--black);
-  color: var(--white);
+  z-index: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.filter-pill-label {
+  position: relative;
+  z-index: 2;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
 }
 
 .search-wrap {
