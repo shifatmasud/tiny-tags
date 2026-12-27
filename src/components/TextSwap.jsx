@@ -2,20 +2,22 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1];
-const SWAP_TRANSITION = {
-  duration: 0.28,
+const CURTAIN_TRANSITION = {
+  duration: 0.34,
   ease: EASE_OUT_EXPO
 };
 
 /**
- * Dual-layer masked vertical slot swap (Linear / Apple / Framer style).
+ * Opaque Curtain-Up Reveal Swap (CSS Grid 1/1 stacked, zero edge slivers).
  * - initial={false}: never animates on mount.
- * - Old text slides cleanly UP (-130%) and fades out.
- * - New text slides cleanly UP (+130% -> 0%) into the exact same grid cell.
- * - Zero opaque backgroundColor patches, zero unequal-width edge bleed.
+ * - New text sits stationary underneath (z-index: 1) on its new bg color.
+ * - Old text acts as a solid opaque curtain on top (z-index: 2) carrying its
+ *   own bg color, stretched 100% across the grid cell, sliding straight UP
+ *   (-115%) to cleanly reveal the new state underneath.
  */
 export function TextSwap({
   text,
+  bg = 'transparent',
   className = '',
   style,
   align = 'left',
@@ -30,15 +32,19 @@ export function TextSwap({
       className={`text-swap ${className}`}
       style={{ justifyItems: justify, ...style }}
     >
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence initial={false}>
         <motion.span
           key={text}
           className="text-swap-layer"
-          style={{ justifySelf: justify, willChange: 'transform, opacity' }}
-          initial={{ y: '130%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          exit={{ y: '-130%', opacity: 0 }}
-          transition={SWAP_TRANSITION}
+          style={{
+            justifyContent: justify,
+            backgroundColor: bg,
+            willChange: 'transform'
+          }}
+          initial={{ y: '0%', zIndex: 1 }}
+          animate={{ y: '0%', zIndex: 1 }}
+          exit={{ y: '-115%', zIndex: 2 }}
+          transition={CURTAIN_TRANSITION}
         >
           {text}
         </motion.span>
