@@ -4,13 +4,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /**
- * Tiny Tags v12 — Same-Frame DOM-Composited WebGL2 PBR Engine (Three.js 0.188.0)
- * - ZERO scroll desync (0.0px, 0-frame lag): every TagStage3D mounts a native DOM <canvas> inside its own
- *   card DOM layer so the browser compositor scrolls the 3D artwork on the EXACT same GPU frame as the DOM.
- * - Single shared OffscreenCanvas WebGL2 renderer transfers zero-copy GPU frames via bitmaprenderer
- *   (NO raw Canvas2D, NO 16-context WebGL exhaustion, NO fixed-overlay scroll lag, NO scissor bugs).
- * - Vibrant, luminous, high-contrast saturated studio palettes (ZERO dimmed/muddy/unsaturated imagery)
- *   using ONLY Glass, Plastic, and Metal PBR MeshPhysicalMaterial with verified >= 0.08 clearances.
+ * Tiny Tags v14 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
+ * - ZERO scroll desync (0.0px, 0-frame lag): native DOM <canvas> inside every TagStage3D slot
+ *   fed zero-copy by one shared OffscreenCanvas WebGL2 renderer via bitmaprenderer.
+ * - Real Glass Optics: physical transmission, Beer-Lambert attenuation, chromatic dispersion,
+ *   thin-film iridescence, clearcoat, half-res transmissionResolutionScale=0.5, and light-coupled scrub.
+ * - Conceptual fidelity: IPOS 3D directed node graph; PRD clean architectural spec sheet.
  */
 
 const stageRegistry = new Map();
@@ -24,7 +23,7 @@ export function setUnifiedLenis(lenis) {
 
 const PALETTES = {
   HERO: { bg: '#3B28FF', glass: 0x67e8f9, plastic: 0xff6b00, metal: 0xf8fafc, rim: 0xc7d2fe, restYaw: 0.24, restPitch: 0.12 },
-  IPOS: { bg: '#1D4ED8', glass: 0x7dd3fc, plastic: 0xff7a00, metal: 0xffd166, rim: 0xbae6fd, restYaw: 0.16, restPitch: 0.08 },
+  IPOS: { bg: '#1D4ED8', glass: 0x7dd3fc, plastic: 0xff7a00, metal: 0xffd166, rim: 0xbae6fd, restYaw: 0.14, restPitch: 0.12 },
   RE:   { bg: '#059669', glass: 0xa7f3d0, plastic: 0xff5e3a, metal: 0xffe082, rim: 0xd1fae5, restYaw: 0.44, restPitch: 0.14 },
   ELI5: { bg: '#EA580C', glass: 0xfef08a, plastic: 0x2563eb, metal: 0xf1f5f9, rim: 0xffedd5, restYaw: 0.18, restPitch: 0.08 },
   TLDR: { bg: '#C026D3', glass: 0xf5d0fe, plastic: 0xfacc15, metal: 0xf8fafc, rim: 0xfae8ff, restYaw: 0.24, restPitch: 0.10 },
@@ -35,28 +34,30 @@ const PALETTES = {
   SOTA: { bg: '#0D9488', glass: 0x99f6e4, plastic: 0xfb7185, metal: 0xffd166, rim: 0xccfbf1, restYaw: 0.16, restPitch: 0.08 },
   OKR:  { bg: '#D97706', glass: 0xfef9c3, plastic: 0x7c3aed, metal: 0xf8fafc, rim: 0xfef3c7, restYaw: 0.46, restPitch: 0.12 },
   ADR:  { bg: '#7C3AED', glass: 0xddd6fe, plastic: 0x10b981, metal: 0xffd166, rim: 0xede9fe, restYaw: 0.16, restPitch: 0.08 },
-  PRD:  { bg: '#0EA5E9', glass: 0xe0f2fe, plastic: 0xec4899, metal: 0xffe082, rim: 0xe0f2fe, restYaw: -0.24, restPitch: 0.08 }
+  PRD:  { bg: '#0EA5E9', glass: 0xe0f2fe, plastic: 0xec4899, metal: 0xffe082, rim: 0xe0f2fe, restYaw: -0.32, restPitch: 0.10 }
 };
 
 function makePBRSet(pal) {
   return {
     glass: new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(pal.glass),
-      emissive: new THREE.Color(pal.glass),
-      emissiveIntensity: 0.14,
-      roughness: 0.03,
-      metalness: 0.08,
+      color: new THREE.Color(0xffffff),
+      transmission: 0.94,
       ior: 1.52,
-      reflectivity: 1.0,
+      thickness: 1.35,
+      attenuationColor: new THREE.Color(pal.glass),
+      attenuationDistance: 1.55,
+      dispersion: 0.44,
+      iridescence: 0.36,
+      iridescenceIOR: 1.34,
+      iridescenceThicknessRange: [140, 380],
+      roughness: 0.035,
+      metalness: 0.0,
+      specularIntensity: 1.0,
+      specularColor: new THREE.Color(0xffffff),
       clearcoat: 1.0,
       clearcoatRoughness: 0.015,
-      sheen: 0.85,
-      sheenRoughness: 0.12,
-      sheenColor: new THREE.Color(0xffffff),
-      envMapIntensity: 2.9,
-      transparent: true,
-      opacity: 0.62,
-      depthWrite: false
+      envMapIntensity: 2.65,
+      transparent: false
     }),
     plastic: new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(pal.plastic),
@@ -111,18 +112,68 @@ function buildTagSculpture(tagId, mats) {
       satellite.position.y = 0.72 + Math.cos(t * 1.4) * 0.06;
     };
   } else if (tagId === 'IPOS') {
-    const rail = add(new THREE.CapsuleGeometry(0.034, 3.1, 12, 24), mats.metal, 0, -0.52, 0);
-    rail.rotation.z = Math.PI / 2;
-    const m1 = add(new THREE.OctahedronGeometry(0.28, 0), mats.glass, -1.2, 0.06, 0);
-    const m2 = add(new RoundedBoxGeometry(0.48, 0.48, 0.48, 5, 0.09), mats.plastic, -0.4, 0.06, 0);
-    const m3 = add(new THREE.TorusGeometry(0.24, 0.075, 24, 56), mats.metal, 0.4, 0.06, 0);
-    const m4 = add(new THREE.CapsuleGeometry(0.21, 0.22, 16, 32), mats.glass, 1.2, 0.06, 0);
+    const pI = new THREE.Vector3(-1.14, 0.26, 0.16);
+    const pP = new THREE.Vector3(-0.34, -0.22, -0.06);
+    const pO = new THREE.Vector3(0.46, 0.28, 0.14);
+    const pS = new THREE.Vector3(1.18, -0.24, -0.08);
+
+    const nInput = add(new THREE.OctahedronGeometry(0.24, 0), mats.glass, pI.x, pI.y, pI.z);
+    const nProcess = add(new RoundedBoxGeometry(0.42, 0.42, 0.42, 5, 0.09), mats.plastic, pP.x, pP.y, pP.z);
+    const pCollar = add(new THREE.TorusGeometry(0.32, 0.028, 16, 48), mats.metal, pP.x, pP.y, pP.z);
+    pCollar.rotation.x = Math.PI / 2.2;
+    const nOutput = add(new THREE.SphereGeometry(0.22, 36, 36), mats.glass, pO.x, pO.y, pO.z);
+
+    const sGroup = new THREE.Group();
+    sGroup.position.copy(pS);
+    [-0.14, 0, 0.14].forEach((dy) => {
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 36), mats.metal);
+      disc.position.y = dy;
+      disc.castShadow = true;
+      disc.receiveShadow = true;
+      sGroup.add(disc);
+    });
+    root.add(sGroup);
+
+    const makeEdge = (from, to, midLift) => {
+      const dir = new THREE.Vector3().subVectors(to, from).normalize();
+      const start = from.clone().addScaledVector(dir, 0.30);
+      const end = to.clone().addScaledVector(dir, -0.34);
+      const mid = start.clone().lerp(end, 0.5);
+      mid.y += midLift;
+      const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
+      add(new THREE.TubeGeometry(curve, 24, 0.024, 12, false), mats.metal);
+
+      const tangent = curve.getTangent(0.98).normalize();
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.14, 20), mats.metal);
+      arrow.position.copy(end);
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      arrow.castShadow = true;
+      root.add(arrow);
+      return curve;
+    };
+
+    const e1 = makeEdge(pI, pP, 0.16);
+    const e2 = makeEdge(pP, pO, 0.18);
+    const e3 = makeEdge(pO, pS, 0.16);
+
+    const pkt1 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.plastic, 0, 0, 0);
+    const pkt2 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.glass, 0, 0, 0);
+    const pkt3 = add(new THREE.SphereGeometry(0.068, 24, 24), mats.plastic, 0, 0, 0);
+
     anim.update = (t, sx, sy) => {
-      m1.rotation.y = t * 0.65 + sx * 1.4;
-      m2.rotation.y = t * 0.45 + sx * 1.8;
-      m2.rotation.x = sy * 0.85;
-      m3.rotation.y = -t * 0.55 + sx * 1.5;
-      m4.position.y = 0.06 + Math.sin(t * 1.3 + sx * 1.8) * 0.08;
+      nInput.rotation.y = t * 0.7 + sx * 1.4;
+      nProcess.rotation.y = t * 0.45 + sx * 1.6;
+      nProcess.rotation.x = sy * 0.7;
+      pCollar.rotation.z = -t * 0.8 + sx;
+      nOutput.scale.setScalar(1 + Math.sin(t * 1.8) * 0.05);
+      sGroup.rotation.y = t * 0.35 + sx * 0.8;
+
+      const u1 = (t * 0.45) % 1;
+      const u2 = (t * 0.45 + 0.33) % 1;
+      const u3 = (t * 0.45 + 0.66) % 1;
+      pkt1.position.copy(e1.getPoint(u1));
+      pkt2.position.copy(e2.getPoint(u2));
+      pkt3.position.copy(e3.getPoint(u3));
     };
   } else if (tagId === 'RE') {
     const core = add(new THREE.SphereGeometry(0.25, 36, 36), mats.plastic, 0, 0, 0);
@@ -283,17 +334,35 @@ function buildTagSculpture(tagId, mats) {
       right.rotation.y = -0.24 + sx * 0.18;
     };
   } else {
-    const frame = add(new RoundedBoxGeometry(1.56, 1.14, 0.07, 4, 0.03), mats.glass, 0, 0, -0.24);
-    const b1 = add(new RoundedBoxGeometry(0.52, 0.32, 0.14, 4, 0.04), mats.plastic, -0.34, 0.24, 0.14);
-    const b2 = add(new RoundedBoxGeometry(0.52, 0.32, 0.14, 4, 0.04), mats.metal, 0.34, 0.24, 0.14);
-    const b3 = add(new RoundedBoxGeometry(1.2, 0.32, 0.14, 4, 0.04), mats.plastic, 0, -0.24, 0.14);
-    anim.update = (t, sx, sy) => {
-      const z = 0.14 + Math.abs(sx) * 0.12;
-      b1.position.z = z + Math.sin(t * 1.1) * 0.025;
-      b2.position.z = z + Math.cos(t * 1.1) * 0.025;
-      b3.position.z = z * 0.92;
-      frame.rotation.y = sx * 0.18;
-      frame.rotation.x = sy * 0.12;
+    const sheet = add(new RoundedBoxGeometry(1.16, 1.50, 0.06, 5, 0.03), mats.glass, 0, 0, -0.20);
+    const headerBar = add(new RoundedBoxGeometry(0.84, 0.14, 0.08, 4, 0.035), mats.metal, 0, 0.46, 0.10);
+    const flowMain = add(new RoundedBoxGeometry(0.52, 0.34, 0.09, 4, 0.04), mats.plastic, -0.16, 0.08, 0.16);
+    const flowSide = add(new RoundedBoxGeometry(0.24, 0.34, 0.09, 4, 0.04), mats.metal, 0.30, 0.08, 0.16);
+    const criteria = [0, 1, 2].map((i) => {
+      const y = -0.26 - i * 0.18;
+      const dot = add(new THREE.SphereGeometry(0.052, 24, 24), mats.metal, -0.34, y, 0.14);
+      const barW = 0.62 - i * 0.10;
+      const bar = add(
+        new RoundedBoxGeometry(barW, 0.075, 0.075, 4, 0.025),
+        mats.plastic,
+        -0.22 + barW / 2,
+        y,
+        0.14
+      );
+      return { dot, bar };
+    });
+
+    anim.update = (t, sx) => {
+      const lift = Math.abs(sx) * 0.10;
+      headerBar.position.z = 0.10 + lift * 0.8 + Math.sin(t * 1.1) * 0.015;
+      flowMain.position.z = 0.16 + lift * 1.2 + Math.cos(t * 1.1) * 0.018;
+      flowSide.position.z = 0.16 + lift * 1.0 + Math.sin(t * 1.1 + 1.0) * 0.018;
+      criteria.forEach((c, i) => {
+        const z = 0.14 + lift * (0.7 + i * 0.15) + Math.sin(t * 1.2 + i * 0.6) * 0.012;
+        c.dot.position.z = z;
+        c.bar.position.z = z;
+      });
+      sheet.position.z = -0.20 - lift * 0.3;
     };
   }
 
@@ -322,6 +391,7 @@ function getSharedEngine() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.38;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.transmissionResolutionScale = 0.5;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -374,7 +444,7 @@ function getSharedEngine() {
     const { root, anim } = buildTagSculpture(tagId, mats);
     scene.add(root);
 
-    const entry = { scene, root, anim, mats, pal };
+    const entry = { scene, root, anim, mats, pal, key };
     scenePool.set(tagId, entry);
     return entry;
   };
@@ -390,7 +460,7 @@ function getSharedEngine() {
     const rect = canvas.getBoundingClientRect();
     const cssW = Math.max(120, Math.round(rect.width || 400));
     const cssH = Math.max(90, Math.round(rect.height || 300));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
 
@@ -415,6 +485,9 @@ function getSharedEngine() {
 
     pooled.root.rotation.y = (pooled.pal.restYaw || 0) + item.curX * 0.56 + Math.sin(t * 0.42) * 0.08;
     pooled.root.rotation.x = (pooled.pal.restPitch || 0) + item.curY * 0.30;
+    if (pooled.key) {
+      pooled.key.position.set(3.2 + item.curX * 1.4, 5.0 - item.curY * 0.8, 3.6);
+    }
     if (pooled.anim.update) pooled.anim.update(t, item.curX, item.curY);
 
     renderer.render(pooled.scene, camera);
@@ -428,36 +501,50 @@ function getSharedEngine() {
     paused = document.hidden;
   });
 
+  const observer = typeof IntersectionObserver !== 'undefined'
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          const sid = Number(e.target.dataset.stageId);
+          const item = stageRegistry.get(sid);
+          if (item) item.isVisible = e.isIntersecting;
+        });
+      }, { rootMargin: '160px 0px' })
+    : null;
+
   const tick = (now) => {
     requestAnimationFrame(tick);
     if (paused) return;
     if (lenisInstanceRef) lenisInstanceRef.raf(now);
 
     const t = clock.getElapsedTime();
-    const vh = window.innerHeight || 900;
     const isModalMode = document.body.dataset.modalOpen === 'true';
 
     stageRegistry.forEach((item) => {
       if (isModalMode && !item.isModal && item.hasFirstFrame) return;
       if (!isModalMode && item.isModal) return;
-      const canvas = item.canvas;
-      if (!canvas) return;
+      if (!item.canvas) return;
 
       if (!item.hasFirstFrame) {
         renderSlot(item, t);
+        item.lastRender = now;
         return;
       }
 
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width < 8 || rect.height < 8) return;
-      if (rect.bottom < -160 || rect.top > vh + 160) return;
+      if (observer && !item.isVisible && !item.isModal) return;
+
+      const isActive = item.isInteracting ||
+        Math.abs(item.targetX - item.curX) > 0.004 ||
+        Math.abs(item.targetY - item.curY) > 0.004;
+      const minInterval = isActive || item.isHero || item.isModal ? 16 : 33;
+      if (now - (item.lastRender || 0) < minInterval) return;
 
       renderSlot(item, t);
+      item.lastRender = now;
     });
   };
   requestAnimationFrame(tick);
 
-  sharedEngine = { renderSlot, getOrCreateScene, clock };
+  sharedEngine = { renderSlot, getOrCreateScene, clock, observer };
   return sharedEngine;
 }
 
@@ -492,17 +579,23 @@ export function TagStage3D({
       tagId,
       isHero,
       isModal,
+      isVisible: true,
+      isInteracting: false,
+      lastRender: 0,
       hasFirstFrame: false,
       targetX: 0,
       targetY: 0,
       curX: 0,
       curY: 0
     };
+    canvas.dataset.stageId = String(id);
     regRef.current = entry;
     stageRegistry.set(id, entry);
+    if (engine.observer) engine.observer.observe(canvas);
     engine.renderSlot(entry, engine.clock.getElapsedTime());
 
     return () => {
+      if (engine.observer) engine.observer.unobserve(canvas);
       stageRegistry.delete(id);
     };
   }, [tagId, isHero, isModal]);
@@ -512,6 +605,7 @@ export function TagStage3D({
     const reg = regRef.current;
     if (!el || !reg) return;
     const r = el.getBoundingClientRect();
+    reg.isInteracting = true;
     reg.targetX = Math.max(-1, Math.min(1, ((cx - r.left) / Math.max(1, r.width)) * 2 - 1));
     reg.targetY = Math.max(-1, Math.min(1, ((cy - r.top) / Math.max(1, r.height)) * 2 - 1));
   };
@@ -550,12 +644,14 @@ export function TagStage3D({
       if (regRef.current) {
         regRef.current.targetX = 0;
         regRef.current.targetY = 0;
+        regRef.current.isInteracting = false;
       }
     },
     onPointerLeave: () => {
       if (regRef.current) {
         regRef.current.targetX = 0;
         regRef.current.targetY = 0;
+        regRef.current.isInteracting = false;
       }
     }
   };

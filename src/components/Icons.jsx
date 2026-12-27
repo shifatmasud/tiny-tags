@@ -20,6 +20,7 @@ export function IconCopy({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconCheck({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size} strokeWidth={22}>
@@ -27,6 +28,7 @@ export function IconCheck({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconPlus({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size} strokeWidth={20}>
@@ -35,6 +37,7 @@ export function IconPlus({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconX({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size} strokeWidth={22}>
@@ -43,6 +46,7 @@ export function IconX({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconArrowUpRight({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size} strokeWidth={20}>
@@ -51,6 +55,7 @@ export function IconArrowUpRight({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconSpeakerOn({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size}>
@@ -60,6 +65,7 @@ export function IconSpeakerOn({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconSpeakerOff({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size}>
@@ -69,11 +75,28 @@ export function IconSpeakerOff({ size = 16 }) {
     </svg>
   );
 }
+
 export function IconSearch({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size}>
       <circle cx="112" cy="112" r="72" />
       <line x1="164" y1="164" x2="216" y2="216" />
+    </svg>
+  );
+}
+
+export function TinyTagsMark({ size = 20 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+    >
+      <polygon points="4,3 19,3 22,8.5 1,8.5" fill="currentColor" />
+      <polygon points="14.2,9.8 20.6,9.8 11.4,17.8 8.0,15.0" fill="currentColor" />
+      <polygon points="7.4,15.6 11.8,19.3 16.2,15.6 16.2,19.4 11.8,23.2 7.4,19.4" fill="currentColor" />
     </svg>
   );
 }
