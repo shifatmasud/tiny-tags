@@ -1,105 +1,86 @@
-import { useEffect, useRef } from 'react';
-import { bindInk } from './inkButton.js';
+import React, { forwardRef, useEffect, useRef } from 'react';
+import { bindInk, inkKeyDown, inkKeyUp } from './inkButton.js';
 
-export function InkButton({
-  ref: externalRef,
-  as = 'button',
-  href,
-  type = 'button',
-  sm = false,
-  light = false,
-  icon = false,
-  full = false,
-  noRoll = false,
-  disabled = false,
-  className = '',
-  kind = 'cta',
-  onClick,
-  children,
-  ...rest
-}) {
-  const internalRef = useRef(null);
+/**
+ * Pure clip-path ink-flood button.
+ * Base layer and ink mask overlay share identical static geometry:
+ * NO text slide, NO icon slide, NO opacity fade on state change.
+ * Content swaps are revealed strictly by the circular ink fill mask.
+ */
+export const InkButton = forwardRef(function InkButton(
+  {
+    as = 'button',
+    type,
+    sm = false,
+    full = false,
+    icon = false,
+    light = false,
+    noRoll = true,
+    disabled = false,
+    className = '',
+    children,
+    onKeyDown,
+    onKeyUp,
+    ...rest
+  },
+  forwardedRef
+) {
+  const localRef = useRef(null);
 
-  const setRefs = (node) => {
-    internalRef.current = node;
-    if (typeof externalRef === 'function') {
-      externalRef(node);
-    } else if (externalRef && typeof externalRef === 'object') {
-      externalRef.current = node;
-    }
+  const setRef = (node) => {
+    localRef.current = node;
+    if (typeof forwardedRef === 'function') forwardedRef(node);
+    else if (forwardedRef) forwardedRef.current = node;
   };
 
   useEffect(() => {
-    const el = internalRef.current;
+    const el = localRef.current;
     if (!el || disabled) return undefined;
-    const unbind = bindInk(el, kind);
-    return () => {
-      if (typeof unbind === 'function') unbind();
-    };
-  }, [kind, disabled]);
+    return bindInk(el, icon ? 'sound' : 'cta');
+  }, [icon, disabled]);
 
-  const cls = [
-    'pill-btn',
+  const Tag = as;
+  const classes = [
     'pill--ink',
-    'L',
     sm ? 'pill--ink-sm' : '',
-    light ? 'pill--ink-light' : '',
-    icon ? 'pill--ink-icon' : '',
     full ? 'pill--ink-full' : '',
-    className,
+    icon ? 'pill--ink-icon' : '',
+    light ? 'pill--ink-light' : '',
+    className
   ]
     .filter(Boolean)
     .join(' ');
 
-  const inner = (
-    <>
-      <span className="sroll lab ink-par">
-        <span className="ir-a ink-inner">{children}</span>
-        {!noRoll && (
-          <span className="ir-b ink-inner" aria-hidden="true">
-            {children}
-          </span>
-        )}
-      </span>
-      <span className="ink" aria-hidden="true">
-        <span className="sroll lab ink-par" aria-hidden="true">
-          <span className="ir-a ink-inner">{children}</span>
-          {!noRoll && (
-            <span className="ir-b ink-inner" aria-hidden="true">
-              {children}
-            </span>
-          )}
-        </span>
-      </span>
-    </>
-  );
+  const handleKeyDown = (e) => {
+    if (!disabled && (e.key === 'Enter' || e.key === ' ') && localRef.current) {
+      inkKeyDown(localRef.current);
+    }
+    if (onKeyDown) onKeyDown(e);
+  };
 
-  if (as === 'a') {
-    return (
-      <a
-        ref={setRefs}
-        href={href}
-        className={cls}
-        data-no-roll={noRoll ? '' : undefined}
-        onClick={onClick}
-        {...rest}
-      >
-        {inner}
-      </a>
-    );
-  }
+  const handleKeyUp = (e) => {
+    if (!disabled && (e.key === 'Enter' || e.key === ' ') && localRef.current) {
+      inkKeyUp(localRef.current);
+    }
+    if (onKeyUp) onKeyUp(e);
+  };
 
   return (
-    <button
-      ref={setRefs}
-      type={type}
-      className={cls}
-      disabled={disabled}
+    <Tag
+      ref={setRef}
+      type={Tag === 'button' ? type || 'button' : undefined}
+      className={classes}
+      disabled={Tag === 'button' ? disabled : undefined}
+      aria-disabled={Tag !== 'button' && disabled ? true : undefined}
       data-no-roll={noRoll ? '' : undefined}
-      onClick={onClick}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
       {...rest}
     >
-      {inner}
-    </button>
+      <span className="ink-base">{children}</span>
+      <span className="ink" aria-hidden="true">
+        {children}
+      </span>
+    </Tag>
   );
-}
+});

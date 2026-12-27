@@ -1,6 +1,6 @@
-// Ink button: compiled as-is from shifatmasud/shade-verse src/title/portfolio/inkButton.ts (+ house.ts),
-// the engine behind the Shade Verse title screen Play button (TitleButton.tsx). Ink flood from the pointer,
-// label/arrow roll, magnet, spring squash on press and a small ripple on tap. Do not edit here; edit the source.
+// Ink button engine — pure clip-path ink flood/drain + spring magnet/squash/ripple.
+// Text/icon roll & slide transforms are completely disabled so state changes are
+// revealed strictly by the circular ink fill mask (no fade, no slide).
 // house.ts
 var HOUSE = {
   IN: [0.19, 1, 0.22, 1],
@@ -41,8 +41,6 @@ function cssBezier(x1, y1, x2, y2) {
     return sy(t);
   };
 }
-var houseIn = cssBezier(...HOUSE.IN);
-var houseInOut = cssBezier(...HOUSE.INOUT);
 
 // inkButton.ts
 var reducedMQ = typeof matchMedia !== "undefined" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -67,7 +65,6 @@ var INK = {
   SQ_Z: 0.8,
   REL_F: 2.4,
   REL_Z: 0.45,
-  ROLL: HOUSE.DUR_UI,
   RIP_DUR: 0.76,
   RIP_PEAK: { cta: 20, sound: 10 }
 };
@@ -184,7 +181,6 @@ function screenScale(b, r) {
   return Math.max(1e-3, r.width / ((b.el.offsetWidth || 1) * (b.sx.x || 1)));
 }
 var farR = (b, x, y) => Math.hypot(Math.max(x, b.w - x), Math.max(y, b.h - y)) + 1;
-// smallest circle at (x, y) that covers the button's visible shape (the pill, round ends included)
 var cover = (b, x, y) => {
   const r = b.rr || 0, xs = [r, b.w - r], ys = [r, b.h - r];
   let m = 0;
@@ -220,23 +216,10 @@ function drain(b, p) {
     kick();
     return;
   }
-  // drain out through the exit point: when the ink fills the button, move its center to p and size it
-  // to still cover the button (no visible jump), then shrink it to zero at p
   let from = { ...b.fl };
   if (from.r > 0.25 && from.r >= cover(b, from.x, from.y) - 1) from = { x: p.x, y: p.y, r: cover(b, p.x, p.y) };
   b.flA = { a: from, b: { x: p.x, y: p.y, r: 0 }, t0: now(), d: INK.DRAIN, e: EINOUT };
   kick();
-}
-function roll(b) {
-  if (browser.reducedMotion || b.el.hasAttribute("data-no-roll")) return; // label and arrow stay put
-  if (b.roll < b.rollB1 - 0.02) return;
-  b.rollA0 = b.roll;
-  b.rollB1 = Math.floor(b.roll + 0.02) + 1;
-  b.rollT0 = now();
-  kick();
-}
-function pressRoll(b) {
-  if (b.kind !== "sound") roll(b);
 }
 function press(b, p) {
   if (browser.reducedMotion) return;
@@ -272,28 +255,18 @@ function frame() {
       if (k >= 1) b.flA = null;
       else live = true;
     }
-    if (b.fl.r <= 0.25) {
-      b.ink.style.visibility = "hidden";
-      b.ink.style.clipPath = "circle(0px at 0px 0px)";
-    } else {
-      b.ink.style.visibility = "visible";
-      b.ink.style.clipPath = `circle(${b.fl.r.toFixed(2)}px at ${b.fl.x.toFixed(2)}px ${b.fl.y.toFixed(2)}px)`;
+    if (b.ink) {
+      if (b.fl.r <= 0.25) {
+        b.ink.style.visibility = "hidden";
+        b.ink.style.clipPath = "circle(0px at 0px 0px)";
+      } else {
+        b.ink.style.visibility = "visible";
+        b.ink.style.clipPath = `circle(${b.fl.r.toFixed(2)}px at ${b.fl.x.toFixed(2)}px ${b.fl.y.toFixed(2)}px)`;
+      }
     }
     for (const s of [b.mx, b.my, b.sx, b.sy]) if (stepSpr(s, dt)) live = true;
     b.el.style.translate = b.mx.x || b.my.x ? `${b.mx.x.toFixed(2)}px ${b.my.x.toFixed(2)}px` : "";
     b.el.style.scale = b.sx.x !== 1 || b.sy.x !== 1 ? `${b.sx.x.toFixed(4)} ${b.sy.x.toFixed(4)}` : "";
-    const px = b.mx.x * (INK.PARALLAX - 1), py = b.my.x * (INK.PARALLAX - 1);
-    for (const e of b.par) e.style.translate = px || py ? `${px.toFixed(2)}px ${py.toFixed(2)}px` : "";
-    if (b.roll !== b.rollB1) {
-      const k = Math.min(1, (t - b.rollT0) / INK.ROLL);
-      b.roll = k >= 1 ? b.rollB1 : b.rollA0 + (b.rollB1 - b.rollA0) * EIN(k);
-      if (k < 1) live = true;
-    }
-    const fr = b.roll - Math.floor(b.roll);
-    for (const e of b.rollA) e.style.transform = fr ? `translate3d(0,${(-fr * 100).toFixed(3)}%,0)` : "";
-    for (const e of b.rollB) e.style.transform = `translate3d(0,${((1 - fr) * 100).toFixed(3)}%,0)`;
-    for (const e of b.arrA) e.style.transform = fr ? `translate3d(${(fr * 130).toFixed(3)}%,${(-fr * 130).toFixed(3)}%,0)` : "";
-    for (const e of b.arrB) e.style.transform = `translate3d(${((fr - 1) * 130).toFixed(3)}%,${((1 - fr) * 130).toFixed(3)}%,0)`;
     if (b.rip) {
       const k = (t - b.rip.t0) / INK.RIP_DUR;
       if (k >= 1) {
@@ -370,24 +343,16 @@ function inkKeyUp(el) {
   if (!b || !b.downPt) return;
   b.downPt = null;
   release(b);
-  pressRoll(b);
   drain(b, { x: b.w / 2, y: b.h / 2 });
 }
-function bindInk(el, kind) {
-  if (!el || btns.some((b2) => b2.el === el)) return () => {
-  };
+function bindInk(el, kind = "cta") {
+  if (!el || btns.some((b2) => b2.el === el)) return () => {};
   const ink = el.querySelector(":scope > .ink");
-  const q = (s) => Array.from(el.querySelectorAll(s));
   const { f, im, dm } = makeFilter("ink-rip-" + kind + "-" + (btns.length + 1));
   const b = {
     el,
     kind,
     ink,
-    par: q(".ink-par"),
-    rollA: q(".ir-a"),
-    rollB: q(".ir-b"),
-    arrA: q(".ia-a"),
-    arrB: q(".ia-b"),
     w: 0,
     h: 0,
     fl: { x: 0, y: 0, r: 0 },
@@ -401,10 +366,6 @@ function bindInk(el, kind) {
     my: spr(0, INK.MAG_F, INK.MAG_Z),
     sx: spr(1, INK.SQ_F, INK.SQ_Z),
     sy: spr(1, INK.SQ_F, INK.SQ_Z),
-    roll: 0,
-    rollA0: 0,
-    rollB1: 0,
-    rollT0: 0,
     rip: null,
     filt: f,
     fimg: im,
@@ -415,8 +376,6 @@ function bindInk(el, kind) {
   measure(b);
   kick();
   const P = (e) => local(b, e.clientX, e.clientY);
-  // touch / pen: follow the finger after pointerdown. A pointercancel (the browser takes the touch to
-  // scroll) reports clientX/Y as 0,0, so the drain uses the last real touch point instead.
   b.pid = -1;
   b.tp = null;
   b.finger = false;
@@ -464,7 +423,6 @@ function bindInk(el, kind) {
     if (e.pointerType === "mouse") {
       armMaps();
       flood(b, P(e));
-      roll(b);
     } else setTimeout(armMaps, 0);
   };
   const leave = (e) => {
@@ -493,15 +451,14 @@ function bindInk(el, kind) {
     if (!b.downPt) return;
     b.downPt = null;
     release(b);
-    pressRoll(b);
     if (e.pointerType !== "mouse") {
       const cancel = e.type === "pointercancel";
       if (cancel && b.finger && "ontouchstart" in window) {
-        b.waitLift = true; // keep following the finger; drain where it leaves the button or lifts
+        b.waitLift = true;
         return;
       }
       b.pid = -1;
-      if (!b.on) return; // already drained where the finger left the button
+      if (!b.on) return;
       const p = cancel ? b.tp ? local(b, b.tp.x, b.tp.y) : { x: b.w / 2, y: b.h / 2 } : P(e), at = b.pressT0 + INK.TAP_HOLD;
       if (cancel || now() >= at) drain(b, p);
       else {
@@ -535,7 +492,6 @@ function bindInk(el, kind) {
     if ((e.key === "Enter" || e.key === " ") && b.downPt) {
       b.downPt = null;
       release(b);
-      pressRoll(b);
     }
   };
   el.addEventListener("pointerenter", enter);
