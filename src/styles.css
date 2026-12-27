@@ -4,6 +4,7 @@
   --black: #000000;
   --silver: #C4C4C4;
   --surface: #F4F4F4;
+  --surface-hover: #E7E7E7;
   --surface-dark: #161616;
   --surface-dark-2: #1E1E1E;
   --ink-primary: #000000;
@@ -154,7 +155,35 @@ button {
   text-box-edge: cap alphabetic;
 }
 
-/* Hard Motion Law: Descender-safe overflow:hidden mask for opaque curtain-up text reveals */
+/* Ported from shifatmasud/cost-of-design: compositor-only WAAPI word/line masks */
+.hero-line {
+  display: block;
+}
+
+.m {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.14em 0.08em 0.16em;
+  margin: -0.14em -0.08em -0.16em;
+}
+
+.t-headline-hero .m,
+.t-headline-section .m {
+  padding: 0.06em 0.04em 0.08em;
+  margin: -0.06em -0.04em -0.08em;
+}
+
+.m > .mi {
+  display: inline-block;
+  transform: translateY(125%);
+}
+
+.intro-run .hero .m > .mi {
+  will-change: transform;
+}
+
+/* Hard Motion Law: Descender-safe overflow:hidden mask for dual-layer vertical slot roll */
 .text-swap {
   position: relative;
   display: inline-grid;
@@ -175,23 +204,6 @@ button {
   will-change: transform, opacity;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
-}
-
-/* Descender-safe explicit aperture mask helper (g/j/p/q/y NEVER clip!) */
-.mask-slot {
-  overflow: hidden;
-  display: block;
-  padding-top: 0.08em;
-  margin-top: -0.08em;
-  padding-bottom: 0.22em;
-  margin-bottom: -0.22em;
-}
-
-.t-headline-hero .mask-slot {
-  padding-top: 0.04em;
-  margin-top: -0.04em;
-  padding-bottom: 0.06em;
-  margin-bottom: -0.06em;
 }
 
 .container {
@@ -394,15 +406,21 @@ button {
   gap: var(--space-4);
 }
 
-.filter-track {
+/* SOTA Dual-Layer clip-path Filter Chips (Emil Kowalski + gliding hover pill) */
+.filter-track-wrap {
   position: relative;
   isolation: isolate;
+}
+
+.filter-track {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
 .filter-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -411,29 +429,46 @@ button {
   border-radius: var(--r-pill);
   color: var(--ink-secondary);
   background: var(--surface);
-  transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.filter-pill[aria-pressed='true'] {
-  color: var(--white);
+.filter-pill:hover {
+  color: var(--ink-primary);
 }
 
-.filter-pill-bg {
+.filter-pill-hover {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   border-radius: var(--r-pill);
-  background: var(--black);
-  z-index: 1;
+  background: var(--surface-hover);
+  z-index: 0;
   pointer-events: none;
-  will-change: transform, width, height;
 }
 
 .filter-pill-label {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
+}
+
+.filter-track-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.filter-track-overlay.is-ready {
+  transition: clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.filter-pill-active-clone {
+  background: var(--black);
+  color: var(--white);
 }
 
 .search-wrap {
@@ -807,6 +842,15 @@ button {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m > .mi {
+    transform: none;
+  }
+  .filter-track-overlay {
+    transition: none !important;
+  }
 }
 
 @media (max-width: 1024px) {

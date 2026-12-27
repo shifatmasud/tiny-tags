@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion
@@ -13,6 +13,8 @@ import {
 } from './data/tags.js';
 import { Sound } from './sound/sound.js';
 import { TextSwap } from './components/TextSwap.jsx';
+import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
+import { FilterChips } from './components/FilterChips.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
 import {
   IconCopy,
@@ -61,37 +63,6 @@ export default function App() {
   const lenisRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const modalCloseBtnRef = useRef(null);
-  const filterTrackRef = useRef(null);
-  const filterBtnRefs = useRef({});
-  const [filterRect, setFilterRect] = useState(null);
-  const filterReadyRef = useRef(false);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const btn = filterBtnRefs.current[activeGroup];
-      if (!btn) return;
-      setFilterRect({
-        x: btn.offsetLeft,
-        y: btn.offsetTop,
-        width: btn.offsetWidth,
-        height: btn.offsetHeight
-      });
-    };
-    measure();
-    const raf = requestAnimationFrame(() => {
-      filterReadyRef.current = true;
-    });
-    const ro = typeof ResizeObserver !== 'undefined' && filterTrackRef.current
-      ? new ResizeObserver(measure)
-      : null;
-    if (ro && filterTrackRef.current) ro.observe(filterTrackRef.current);
-    window.addEventListener('resize', measure);
-    return () => {
-      cancelAnimationFrame(raf);
-      if (ro) ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [activeGroup]);
 
   useEffect(() => {
     const prefersReduced =
@@ -244,44 +215,14 @@ export default function App() {
       </header>
 
       <main id="main">
-        {/* Hero — 1 Exclusive 3D Protagonist, Every Piece Earns Its Place */}
+        {/* Hero — 1 Exclusive 3D Protagonist, Compositor-Only WAAPI SplitText (cost-of-design port) */}
         <section className="hero" id="top" aria-labelledby="hero-heading">
           <div className="hero-fullbleed-grid">
             <div className="hero-copy">
-              <h1 id="hero-heading" className="t-headline-hero">
-                <span className="mask-slot">
-                  <motion.span
-                    style={{ display: 'block', willChange: 'transform' }}
-                    initial={{ y: '115%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
-                  >
-                    SMALL TAGS
-                  </motion.span>
-                </span>
-                <span className="mask-slot">
-                  <motion.span
-                    style={{ display: 'block', willChange: 'transform' }}
-                    initial={{ y: '115%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ duration: 0.76, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}
-                  >
-                    CLEARER INSTRUCTIONS
-                  </motion.span>
-                </span>
-              </h1>
-              <div className="mask-slot">
-                <motion.p
-                  className="t-paragraph hero-sub"
-                  style={{ willChange: 'transform' }}
-                  initial={{ y: '115%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1], delay: 0.28 }}
-                >
-                  Twelve reusable prompt tags you can add to your
-                  bag, combine, and copy in one click.
-                </motion.p>
-              </div>
+              <HeroSplitSequence
+                lines={['SMALL TAGS', 'CLEARER INSTRUCTIONS']}
+                subtitle="Twelve reusable prompt tags you can add to your bag, combine, and copy in one click."
+              />
             </div>
 
             <div className="hero-showcase">
@@ -296,57 +237,18 @@ export default function App() {
           </div>
         </section>
 
-        {/* Filter + Search */}
+        {/* Filter + Search — SOTA Dual-Layer clip-path Filter Chips */}
         <section
           className="toolbar-section"
           id="catalog"
           aria-label="Filter and search tags"
         >
           <div className="container toolbar-bar">
-            <div
-              ref={filterTrackRef}
-              className="filter-track"
-              role="group"
-              aria-label="Tag groups"
-            >
-              {filterRect && (
-                <motion.span
-                  className="filter-pill-bg"
-                  aria-hidden="true"
-                  initial={false}
-                  animate={{
-                    x: filterRect.x,
-                    y: filterRect.y,
-                    width: filterRect.width,
-                    height: filterRect.height
-                  }}
-                  transition={
-                    filterReadyRef.current
-                      ? { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
-                      : { duration: 0 }
-                  }
-                />
-              )}
-              {GROUPS.map((g) => {
-                const active = activeGroup === g.id;
-                return (
-                  <button
-                    key={g.id}
-                    ref={(el) => {
-                      filterBtnRefs.current[g.id] = el;
-                    }}
-                    type="button"
-                    className="filter-pill t-label"
-                    aria-pressed={active}
-                    onClick={() => handleGroupClick(g.id)}
-                  >
-                    <span className="filter-pill-label">
-                      {g.label} · {g.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <FilterChips
+              groups={GROUPS}
+              activeGroup={activeGroup}
+              onSelect={handleGroupClick}
+            />
 
             <label className="search-wrap" aria-label="Search tags">
               <IconSearch size={16} />
@@ -465,13 +367,18 @@ export default function App() {
           <div className="container">
             <div className="builder-panel">
               <div className="builder-head">
-                <h2 id="bag-heading" className="t-headline-section">
-                  Your tag bag
-                </h2>
-                <p className="t-paragraph builder-sub">
-                  Review your selected tags, add your topic, and
-                  copy one ready prompt.
-                </p>
+                <ScrollSplitText
+                  as="h2"
+                  id="bag-heading"
+                  className="t-headline-section"
+                  text="Your tag bag"
+                />
+                <ScrollSplitText
+                  as="p"
+                  className="t-paragraph builder-sub"
+                  delay={0.08}
+                  text="Review your selected tags, add your topic, and copy one ready prompt."
+                />
               </div>
 
               <div className="preset-row" aria-label="Quick tag bundles">
@@ -595,10 +502,11 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="container">
-          <p className="t-paragraph footer-copy">
-            Reusable prompt frames—not magic syntax. Each
-            tag invokes a clear way to think and write.
-          </p>
+          <ScrollSplitText
+            as="p"
+            className="t-paragraph footer-copy"
+            text="Reusable prompt frames—not magic syntax. Each tag invokes a clear way to think and write."
+          />
         </div>
       </footer>
 

@@ -2,13 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { notifyHero3dReady, whenIntroDone } from './SplitText.jsx';
 
 /**
- * Tiny Tags v14 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
+ * Tiny Tags v26 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
  * - ZERO scroll desync (0.0px, 0-frame lag): native DOM <canvas> inside every TagStage3D slot
  *   fed zero-copy by one shared OffscreenCanvas WebGL2 renderer via bitmaprenderer.
  * - Real architectural window parallax: camera shifts vertically with viewport scroll position.
- * - Vibrant high-contrast saturated Glass / Plastic / Metal PBR only (zero dimmed/muddy/neutral scenes).
+ * - Hero-first intro gate (cost-of-design pattern): Hero renders frame 1 immediately and signals
+ *   `notifyHero3dReady()`; the 12 catalog stages wait for `whenIntroDone()` before registering
+ *   and compiling 1-per-frame so hero text animations never stutter or jump-cut.
  */
 
 const stageRegistry = new Map();
@@ -473,6 +476,7 @@ function getSharedEngine() {
     const bmp = offscreen.transferToImageBitmap();
     ctx.transferFromImageBitmap(bmp);
     item.hasFirstFrame = true;
+    if (item.isHero) notifyHero3dReady();
   };
 
   let paused = false;
@@ -556,10 +560,16 @@ export function TagStage3D({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return undefined;
+    if (!canvas) {
+      if (isHero) notifyHero3dReady();
+      return undefined;
+    }
 
     const bitmapCtx = canvas.getContext ? canvas.getContext('bitmaprenderer') : null;
-    if (!bitmapCtx) return undefined;
+    if (!bitmapCtx) {
+      if (isHero) notifyHero3dReady();
+      return undefined;
+    }
 
     const id = nextStageId++;
     const entry = {
@@ -581,28 +591,35 @@ export function TagStage3D({
     };
     canvas.dataset.stageId = String(id);
     regRef.current = entry;
-    stageRegistry.set(id, entry);
 
     let disposed = false;
     let rafId = 0;
-    let timerId = 0;
     let attachedObserver = null;
 
-    rafId = requestAnimationFrame(() => {
-      timerId = window.setTimeout(() => {
-        if (disposed) return;
-        const engine = getSharedEngine();
-        if (!engine) return;
-        attachedObserver = engine.observer;
-        if (attachedObserver && canvas) attachedObserver.observe(canvas);
-        if (isModal) engine.renderSlot(entry, engine.clock.getElapsedTime());
-      }, isHero || isModal ? 0 : 120);
-    });
+    const mountStage = () => {
+      if (disposed) return;
+      stageRegistry.set(id, entry);
+      const engine = getSharedEngine();
+      if (!engine) {
+        if (isHero) notifyHero3dReady();
+        return;
+      }
+      attachedObserver = engine.observer;
+      if (attachedObserver && canvas) attachedObserver.observe(canvas);
+      if (isModal) engine.renderSlot(entry, engine.clock.getElapsedTime());
+    };
+
+    if (isHero || isModal) {
+      rafId = requestAnimationFrame(mountStage);
+    } else {
+      whenIntroDone().then(() => {
+        if (!disposed) rafId = requestAnimationFrame(mountStage);
+      });
+    }
 
     return () => {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
-      if (timerId) window.clearTimeout(timerId);
       if (attachedObserver && canvas) attachedObserver.unobserve(canvas);
       stageRegistry.delete(id);
     };
