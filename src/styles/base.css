@@ -10,6 +10,7 @@ html {
   color: var(--content-1);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -24,6 +25,12 @@ input,
 textarea {
   font-family: inherit;
   color: inherit;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 button {

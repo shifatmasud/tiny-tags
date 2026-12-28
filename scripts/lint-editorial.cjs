@@ -61,7 +61,7 @@ const rules = [
 const SPACING_PROP_RE = /^\s*(margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|row-gap|column-gap)\s*:\s*([^;]+);/;
 const RAW_PX_REM_RE = /(?<![\w-])([1-9]\d*(?:\.\d+)?|0?\.\d+)(px|rem)\b/;
 const RAW_TEXT_STAGGER_RE = /\b(stagger\s*=\s*0\.\d+|(delay|exitDelay)=\{\s*(?:[^}]*\+\s*)?0\.\d+\s*\})/;
-const BOX_SHADOW_PROP_RE = /^\s*box-shadow\s*:\s*([^;]+);/;
+const BOX_SHADOW_PROP_RE = /(?:^|[{;])\s*box-shadow\s*:\s*([^;}]+)/;
 
 const TYPE_STACK_SELECTORS = new Set([
   '.hero-copy',
@@ -216,6 +216,7 @@ if (require.main === module) {
   let hasMotionConfig = false;
   let hasTypeStackGapToken = false;
   let hasTextStaggerTokens = false;
+  let hasTapHighlightReset = false;
 
   for (const file of files) {
     const rel = path.relative(process.cwd(), file);
@@ -224,6 +225,7 @@ if (require.main === module) {
     if (content.includes('text-box-trim')) hasTextBoxTrim = true;
     if (content.includes('bitmaprenderer')) hasBitmapRenderer = true;
     if (content.includes('MotionConfig')) hasMotionConfig = true;
+    if (/-webkit-tap-highlight-color\s*:\s*transparent/.test(content)) hasTapHighlightReset = true;
     if (/--type-stack-gap\s*:\s*var\(--space-\d+\)\s*;/.test(content)) hasTypeStackGapToken = true;
     if (/export\s+const\s+MOTION_TEXT_STAGGER(?:\s*:\s*[^=]+)?\s*=\s*\{[\s\S]*\bD\s*:[\s\S]*\bP\s*:[\s\S]*\bL\s*:/.test(content)) {
       hasTextStaggerTokens = true;
@@ -253,6 +255,7 @@ if (require.main === module) {
   if (!hasTextBoxTrim) findings.push({ severity: 'WARN', id: 'MISSING_TEXT_BOX_TRIM', file: targetDir, line: 0, msg: 'Add text-box-trim: trim-both to .D display typography.' });
   if (!hasBitmapRenderer) findings.push({ severity: 'WARN', id: 'MISSING_BITMAPRENDERER', file: targetDir, line: 0, msg: 'No OffscreenCanvas + bitmaprenderer WebGL2 compositor found.' });
   if (!hasMotionConfig) findings.push({ severity: 'WARN', id: 'MISSING_MOTION_CONFIG', file: targetDir, line: 0, msg: 'Wrap root app in <MotionConfig reducedMotion="user">.' });
+  if (!hasTapHighlightReset) findings.push({ severity: 'WARN', id: 'MISSING_TAP_HIGHLIGHT_RESET', file: targetDir, line: 0, msg: 'Set -webkit-tap-highlight-color: transparent on html in src/styles/base.css to disable colored mobile tap flashes.' });
 
   const errors = findings.filter((f) => f.severity === 'ERROR');
   const warns = findings.filter((f) => f.severity === 'WARN');

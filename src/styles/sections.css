@@ -166,7 +166,6 @@
   color: var(--content-2);
   background: var(--surface-6);
   user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .filter-pill:hover {
@@ -761,7 +760,6 @@ main {
   width: var(--size-6);
   height: var(--size-6);
   margin-bottom: var(--space-4);
-  -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
 }
 
@@ -802,7 +800,6 @@ main {
   text-decoration: none;
   padding: var(--space-3) 0;
   margin: calc(-1 * var(--space-3)) 0;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .foot-name::before,
@@ -848,3 +845,4 @@ main {
     transform: none;
   }
 }
+

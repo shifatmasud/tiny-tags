@@ -7,6 +7,7 @@ Read this file **only** when creating or redesigning UI sections, 3D stages, or 
 - **Single color accent**: `--surface-5` (`#FF7944`, calibrated to Three.js ACESFilmic output of `#FF4D2E`) is reserved exclusively for the hero 3D stage. Never put colored fills on buttons, badges, or borders.
 - **Rim light, never drop shadows**: Elevated interactive pills and frosted toasts use diffused inset inner-light rims (`--surface-19`, `--surface-20`, `--surface-21`) with `border: 0` and zero exterior `box-shadow`. Ghost buttons disable both border and inset rim.
 - **Contrast floor**: Maintain WCAG AAA / APCA `Lc >= 90` on primary text (`--content-1` / `--content-2` on light; `--content-3` / `--content-4` on dark).
+- **No native tap flash**: Set `-webkit-tap-highlight-color: transparent` on `html` and `touch-action: manipulation` on `button, a, [role="button"]` in `src/styles/base.css`; rely on monochrome `:focus-visible` outlines and tactile Framer Motion/ink feedback instead of colored browser tap rectangles.
 
 ## 2. Typography & Descender-Safe Masking
 - **3 styles only, 0 overrides**: `.D` (`56px / 0.84` uppercase, `text-box-trim: trim-both`), `.P` (`16px / 24px`), `.L` (`14px / 500`). Never invent intermediate sizes or weights.
