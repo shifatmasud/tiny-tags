@@ -17,7 +17,7 @@ const K = 30; // soft spring: no overshoot, settles in about 0.7 s
 const C = 11;
 const SMOOTH = 0.09; // pointer smoothing time (s)
 // hit area around each logo box, in px [top, right, bottom, left]; matches ::after areas in CSS
-export const LOGO_HIT_PAD = {
+const LOGO_HIT_PAD = {
   mark: [31, 31, 31, 31],
   'foot-mark': [40, 29, 10, 29]
 };

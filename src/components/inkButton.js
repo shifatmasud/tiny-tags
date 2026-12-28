@@ -1,19 +1,10 @@
 // Ink button engine — pure clip-path M3 state-layer flood/drain + spring magnet/squash/ripple.
-// house.ts
 import {
   MOTION_DURATION_S,
   MOTION_ENTER_EASE,
   MOTION_EXIT_EASE
 } from '../tokens/designTokens.js';
 
-var HOUSE = {
-  IN: MOTION_ENTER_EASE,
-  INOUT: MOTION_EXIT_EASE,
-  DUR_IN: MOTION_DURATION_S,
-  DUR_OUT: MOTION_DURATION_S,
-  DUR_UI: MOTION_DURATION_S,
-  DUR_FADE: MOTION_DURATION_S
-};
 function cssBezier(x1, y1, x2, y2) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
   const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -49,8 +40,8 @@ var reducedMQ = typeof matchMedia !== "undefined" ? matchMedia("(prefers-reduced
 var browser = { get reducedMotion() {
   return !!reducedMQ?.matches;
 } };
-var EIN = cssBezier(...HOUSE.IN);
-var EINOUT = cssBezier(...HOUSE.INOUT);
+var EIN = cssBezier(...MOTION_ENTER_EASE);
+var EINOUT = cssBezier(...MOTION_EXIT_EASE);
 var INK = {
   FLOOD: MOTION_DURATION_S,
   DRAIN: MOTION_DURATION_S,
@@ -58,7 +49,6 @@ var INK = {
   MAG_MAX: { cta: 8, sound: 4 },
   MAG_PAD: 0.2,
   MAG_PAD_MIN: 24,
-  PARALLAX: 1.5,
   MAG_F: 2.6,
   MAG_Z: 0.55,
   SQ_X: 1.04,
@@ -354,23 +344,6 @@ function onMove(e) {
     }
   }
 }
-function inkKeyDown(el) {
-  const b = btns.find((x) => x.el === el);
-  if (!b) return;
-  b.armMap();
-  measure(b);
-  const c = { x: b.w / 2, y: b.h / 2 };
-  flood(b, c);
-  b.downPt = c;
-  press(b, c);
-}
-function inkKeyUp(el) {
-  const b = btns.find((x) => x.el === el);
-  if (!b || !b.downPt) return;
-  b.downPt = null;
-  release(b);
-  drain(b, { x: b.w / 2, y: b.h / 2 });
-}
 function bindInk(el, kind = "cta") {
   if (!el || btns.some((b2) => b2.el === el)) return () => {};
   const ink = el.querySelector(":scope > .ink");
@@ -509,15 +482,19 @@ function bindInk(el, kind = "cta") {
   };
   const kd = (e) => {
     if (!e.repeat && (e.key === "Enter" || e.key === " ")) {
+      b.armMap();
       measure(b);
-      b.downPt = { x: b.w / 2, y: b.h / 2 };
-      press(b, b.downPt);
+      const c = { x: b.w / 2, y: b.h / 2 };
+      flood(b, c);
+      b.downPt = c;
+      press(b, c);
     }
   };
   const ku = (e) => {
     if ((e.key === "Enter" || e.key === " ") && b.downPt) {
       b.downPt = null;
       release(b);
+      drain(b, { x: b.w / 2, y: b.h / 2 });
     }
   };
   el.addEventListener("pointerenter", enter);
@@ -562,8 +539,5 @@ function bindInk(el, kind = "cta") {
   };
 }
 export {
-  INK,
-  bindInk,
-  inkKeyDown,
-  inkKeyUp
+  bindInk
 };

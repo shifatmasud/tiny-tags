@@ -4,6 +4,7 @@ import {
   LayoutGroup,
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll
 } from 'framer-motion';
 import Lenis from 'lenis';
@@ -34,8 +35,6 @@ import {
   TinyTagsMark
 } from './components/Icons.jsx';
 
-const MORPH_ENTER = MOTION_ENTER_TRANSITION;
-const MORPH_EXIT = MOTION_EXIT_TRANSITION;
 const HEADER_VARIANTS = {
   hero: {
     y: 0,
@@ -44,7 +43,7 @@ const HEADER_VARIANTS = {
       'inset 0 1px 4px rgba(255, 255, 255, 0), inset 0 0 6px rgba(255, 255, 255, 0), inset 0 -1px 4px rgba(220, 224, 236, 0)'
   },
   pill: {
-    y: 12,
+    y: SPACE[3],
     borderRadius: 30,
     boxShadow:
       'inset 0 1px 4px rgba(255, 255, 255, 0.92), inset 0 0 6px rgba(255, 255, 255, 0.55), inset 0 -1px 4px rgba(220, 224, 236, 0.34)'
@@ -56,24 +55,10 @@ const WORDMARK_VARIANTS = {
 };
 
 function copyTextSafe(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => {});
   }
-  return Promise.resolve(fallbackCopy(text));
-}
-
-function fallbackCopy(text) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.opacity = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  try {
-    document.execCommand('copy');
-  } finally {
-    document.body.removeChild(ta);
-  }
+  return Promise.resolve();
 }
 
 export default function App() {
@@ -92,10 +77,9 @@ export default function App() {
   const lastFocusedRef = useRef(null);
   const cardRefs = useRef(new Map());
 
+  const prefersReduced = useReducedMotion();
+
   useEffect(() => {
-    const prefersReduced =
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
     const lenis = new Lenis({
@@ -111,7 +95,7 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [prefersReduced]);
 
   useEffect(() => {
     document.body.dataset.modalOpen = openTagId ? 'true' : 'false';
@@ -260,7 +244,7 @@ export default function App() {
     setHeaderPillMode((prev) => (prev === next ? prev : next));
   });
 
-  const headerTransition = headerPillMode ? MORPH_ENTER : MORPH_EXIT;
+  const headerTransition = headerPillMode ? MOTION_ENTER_TRANSITION : MOTION_EXIT_TRANSITION;
 
   const syncScrollBounds = () => {
     if (lenisRef.current) lenisRef.current.resize();
@@ -367,12 +351,11 @@ export default function App() {
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
                     exit={{ opacity: 0, scale: 0.8, transition: MOTION_EXIT_TRANSITION }}
-                    transition={{ layout: MORPH_ENTER }}
+                    transition={{ layout: MOTION_ENTER_TRANSITION }}
                     style={{ display: 'inline-flex', alignItems: 'center' }}
                   >
                     <InkButton
                       icon
-                      noRoll
                       className="search-clear-btn"
                       onClick={() => setSearchQuery('')}
                       aria-label="Clear search"
@@ -394,8 +377,8 @@ export default function App() {
           <div className="container">
             <SmoothHeight
               measureKey={filteredTags.map((t) => t.id).join(',')}
-              enterTransition={MORPH_ENTER}
-              exitTransition={MORPH_EXIT}
+              enterTransition={MOTION_ENTER_TRANSITION}
+              exitTransition={MOTION_EXIT_TRANSITION}
               onResizeFrame={syncScrollBounds}
               overflow="visible"
             >
@@ -408,7 +391,7 @@ export default function App() {
                       initial={{ opacity: 0, scale: 0.96 }}
                       animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
                       exit={{ opacity: 0, scale: 0.96, transition: MOTION_EXIT_TRANSITION }}
-                      transition={{ layout: MORPH_ENTER }}
+                      transition={{ layout: MOTION_ENTER_TRANSITION }}
                       className="P"
                       style={{ color: 'var(--content-2)', gridColumn: '1 / -1' }}
                     >
@@ -429,7 +412,7 @@ export default function App() {
                           initial={{ opacity: 0, scale: 0.96 }}
                           animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
                           exit={{ opacity: 0, scale: 0.96, transition: MOTION_EXIT_TRANSITION }}
-                          transition={{ layout: MORPH_ENTER }}
+                          transition={{ layout: MOTION_ENTER_TRANSITION }}
                           className={`tag-card${isOpen ? ' tag-card--morphed' : ''}`}
                           aria-hidden={isOpen || undefined}
                         >
@@ -465,7 +448,6 @@ export default function App() {
                               <InkButton
                                 icon
                                 secondary
-                                noRoll
                                 onClick={() =>
                                   handleCopy(
                                     tag.prompt,
@@ -652,8 +634,8 @@ export default function App() {
                   <div className="builder-output-box">
                   <SmoothHeight
                     measureKey={combinedPrompt}
-                    enterTransition={MORPH_ENTER}
-                    exitTransition={MORPH_EXIT}
+                    enterTransition={MOTION_ENTER_TRANSITION}
+                    exitTransition={MOTION_EXIT_TRANSITION}
                     onResizeFrame={syncScrollBounds}
                   >
                     <pre className="builder-output-pre P">

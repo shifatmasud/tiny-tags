@@ -19,10 +19,6 @@
   --surface-15: color-mix(in srgb, var(--content-3) 16%, transparent);
   --surface-16: blur(22px) saturate(190%);
   --surface-17: blur(28px) saturate(180%);
-  --surface-18:
-    inset 0 1px 4px rgba(255, 255, 255, 0.92),
-    inset 0 0 6px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 4px rgba(220, 224, 236, 0.34);
   --surface-19:
     inset 0 1px 4px rgba(255, 255, 255, 0.34),
     inset 0 0 6px rgba(255, 255, 255, 0.16);
@@ -239,92 +235,11 @@ button {
   will-change: transform;
 }
 
-/* Hard Motion Law: Descender-safe overflow:hidden mask for dual-layer vertical slot roll */
-.text-swap {
-  position: relative;
-  display: inline-grid;
-  align-items: center;
-  overflow: hidden;
-  vertical-align: middle;
-  padding-top: 0.12em;
-  margin-top: -0.12em;
-  padding-bottom: 0.38em;
-  margin-bottom: -0.38em;
-}
-
-.text-swap-layer {
-  grid-area: 1 / 1;
-  display: block;
-  white-space: nowrap;
-  will-change: transform, opacity;
-}
-
 .container {
   width: 100%;
   max-width: var(--size-24);
   margin: 0 auto;
   padding: 0 var(--space-6);
-}
-
-/* Scoped Pill Buttons (descender-safe vertical optical centering) */
-.pill-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--size-8);
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-7);
-  white-space: nowrap;
-  text-decoration: none;
-  overflow: hidden;
-}
-
-.pill-btn-sm {
-  height: var(--size-8);
-  min-height: var(--size-8);
-  padding: 0 var(--space-4);
-}
-
-.pill-btn-icon {
-  min-width: var(--size-8);
-  min-height: var(--size-8);
-  padding: 0;
-}
-
-.pill-btn-icon svg {
-  transform: translateY(-0.5px);
-}
-
-.pill-black {
-  background: var(--surface-2);
-  color: var(--content-3);
-  border: 0;
-}
-
-.pill-surface {
-  background: var(--surface-6);
-  color: var(--content-1);
-  border: 0;
-}
-
-.pill-white {
-  background: var(--surface-1);
-  color: var(--content-1);
-  border: 0;
-}
-
-.pill-dark {
-  background: var(--surface-8);
-  color: var(--content-3);
-  border: 0;
-}
-
-.pill-btn:disabled {
-  background: var(--surface-8);
-  color: var(--content-5);
-  cursor: not-allowed;
 }
 
 .site-header {
@@ -416,13 +331,6 @@ button {
   color: var(--content-2);
   text-box-trim: trim-both;
   text-box-edge: cap alphabetic;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
 }
 
 .hero-showcase {
@@ -577,23 +485,6 @@ button {
   padding: var(--space-4) 0 var(--space-24);
 }
 
-.chapter {
-  padding: var(--space-16) 0 var(--space-24);
-}
-
-.chapter-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-12);
-}
-
-.chapter-meta {
-  color: var(--content-2);
-}
-
 .cards-grid {
   position: relative;
   display: grid;
@@ -643,11 +534,6 @@ button {
   gap: var(--space-3);
 }
 
-.tag-num {
-  color: var(--content-2);
-  font-variant-numeric: tabular-nums;
-}
-
 .tag-meaning {
   position: relative;
   z-index: 3;
@@ -674,27 +560,6 @@ button {
 
 .tag-card-actions .pill--ink-icon {
   flex-shrink: 0;
-}
-
-.tag-cta-primary {
-  flex: 1;
-  height: var(--size-8);
-  min-height: var(--size-8);
-}
-
-.tag-cta-icon {
-  width: var(--size-8);
-  height: var(--size-8);
-  min-width: var(--size-8);
-  min-height: var(--size-8);
-  padding: 0;
-  background: transparent;
-  color: var(--content-2);
-}
-
-.tag-cta-icon:hover {
-  background: var(--surface-6);
-  color: var(--content-1);
 }
 
 .builder-section {
@@ -1306,13 +1171,6 @@ main {
   }
 }
 
-/* Core Web Vitals scalability for large catalogs */
-
-.chapter {
-  content-visibility: auto;
-  contain-intrinsic-size: auto var(--size-22);
-}
-
 /* Unified cost-of-design InkButton styled strictly with Tiny Tags design tokens */
 .pill--ink {
   position: relative;
@@ -1501,18 +1359,6 @@ main {
 }
 
 /* Odometer / Reel counter — ported verbatim from shifatmasud/cost-of-design */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .odo-wrap {
   display: inline-flex;
   align-items: baseline;
@@ -1566,7 +1412,6 @@ main {
 
 /* Pure Diffused Inner Light Overlay (inset glow only, 0px border stroke, 0% dark shadow, sits above .ink) */
 .toast-card::after,
-.pill-btn::after,
 .pill--ink::after {
   content: '';
   position: absolute;
@@ -1583,8 +1428,6 @@ main {
   box-shadow: var(--surface-19);
 }
 
-.pill-surface::after,
-.pill-white::after,
 .pill--ink-secondary::after {
   box-shadow: var(--surface-21);
 }
