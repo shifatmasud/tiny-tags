@@ -1,3 +1,4 @@
 package-lock.json
 dist/
 audit-out/
+public/.well-known/

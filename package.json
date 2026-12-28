@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build:agent-dist": "node scripts/build-agent-dist.mjs",
+    "build": "node scripts/build-agent-dist.mjs && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint:editorial": "node scripts/lint-editorial.cjs src",

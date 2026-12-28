@@ -2,34 +2,14 @@
 /**
  * minimal-editorial-ui — Zero-Dependency Static Harness Gate
  * Usage: node scripts/lint-editorial.cjs [target-src-dir] [--json]
+ * Also exports { lintSource } for reuse by the Remote MCP endpoint (api/mcp.mjs).
  */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 
-const args = process.argv.slice(2);
-const jsonMode = args.includes('--json');
-const dirArg = args.find((a) => !a.startsWith('--')) || 'src';
-const targetDir = path.resolve(dirArg);
-
-if (!fs.existsSync(targetDir)) {
-  console.error(`[FAIL] Target directory not found: ${targetDir}`);
-  process.exit(1);
-}
-
 const exts = new Set(['.js', '.jsx', '.ts', '.tsx', '.css', '.html']);
-const files = [];
-
-function walk(dir) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full);
-    else if (exts.has(path.extname(entry.name))) files.push(full);
-  }
-}
-walk(targetDir);
 
 const rules = [
   {
@@ -97,39 +77,23 @@ const TYPE_STACK_SELECTORS = new Set([
   '.site-footer .foot-wrap'
 ]);
 
-const findings = [];
-let hasTextBoxTrim = false;
-let hasBitmapRenderer = false;
-let hasMotionConfig = false;
-let hasTypeStackGapToken = false;
-let hasTextStaggerTokens = false;
+function lintSource(content, filename = 'snippet.tsx') {
+  const ext = path.extname(filename).toLowerCase() || '.tsx';
+  const findings = [];
+  const lines = String(content).split('\n');
 
-for (const file of files) {
-  const ext = path.extname(file);
-  const rel = path.relative(process.cwd(), file);
-  const content = fs.readFileSync(file, 'utf8');
-
-  if (content.includes('text-box-trim')) hasTextBoxTrim = true;
-  if (content.includes('bitmaprenderer')) hasBitmapRenderer = true;
-  if (content.includes('MotionConfig')) hasMotionConfig = true;
-  if (/--type-stack-gap\s*:\s*var\(--space-\d+\)\s*;/.test(content)) hasTypeStackGapToken = true;
-  if (/export\s+const\s+MOTION_TEXT_STAGGER(?:\s*:\s*[^=]+)?\s*=\s*\{[\s\S]*\bD\s*:[\s\S]*\bP\s*:[\s\S]*\bL\s*:/.test(content)) {
-    hasTextStaggerTokens = true;
-  }
-
-  const lines = content.split('\n');
   for (const rule of rules) {
     if (!rule.exts.includes(ext)) continue;
-    if (rule.ignoreFile && rule.ignoreFile(file)) continue;
+    if (rule.ignoreFile && rule.ignoreFile(filename)) continue;
     lines.forEach((line, idx) => {
       if (rule.test.test(line)) {
-        findings.push({ severity: 'ERROR', id: rule.id, file: rel, line: idx + 1, msg: rule.msg });
+        findings.push({ severity: 'ERROR', id: rule.id, file: filename, line: idx + 1, msg: rule.msg });
       }
     });
   }
 
   if (ext === '.js' || ext === '.jsx' || ext === '.ts' || ext === '.tsx') {
-    if (!/^designTokens\.(js|ts)$/.test(path.basename(file))) {
+    if (!/^designTokens\.(js|ts)$/.test(path.basename(filename))) {
       const BESPOKE_MOTION_RE = /(?:\bduration\s*:\s*\d|\bstiffness\s*:\s*\d|\bdamping\s*:\s*\d|\bmass\s*:\s*\d|\bease\s*:\s*\[\s*[0-9.]+|cubic-bezier\s*\()/;
       lines.forEach((line, idx) => {
         if (/^\s*\/\//.test(line) || /^\s*\*/.test(line)) return;
@@ -137,7 +101,7 @@ for (const file of files) {
           findings.push({
             severity: 'ERROR',
             id: 'USE_TEXT_STAGGER_TOKENS',
-            file: rel,
+            file: filename,
             line: idx + 1,
             msg: 'Replace raw stagger/delay literal with MOTION_TEXT_STAGGER or MOTION_TEXT_BLOCK_STAGGER from src/tokens/designTokens.ts.'
           });
@@ -147,7 +111,7 @@ for (const file of files) {
           findings.push({
             severity: 'ERROR',
             id: 'USE_MOTION_TOKENS',
-            file: rel,
+            file: filename,
             line: idx + 1,
             msg: `Bespoke motion literal "${mm[0].trim()}". Import MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION, or MOTION_SPRING from src/tokens/designTokens.ts.`
           });
@@ -170,7 +134,7 @@ for (const file of files) {
         findings.push({
           severity: 'ERROR',
           id: 'USE_MOTION_TOKENS',
-          file: rel,
+          file: filename,
           line: idx + 1,
           msg: 'Bespoke cubic-bezier() in CSS. Replace with var(--motion-ease-enter) or var(--motion-ease-exit).'
         });
@@ -183,7 +147,7 @@ for (const file of files) {
           findings.push({
             severity: 'ERROR',
             id: 'NO_EXTERIOR_BOX_SHADOW',
-            file: rel,
+            file: filename,
             line: idx + 1,
             msg: `Exterior box-shadow "${val}" violates rim-light chrome. Use none or diffused inset rim tokens (var(--surface-19..21)).`
           });
@@ -198,7 +162,7 @@ for (const file of files) {
         findings.push({
           severity: 'ERROR',
           id: 'USE_SPACE_TOKENS',
-          file: rel,
+          file: filename,
           line: idx + 1,
           msg: `Replace raw px/rem in "${prop}: ${m[2].trim()}" with var(--space-*) or var(--size-*) from src/styles/tokens.css.`
         });
@@ -210,7 +174,7 @@ for (const file of files) {
           findings.push({
             severity: 'ERROR',
             id: 'TYPE_STACK_GAP_CONSISTENCY',
-            file: rel,
+            file: filename,
             line: idx + 1,
             msg: `D/P/L vertical stack "${curSelector}" must use var(--type-stack-gap), found "${m[2].trim()}".`
           });
@@ -218,40 +182,89 @@ for (const file of files) {
       }
     });
   }
+
+  return findings;
 }
 
-if (!hasTypeStackGapToken) {
-  findings.push({
-    severity: 'ERROR',
-    id: 'MISSING_TYPE_STACK_GAP',
-    file: targetDir,
-    line: 0,
-    msg: 'Define --type-stack-gap: var(--space-3) in :root (src/styles/tokens.css).'
-  });
-}
-if (!hasTextStaggerTokens) {
-  findings.push({
-    severity: 'ERROR',
-    id: 'MISSING_TEXT_STAGGER_TOKENS',
-    file: targetDir,
-    line: 0,
-    msg: 'Define MOTION_TEXT_STAGGER ({ D, P, L }) in src/tokens/designTokens.ts.'
-  });
-}
-if (!hasTextBoxTrim) findings.push({ severity: 'WARN', id: 'MISSING_TEXT_BOX_TRIM', file: targetDir, line: 0, msg: 'Add text-box-trim: trim-both to .D display typography.' });
-if (!hasBitmapRenderer) findings.push({ severity: 'WARN', id: 'MISSING_BITMAPRENDERER', file: targetDir, line: 0, msg: 'No OffscreenCanvas + bitmaprenderer WebGL2 compositor found.' });
-if (!hasMotionConfig) findings.push({ severity: 'WARN', id: 'MISSING_MOTION_CONFIG', file: targetDir, line: 0, msg: 'Wrap root app in <MotionConfig reducedMotion="user">.' });
+module.exports = { lintSource };
 
-const errors = findings.filter((f) => f.severity === 'ERROR');
-const warns = findings.filter((f) => f.severity === 'WARN');
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const jsonMode = args.includes('--json');
+  const dirArg = args.find((a) => !a.startsWith('--')) || 'src';
+  const targetDir = path.resolve(dirArg);
 
-if (jsonMode) {
-  console.log(JSON.stringify({ scanned: files.length, targetDir, errors: errors.length, warnings: warns.length, findings }, null, 2));
-} else {
-  console.log(`minimal-editorial-ui lint: scanned ${files.length} files in ${targetDir}`);
-  for (const f of findings) {
-    console.log(`  [${f.severity}] ${f.id} ${f.file}${f.line ? ':' + f.line : ''} — ${f.msg}`);
+  if (!fs.existsSync(targetDir)) {
+    console.error(`[FAIL] Target directory not found: ${targetDir}`);
+    process.exit(1);
   }
-  console.log(`Summary: ${errors.length} error(s), ${warns.length} warning(s).`);
+
+  const files = [];
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.')) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (exts.has(path.extname(entry.name))) files.push(full);
+    }
+  }
+  walk(targetDir);
+
+  const findings = [];
+  let hasTextBoxTrim = false;
+  let hasBitmapRenderer = false;
+  let hasMotionConfig = false;
+  let hasTypeStackGapToken = false;
+  let hasTextStaggerTokens = false;
+
+  for (const file of files) {
+    const rel = path.relative(process.cwd(), file);
+    const content = fs.readFileSync(file, 'utf8');
+
+    if (content.includes('text-box-trim')) hasTextBoxTrim = true;
+    if (content.includes('bitmaprenderer')) hasBitmapRenderer = true;
+    if (content.includes('MotionConfig')) hasMotionConfig = true;
+    if (/--type-stack-gap\s*:\s*var\(--space-\d+\)\s*;/.test(content)) hasTypeStackGapToken = true;
+    if (/export\s+const\s+MOTION_TEXT_STAGGER(?:\s*:\s*[^=]+)?\s*=\s*\{[\s\S]*\bD\s*:[\s\S]*\bP\s*:[\s\S]*\bL\s*:/.test(content)) {
+      hasTextStaggerTokens = true;
+    }
+
+    findings.push(...lintSource(content, rel));
+  }
+
+  if (!hasTypeStackGapToken) {
+    findings.push({
+      severity: 'ERROR',
+      id: 'MISSING_TYPE_STACK_GAP',
+      file: targetDir,
+      line: 0,
+      msg: 'Define --type-stack-gap: var(--space-3) in :root (src/styles/tokens.css).'
+    });
+  }
+  if (!hasTextStaggerTokens) {
+    findings.push({
+      severity: 'ERROR',
+      id: 'MISSING_TEXT_STAGGER_TOKENS',
+      file: targetDir,
+      line: 0,
+      msg: 'Define MOTION_TEXT_STAGGER ({ D, P, L }) in src/tokens/designTokens.ts.'
+    });
+  }
+  if (!hasTextBoxTrim) findings.push({ severity: 'WARN', id: 'MISSING_TEXT_BOX_TRIM', file: targetDir, line: 0, msg: 'Add text-box-trim: trim-both to .D display typography.' });
+  if (!hasBitmapRenderer) findings.push({ severity: 'WARN', id: 'MISSING_BITMAPRENDERER', file: targetDir, line: 0, msg: 'No OffscreenCanvas + bitmaprenderer WebGL2 compositor found.' });
+  if (!hasMotionConfig) findings.push({ severity: 'WARN', id: 'MISSING_MOTION_CONFIG', file: targetDir, line: 0, msg: 'Wrap root app in <MotionConfig reducedMotion="user">.' });
+
+  const errors = findings.filter((f) => f.severity === 'ERROR');
+  const warns = findings.filter((f) => f.severity === 'WARN');
+
+  if (jsonMode) {
+    console.log(JSON.stringify({ scanned: files.length, targetDir, errors: errors.length, warnings: warns.length, findings }, null, 2));
+  } else {
+    console.log(`minimal-editorial-ui lint: scanned ${files.length} files in ${targetDir}`);
+    for (const f of findings) {
+      console.log(`  [${f.severity}] ${f.id} ${f.file}${f.line ? ':' + f.line : ''} — ${f.msg}`);
+    }
+    console.log(`Summary: ${errors.length} error(s), ${warns.length} warning(s).`);
+  }
+  process.exit(errors.length > 0 ? 1 : 0);
 }
-process.exit(errors.length > 0 ? 1 : 0);

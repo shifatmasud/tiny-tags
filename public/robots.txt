@@ -1,0 +1,20 @@
+# Tiny Tags — Open crawler & AI retrieval policy
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://tiny-tags-shop.vercel.app/sitemap.xml

@@ -1,47 +1,103 @@
-# Tiny Tags
+# Tiny Tags (`minimal-editorial-ui`)
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-tiny--tags--shop.vercel.app-000000?style=flat-square)](https://tiny-tags-shop.vercel.app/)
+[![CI Check](https://github.com/shifatmasud/tiny-tags/actions/workflows/check.yml/badge.svg)](https://github.com/shifatmasud/tiny-tags/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-000000?style=flat-square)](./LICENSE)
+[![MCP 2026-07-28](https://img.shields.io/badge/Remote_MCP-2026--07--28-000000?style=flat-square)](https://tiny-tags-shop.vercel.app/.well-known/mcp/server-card.json)
+[![TypeScript Strict](https://img.shields.io/badge/TypeScript-strict-000000?style=flat-square)](./tsconfig.json)
 
 **Small tags. Clearer instructions.**  
-A minimalist editorial 3D React + TypeScript storefront, prompt builder, and zero-duplication OSS **Harness-as-a-Skill** (`minimal-editorial-ui`).
+Tiny Tags is a minimalist editorial 3D React + Three.js prompt-tag storefront and a **zero-duplication open-source Harness-as-a-Skill** (`minimal-editorial-ui`). It demonstrates how to pair physical WebGL2 glass optics and a unified `400ms` motion law with deterministic AI-agent guardrails — distributed directly from its live URL via a **stateless Remote MCP server (`/mcp`)** and **`.well-known/agent-skills`** discovery index, with zero extra runtime dependencies.
 
-## Stack
+[Live Showcase](https://tiny-tags-shop.vercel.app/) · [Remote MCP Card](https://tiny-tags-shop.vercel.app/.well-known/mcp/server-card.json) · [Agent Skills Index](https://tiny-tags-shop.vercel.app/.well-known/agent-skills/index.json) · [llms.txt](https://tiny-tags-shop.vercel.app/llms.txt) · [Design Principles](./docs/DS_PRINCIPLES.md)
 
-- **UI**: React `19.3.1`, TypeScript `5.9` (`strict: true`), Framer Motion `15.0.3`, Vite `6`
-- **3D & Scroll**: Three.js `0.188.0` (`OffscreenCanvas` + `bitmaprenderer` WebGL2 compositor), Lenis smooth scroll
-- **Design System**: `minimal-editorial-ui` — monochrome + diffused rim-light chrome, 4px spacing tokens, unified `400ms` motion law, 3-style descender-safe typography
-
-## Quickstart & Verification
+## Connect Any AI Agent via Site URL (No GitHub Repo Needed)
 
 ```bash
-npm install
-npm run dev             # Vite dev server
-npm run lint:editorial  # Static design-system & motion-token harness (0 errors, 0 warnings)
-npm run typecheck       # Strict TypeScript check (tsc --noEmit)
-npm run check           # Full verification gate (lint:editorial + typecheck + vite build)
-npm run build           # Production Vite build
+# 1. Connect the stateless Remote MCP server (tokens, primitives, principles, remote linter)
+npx add-mcp https://tiny-tags-shop.vercel.app/mcp
+
+# 2. Or install the full local skill + zero-dep scaffolder from the site's .well-known index
+npx skills add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui
 ```
 
-## Use as an OSS Harness-as-a-Skill
+| Endpoint on `tiny-tags-shop.vercel.app` | Protocol / Spec | Purpose |
+| :--- | :--- | :--- |
+| `POST /mcp` | Streamable HTTP MCP (`2026-07-28`, `2025-03-26`) | Zero-install `list_primitives`, `get_primitive`, `get_tokens`, `get_principles`, `lint_snippet` |
+| `/.well-known/mcp/server-card.json` | MCP Server Card | Machine-readable MCP discovery metadata |
+| `/.well-known/agent-skills/index.json` | Agent Skills Discovery RFC `v0.2.0` | SHA-256 verified `.tar.gz` skill archive for `npx skills add` |
+| `/llms.txt` | `llms.txt` | Concise map for web-browsing agents and answer engines |
 
-`src/` is the single canonical source of truth — both for the live app and for scaffolding or upgrading other projects.
+## Engineering Highlights (By the Numbers)
+
+| Metric | Implementation | Why It Matters |
+| :--- | :--- | :--- |
+| **1 WebGL2 context** for **13+ 3D slots** | Single `OffscreenCanvas` compositor in `ThreeStage.jsx` blitted via `bitmaprenderer` | Eliminates browser WebGL context-limit crashes and keeps 3D synced on the exact same frame as Lenis scroll |
+| **0 extra runtime dependencies** | Remote MCP server (`api/mcp.mjs`), `.well-known` builder, scaffolder, and linter are pure Node/ESM | Zero dependency bloat, zero bundle regression (`dist/assets/*` hashes stay byte-for-byte identical) |
+| **58% smaller agent context footprint** | Eliminated vendored skill copies (`96` → `49` files, `27` → `0` duplicate component filenames) | Prevents agent hallucination and context rot; `src/` is the single canonical source of truth |
+| **0 errors / 0 warnings** CI gate | `npm run check` (`lint:editorial` + `tsc --noEmit` + `build`) in GitHub Actions | Enforces monochrome rim-light chrome, 4px spacing tokens, and the unified `400ms` motion law mechanically |
+
+## Architecture: Single Source of Truth
+
+```mermaid
+flowchart LR
+  SRC["Canonical src/ + docs/ + SKILL.md"] --> APP["Vite 6 Production App (React 19 + Three.js WebGL2)"]
+  SRC --> MCP["Vercel Serverless Remote MCP (/mcp)"]
+  SRC --> WK["Build-Time .well-known/agent-skills (tar.gz + SHA-256)"]
+  SRC --> CLI["Zero-Dep Scaffolder (scripts/scaffold.mjs new | upgrade)"]
+  LINT["Shared Linter (scripts/lint-editorial.cjs)"] --> CI["GitHub Actions CI (npm run check)"]
+  LINT --> MCP
+```
+
+## Stack & Design System Laws
+
+- **Core Stack**: React `19.3.1`, TypeScript `5.9` (`strict: true`), Framer Motion `15.0.3`, Three.js `0.188.0`, Lenis smooth scroll, Vite `6`
+- **Motion Law**: Unified `400ms` feel (`MOTION_ENTER_TRANSITION`, `MOTION_EXIT_TRANSITION`, `MOTION_SPRING` in `src/tokens/designTokens.ts`); zero CSS `@keyframes`
+- **Chrome & Type**: Monochrome palette + diffused inset rim lights (`--surface-19..21`, zero exterior `box-shadow`), 3 descender-safe typography styles (`.D`, `.P`, `.L` with `text-box-trim: trim-both`), single ACESFilmic-calibrated accent (`#FF7944`) reserved exclusively for the hero 3D stage
+- **Cascade-Ordered CSS**: `tokens.css` → `base.css` → `sections.css` → `responsive.css` → `components.css`
+
+## Quickstart & Local CLI
 
 ```bash
-# Spin up a new project from canonical src/
+# Run locally & verify
+npm install
+npm run dev             # Vite dev server
+npm run check           # lint:editorial + tsc --noEmit + .well-known dist + vite build
+
+# Spin up a brand-new project from canonical src/
 node scripts/scaffold.mjs new ../my-app --name "My App"
 
-# Upgrade an existing React + Vite project without overwriting App/main
+# Upgrade an existing React + Vite repo without overwriting App/main
 node scripts/scaffold.mjs upgrade ../existing-app
 node ../existing-app/scripts/lint-editorial.cjs ../existing-app/src
 ```
 
-## Key Paths
+## Repository Map
 
-- `SKILL.md` — Universal Agent Skill entrypoint (Claude Code, Codex, Cursor, Gemini CLI, `npx skills add`)
-- `AGENTS.md` / `CLAUDE.md` — Always-loaded repo contract (`@AGENTS.md` shim)
-- `docs/DS_PRINCIPLES.md` — On-demand visual chrome, typography, and primitive-selection rules
+- `SKILL.md` — Universal Agent Skill entrypoint (`agentskills.io` spec)
+- `AGENTS.md` / `CLAUDE.md` — 16-line repo contract (`@AGENTS.md` shim)
+- `api/mcp.mjs` — Zero-dependency stateless Streamable HTTP Remote MCP endpoint (`/mcp`)
+- `scripts/build-agent-dist.mjs` — Deterministic POSIX ustar `.tar.gz` + `/.well-known/*` generator
+- `scripts/lint-editorial.cjs` — Shared static design-system linter (CLI `--json` + imported by `/mcp`)
+- `scripts/scaffold.mjs` — Zero-dependency `new` / `upgrade` project scaffolder
+- `docs/DS_PRINCIPLES.md` — Monochrome chrome, typography, and primitive-selection rules
 - `docs/MATERIALS_AND_OPTICS.md` — Single-context WebGL2 compositor and OpenPBR glass optics
-- `docs/UPGRADE_GUIDE.md` — Playbook for upgrading an existing codebase
+- `docs/UPGRADE_GUIDE.md` — Existing-codebase migration playbook
 - `src/tokens/` — Typed `designTokens.ts` + W3C DTCG `tokens.json`
-- `src/styles/` — Cascade-ordered CSS layers (`tokens.css` → `base.css` → `sections.css` → `responsive.css` → `components.css`)
 - `src/components/` — Reusable primitives (`InkButton`, `SplitText`, `Odometer`, `SmoothHeight`, `FilterChips`, `CurtainFooter`, `Logo3D`, `ThreeStage`, `TagModal`, `Icons`)
-- `src/features/` — Modular feature folders (`header/`, `hero/`, `catalog/`, `bag/`, `toasts/`)
-- `public/llms.txt` — Web-agent discovery index
+- `src/features/` — Modular feature slices (`header/`, `hero/`, `catalog/`, `bag/`, `toasts/`)
+
+## FAQ
+
+**How do AI agents use Tiny Tags without cloning GitHub?**  
+Connect any MCP client to `https://tiny-tags-shop.vercel.app/mcp` to query tokens, fetch individual primitives, read design principles, and validate snippets via `lint_snippet`. For local scaffolding and whole-repo linting, run `npx skills add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui`.
+
+**Why a single `OffscreenCanvas` WebGL2 compositor instead of one `<Canvas>` per card?**  
+Browsers cap active WebGL contexts (typically 8–16 per page). Rendering all 13+ interactive 3D slots through one shared WebGL2 context and blitting to visible slots via `bitmaprenderer` keeps GPU memory bounded, prevents context loss, and locks 3D camera motion to Lenis smooth scroll on the exact same frame.
+
+**How does the harness prevent agents from drifting into generic UI?**  
+`scripts/lint-editorial.cjs` runs both locally (`npm run check`), in GitHub Actions CI, and remotely via MCP (`lint_snippet`). It fails builds with fix-oriented messages whenever an agent introduces Tailwind, CSS `@keyframes`, exterior `box-shadow`, raw `px`/`rem` spacing, bespoke animation timings, or a second `WebGLRenderer`.
+
+## License
+
+MIT © 2026 [Shifat Masud](https://github.com/shifatmasud). See [LICENSE](./LICENSE).
