@@ -901,16 +901,9 @@ button {
   gap: var(--space-2);
 }
 
-.modal-reveal-mask {
-  overflow: hidden;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
-}
-
 .modal-close-mask {
+  overflow: hidden;
   flex-shrink: 0;
-  padding: 0;
-  margin: 0;
 }
 
 .modal-template-box {

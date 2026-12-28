@@ -91,6 +91,45 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   });
 }
 
+// Framer Motion transform slide out (up to top), exact mirror of slideWord
+export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
+  return new Promise((resolve) => {
+    if (!el) return resolve();
+    if (prefersReduced()) {
+      el.style.transform = 'none';
+      return resolve();
+    }
+    let settled = false;
+    const land = () => {
+      if (!settled) {
+        settled = true;
+        resolve();
+      }
+    };
+    const controls = animate(
+      el,
+      { y: ['0%', '-125%'] },
+      {
+        duration: durSec,
+        delay: delaySec,
+        ease: EASE_TUPLE
+      }
+    );
+    const ms = Math.max(0, (delaySec + durSec * EASE97) * 1000);
+    window.setTimeout(land, ms);
+    controls.then(
+      () => {
+        el.style.transform = 'translateY(-125%)';
+        land();
+      },
+      () => {
+        el.style.transform = 'translateY(-125%)';
+        land();
+      }
+    );
+  });
+}
+
 // --- Shared Hero Intro & 3D Gate ---
 let hero3dResolved = false;
 let resolveHero3d;
@@ -237,24 +276,28 @@ export function HeroSplitSequence({ lines, subtitle }) {
 }
 
 /**
- * Scroll-triggered masked word/line reveal (100% Framer Motion, 400ms duration).
+ * Masked word/line reveal with optional immediate trigger & leave animation
+ * (100% Framer Motion, unified 400ms duration).
  */
 export function ScrollSplitText({
   as: Tag = 'p',
   text,
   className = '',
+  style,
   id,
-  delay = 0
+  delay = 0,
+  immediate = false,
+  leaving = false
 }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || leaving) return undefined;
     const words = [...el.querySelectorAll('.m > .mi')];
     if (!words.length) return undefined;
 
-    if (prefersReduced() || typeof IntersectionObserver === 'undefined') {
+    if (prefersReduced() || (!immediate && typeof IntersectionObserver === 'undefined')) {
       words.forEach((w) => {
         w.style.transform = 'none';
       });
@@ -280,6 +323,11 @@ export function ScrollSplitText({
       });
     };
 
+    if (immediate) {
+      run();
+      return undefined;
+    }
+
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -291,10 +339,37 @@ export function ScrollSplitText({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [text, delay]);
+  }, [text, delay, immediate, leaving]);
+
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const el = ref.current;
+    if (!el) return undefined;
+    const words = [...el.querySelectorAll('.m > .mi')];
+    if (!words.length) return undefined;
+
+    if (prefersReduced()) {
+      words.forEach((w) => {
+        w.style.transform = 'none';
+      });
+      return undefined;
+    }
+
+    let line = -1;
+    let top = null;
+    words.forEach((w) => {
+      const t = w.parentElement.offsetTop;
+      if (top === null || Math.abs(t - top) > 4) {
+        line++;
+        top = t;
+      }
+      slideWordOut(w, line * 0.04, MOTION_DURATION_S);
+    });
+    return undefined;
+  }, [leaving]);
 
   return (
-    <Tag id={id} ref={ref} className={className}>
+    <Tag id={id} ref={ref} className={className} style={style}>
       {renderWords(text)}
     </Tag>
   );

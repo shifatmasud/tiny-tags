@@ -221,7 +221,7 @@ export default function App() {
       setOpenTagId(null);
       setModalClosing(false);
       setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
-    }, MOTION_DURATION_MS);
+    }, MOTION_DURATION_MS + 120);
   };
 
   const handleGroupClick = (groupId) => {
@@ -757,7 +757,7 @@ export default function App() {
         date="December 2026"
       />
 
-      {/* Modal Inspector — shared-element morph + frosted scrim + two-phase masked non-shared text */}
+      {/* Modal Inspector — shared-element morph + frosted scrim + reused SplitText */}
       <AnimatePresence>
         {openTag && (
           <motion.div
@@ -815,7 +815,7 @@ export default function App() {
                       {openTag.meaning}
                     </motion.div>
                   </div>
-                  <div className="modal-reveal-mask modal-close-mask">
+                  <div className="modal-close-mask">
                     <motion.div
                       initial={{ y: '115%', opacity: 0 }}
                       animate={
@@ -843,39 +843,33 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="modal-reveal-mask">
-                  <motion.p
-                    className="P"
-                    style={{ willChange: 'transform' }}
-                    initial={{ y: '115%' }}
-                    animate={modalClosing ? { y: '-115%' } : { y: '0%' }}
-                    transition={
-                      modalClosing
-                        ? MOTION_TRANSITION
-                        : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S }
-                    }
-                  >
-                    {openTag.explanation}
-                  </motion.p>
-                </div>
+                <ScrollSplitText
+                  as="p"
+                  className="P"
+                  text={openTag.explanation}
+                  immediate
+                  leaving={modalClosing}
+                  delay={MOTION_DURATION_S}
+                />
 
-                <div className="modal-reveal-mask">
-                  <motion.div
-                    className="modal-template-box"
-                    style={{ willChange: 'transform' }}
-                    initial={{ y: '115%' }}
-                    animate={modalClosing ? { y: '-115%' } : { y: '0%' }}
-                    transition={
-                      modalClosing
-                        ? MOTION_TRANSITION
-                        : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S + 0.06 }
-                    }
-                  >
-                    <span className="L" style={{ color: 'var(--content-2)' }}>
-                      Prompt template
-                    </span>
-                    <p className="modal-template-text P">{openTag.prompt}</p>
-                  </motion.div>
+                <div className="modal-template-box">
+                  <ScrollSplitText
+                    as="span"
+                    className="L"
+                    style={{ color: 'var(--content-2)' }}
+                    text="Prompt template"
+                    immediate
+                    leaving={modalClosing}
+                    delay={MOTION_DURATION_S + 0.04}
+                  />
+                  <ScrollSplitText
+                    as="p"
+                    className="modal-template-text P"
+                    text={openTag.prompt}
+                    immediate
+                    leaving={modalClosing}
+                    delay={MOTION_DURATION_S + 0.08}
+                  />
                 </div>
 
                 <motion.div
