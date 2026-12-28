@@ -1,0 +1,15 @@
+# Binary Quality Gates (Ship-or-Fix Rubric)
+
+Every build must pass both the static harness (`node scripts/lint-editorial.js <src_dir>`) and live every-section screenshot inspection before shipping.
+
+| Gate | Standard / Dataset | Pass Criteria |
+|---|---|---|
+| **Stack Lock** | Harness Law | React 19.x + Framer Motion 15.x + Three.js 0.188+ ONLY. Zero Tailwind, zero `@keyframes`, zero `getContext('2d')`. |
+| **Button Discipline** | Design System | Zero bespoke `<button>` elements outside `InkButton` / `FilterChips` / modal close icon. |
+| **Contrast** | WCAG 2.2 AAA + APCA | Body ink `>= 7:1` (`Lc >= 90` light / `>= 11.9:1` dark); UI controls `>= 4.5:1`. |
+| **Typography & Trim** | CSS Inline Layout 3 | Strictly 3 roles (`D`, `P`, `L`), `Inter` only, `text-box-trim: trim-both; text-box-edge: cap alphabetic;`, zero descender clipping on `g/j/p/q/y` (`padding-bottom: 0.22em; margin-bottom: -0.22em` on masks), zero trailing periods on titles. |
+| **Chrome & Flatness** | Rico / Enrico / DesignBench | Monochrome chrome only; max 1 visible surface plane per logical group; zero UI duplicates; every piece earns its place. |
+| **Breathing Room** | Gestalt Proximity | Desktop grid `40px` col / `64px` row gap; card `24px` stage-to-body, `16px` body rhythm, `>= 28px` pre-action separation; copy `<= 3` lines, `<= 50` chars/line. |
+| **Motion & Intro** | Core Web Vitals (`INP <= 200ms`) | Unified `400ms` `[0.22, 1, 0.36, 1]`; Hero text reveals smoothly (0 jump-cut) via `SplitText` + `whenIntroDone()`; `TextSwap` rolls cleanly without opaque patch bleed. |
+| **WebGL2 & Optics** | Khronos glTF 2.0 / OpenPBR | Zero scroll lag (`OffscreenCanvas` + `bitmaprenderer`), real glass transmission + dispersion + iridescence, zero 3D mesh collisions, `transmissionResolutionScale = 0.5`. |
+| **Visual Proof** | FLIP / Live Audit | Capture every section (Hero, Toolbar + Grid rows, Bag/Builder band, Curtain Footer, Open Modal) in Chromium WebGL2 (GitHub Actions Playwright preferred when configured) and verify 0 defects. |
