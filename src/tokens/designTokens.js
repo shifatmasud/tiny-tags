@@ -3,9 +3,9 @@
  * Mirrors CSS custom properties in src/styles.css (:root).
  *
  * Motion Law:
- * - Enter = ease out (MOTION_ENTER_EASE / MOTION_ENTER_TRANSITION)
- * - Leave = ease in  (MOTION_EXIT_EASE / MOTION_EXIT_TRANSITION)
- * - Morph, Click, Drag, Release = spring (MOTION_SPRING)
+ * - Enter & Layout Morph Enter = ease out (MOTION_ENTER_EASE / MOTION_ENTER_TRANSITION)
+ * - Leave & Layout Morph Leave = ease in  (MOTION_EXIT_EASE / MOTION_EXIT_TRANSITION)
+ * - Click, Drag, Release = spring (MOTION_SPRING)
  */
 
 export const SPACE = {

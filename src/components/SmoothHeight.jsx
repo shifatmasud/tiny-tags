@@ -1,19 +1,20 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
-import { MOTION_SPRING } from '../tokens/designTokens.js';
+import { MOTION_ENTER_TRANSITION } from '../tokens/designTokens.js';
 
-const DEFAULT_SPRING = MOTION_SPRING;
+const DEFAULT_TRANSITION = MOTION_ENTER_TRANSITION;
 
 /**
  * SmoothHeight — Animates real document-flow height whenever nested content grows or shrinks,
  * so every top-level section below glides smoothly with zero jump-cut and zero CSS scaleY distortion.
+ * Layout morph defaults to ease-out (MOTION_ENTER_TRANSITION).
  */
 export function SmoothHeight({
   children,
   className = '',
   innerClassName = '',
-  transition = DEFAULT_SPRING,
+  transition = DEFAULT_TRANSITION,
   onResizeFrame,
   overflow = 'hidden'
 }) {

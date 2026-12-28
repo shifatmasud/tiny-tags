@@ -20,7 +20,7 @@ import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
 import { Odometer } from './components/Odometer.jsx';
 import { CurtainFooter } from './components/CurtainFooter.jsx';
-import { SPACE, SIZE, MOTION_DURATION_S, MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION, MOTION_SPRING } from './tokens/designTokens.js';
+import { SPACE, SIZE, MOTION_DURATION_S, MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION } from './tokens/designTokens.js';
 import { SmoothHeight } from './components/SmoothHeight.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
 import { TagModal } from './components/TagModal.jsx';
@@ -34,8 +34,8 @@ import {
   TinyTagsMark
 } from './components/Icons.jsx';
 
-const SPRING_PANEL = MOTION_SPRING;
-const SPRING_HEADER = MOTION_SPRING;
+const MORPH_ENTER = MOTION_ENTER_TRANSITION;
+const MORPH_EXIT = MOTION_EXIT_TRANSITION;
 const HEADER_VARIANTS = {
   hero: {
     y: 0,
@@ -260,6 +260,8 @@ export default function App() {
     setHeaderPillMode((prev) => (prev === next ? prev : next));
   });
 
+  const headerTransition = headerPillMode ? MORPH_ENTER : MORPH_EXIT;
+
   const syncScrollBounds = () => {
     if (lenisRef.current) lenisRef.current.resize();
   };
@@ -278,14 +280,14 @@ export default function App() {
           variants={HEADER_VARIANTS}
           initial={false}
           animate={headerPillMode ? 'pill' : 'hero'}
-          transition={SPRING_HEADER}
+          transition={headerTransition}
           data-variant={headerPillMode ? 'pill' : 'hero'}
           className="header-pill"
         >
           <motion.a
             layout="position"
             variants={WORDMARK_VARIANTS}
-            transition={SPRING_HEADER}
+            transition={headerTransition}
             href="#top"
             className="wordmark L"
           >
@@ -294,7 +296,7 @@ export default function App() {
           </motion.a>
           <motion.nav
             layout="position"
-            transition={SPRING_HEADER}
+            transition={headerTransition}
             className="header-nav"
             aria-label="Primary"
           >
@@ -365,7 +367,7 @@ export default function App() {
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
                     exit={{ opacity: 0, scale: 0.8, transition: MOTION_EXIT_TRANSITION }}
-                    transition={{ layout: SPRING_PANEL }}
+                    transition={{ layout: MORPH_ENTER }}
                     style={{ display: 'inline-flex', alignItems: 'center' }}
                   >
                     <InkButton
@@ -387,13 +389,13 @@ export default function App() {
         {/* Unified Continuous 4x3 Gallery Grid — Zero Section Breaks, Smooth Top-Level Flow */}
         <motion.section
           layout="position"
-          transition={SPRING_PANEL}
+          transition={MORPH_ENTER}
           className="catalog-grid-section"
           aria-label="Tiny Tags catalog"
         >
           <div className="container">
             <SmoothHeight
-              transition={SPRING_PANEL}
+              transition={MORPH_ENTER}
               onResizeFrame={syncScrollBounds}
               overflow="visible"
             >
@@ -406,7 +408,7 @@ export default function App() {
                       initial={{ opacity: 0, y: 16 }}
                       animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
                       exit={{ opacity: 0, y: -16, transition: MOTION_EXIT_TRANSITION }}
-                      transition={{ layout: SPRING_PANEL }}
+                      transition={{ layout: MORPH_ENTER }}
                       className="P"
                       style={{ color: 'var(--content-2)', gridColumn: '1 / -1' }}
                     >
@@ -427,7 +429,7 @@ export default function App() {
                           initial={{ opacity: 0, y: 24 }}
                           animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
                           exit={{ opacity: 0, y: -24, transition: MOTION_EXIT_TRANSITION }}
-                          transition={{ layout: SPRING_PANEL }}
+                          transition={{ layout: MORPH_ENTER }}
                           className={`tag-card${isOpen ? ' tag-card--morphed' : ''}`}
                           aria-hidden={isOpen || undefined}
                         >
@@ -494,49 +496,30 @@ export default function App() {
         {/* Prompt Builder — Full-Bleed Dark Monochrome Band */}
         <motion.section
           layout="position"
-          transition={SPRING_PANEL}
+          transition={MORPH_ENTER}
           className="builder-section dark-surface"
           id="bag"
           aria-labelledby="bag-heading"
         >
           <div className="container">
-            <motion.div layout="position" transition={SPRING_PANEL} className="builder-panel">
-              <div className="builder-head">
-                <ScrollSplitText
-                  as="h2"
-                  id="bag-heading"
-                  className="D"
-                  text="Your tag bag"
-                />
-                <ScrollSplitText
-                  as="p"
-                  className="P builder-sub"
-                  delay={0.08}
-                  text="Review your selected tags, add your topic, and copy one ready prompt."
-                />
-              </div>
+            <motion.div layout="position" transition={MORPH_ENTER} className="builder-panel">
+              <motion.div layout="position" transition={MORPH_ENTER} className="builder-grid">
+                <motion.div layout="position" transition={MORPH_ENTER} className="bag-left">
+                  <div className="builder-head">
+                    <ScrollSplitText
+                      as="h2"
+                      id="bag-heading"
+                      className="D"
+                      text="Your tag bag"
+                    />
+                    <ScrollSplitText
+                      as="p"
+                      className="P builder-sub"
+                      delay={0.08}
+                      text="Review your selected tags, add your topic, and copy one ready prompt."
+                    />
+                  </div>
 
-              <div className="preset-row" aria-label="Quick tag bundles">
-                {PRESETS.map((preset) => (
-                  <InkButton
-                    key={preset.label}
-                    light
-                    secondary
-                    compact
-                    className="L"
-                    onClick={() => {
-                      Sound.select();
-                      setSelectedIds(preset.ids);
-                      showToast(`Loaded preset: ${preset.label}`);
-                    }}
-                  >
-                    <span>{preset.label}</span>
-                  </InkButton>
-                ))}
-              </div>
-
-              <motion.div layout="position" transition={SPRING_PANEL} className="builder-grid">
-                <motion.div layout="position" transition={SPRING_PANEL} className="bag-left">
                   <div className="bag-list-head">
                     <span className="L bag-list-label">
                       Selected · <Odometer value={selectedIds.length} />
@@ -632,7 +615,7 @@ export default function App() {
                     </AnimatePresence>
                   </div>
 
-                  <motion.div layout="position" transition={SPRING_PANEL} className="bag-topic-wrap">
+                  <motion.div layout="position" transition={MORPH_ENTER} className="bag-topic-wrap">
                     <label className="L bag-list-label" htmlFor="builder-topic">
                       Topic
                     </label>
@@ -646,9 +629,29 @@ export default function App() {
                   </motion.div>
                 </motion.div>
 
-                <motion.div layout="position" transition={SPRING_PANEL} className="builder-output-box">
+                <motion.div layout="position" transition={MORPH_ENTER} className="bag-right">
+                  <div className="preset-row" aria-label="Quick tag bundles">
+                    {PRESETS.map((preset) => (
+                      <InkButton
+                        key={preset.label}
+                        light
+                        secondary
+                        compact
+                        className="L"
+                        onClick={() => {
+                          Sound.select();
+                          setSelectedIds(preset.ids);
+                          showToast(`Loaded preset: ${preset.label}`);
+                        }}
+                      >
+                        <span>{preset.label}</span>
+                      </InkButton>
+                    ))}
+                  </div>
+
+                  <motion.div layout="position" transition={MORPH_ENTER} className="builder-output-box">
                   <SmoothHeight
-                    transition={SPRING_PANEL}
+                    transition={MORPH_ENTER}
                     onResizeFrame={syncScrollBounds}
                   >
                     <pre className="builder-output-pre P">
@@ -656,7 +659,7 @@ export default function App() {
                         'Your combined multi-step instruction will appear here.'}
                     </pre>
                   </SmoothHeight>
-                  <motion.div layout="position" transition={SPRING_PANEL} className="builder-actions builder-actions-single">
+                  <motion.div layout="position" transition={MORPH_ENTER} className="builder-actions builder-actions-single">
                     <InkButton
                       light
                       full
@@ -677,6 +680,7 @@ export default function App() {
                           : 'Copy prompt'}
                       </span>
                     </InkButton>
+                  </motion.div>
                   </motion.div>
                 </motion.div>
               </motion.div>

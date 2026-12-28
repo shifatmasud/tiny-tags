@@ -740,6 +740,12 @@ button {
 .bag-left {
   display: flex;
   flex-direction: column;
+  gap: var(--space-8);
+}
+
+.bag-right {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-6);
 }
 
@@ -810,7 +816,7 @@ button {
   min-height: var(--size-11);
   padding: 0;
   border: 0;
-  resize: vertical;
+  resize: none;
   background: transparent;
   color: var(--content-3);
   outline: none;
@@ -1131,10 +1137,19 @@ main {
   touch-action: pan-y;
 }
 
-.foot-mark svg {
+.foot-mark svg,
+.foot-mark .logo3d {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.foot-mark .logo3d {
+  pointer-events: none;
+}
+
+.foot-mark.is-3d svg {
+  display: none;
 }
 
 .foot-mark:focus-visible {

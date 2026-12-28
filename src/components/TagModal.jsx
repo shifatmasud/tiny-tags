@@ -10,11 +10,8 @@ import {
   MOTION_DURATION_MS,
   MOTION_DURATION_S,
   MOTION_ENTER_TRANSITION,
-  MOTION_EXIT_TRANSITION,
-  MOTION_SPRING
+  MOTION_EXIT_TRANSITION
 } from '../tokens/designTokens.js';
-
-const SPRING_PANEL = MOTION_SPRING;
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -30,9 +27,10 @@ function readRect(node) {
 /**
  * Decoupled single-instance React Portal modal with pure declarative exit sequencing:
  * - Outer phase: 'entering' | 'open' | 'closing-morph' (zero crossfade, highest z-index).
- * - Inner content (close button + MotionSplitText blocks) sits inside ONE <AnimatePresence>
- *   so Framer Motion guarantees every child finishes its exit (y: -125% / scale 0 + rotate 90)
- *   before triggering the return morph — zero counters, zero WeakMap, zero race timers.
+ * - Layout Morph Enter = ease out (MOTION_ENTER_TRANSITION, 400ms).
+ * - Layout Morph Leave = ease in  (MOTION_EXIT_TRANSITION, 400ms).
+ * - Inner content (close button + MotionSplitText blocks) finishes its ease-in exit
+ *   before triggering the ease-in return morph — zero counters, zero WeakMap, zero overshoot.
  */
 export function TagModal({
   tag,
@@ -120,7 +118,7 @@ export function TagModal({
     morphTimerRef.current = setTimeout(() => {
       morphTimerRef.current = null;
       finishClose();
-    }, MOTION_DURATION_MS + 100);
+    }, MOTION_DURATION_MS + 40);
   }, [tag, getCardElement, finishClose]);
 
   const requestClose = useCallback(() => {
@@ -152,6 +150,8 @@ export function TagModal({
 
   const isMorphingCard = phase === 'entering' || phase === 'closing-morph';
   const showInnerContent = phase === 'open' && contentVisible;
+  const morphTransition =
+    phase === 'closing-morph' ? MOTION_EXIT_TRANSITION : MOTION_ENTER_TRANSITION;
 
   return createPortal(
     <>
@@ -160,7 +160,7 @@ export function TagModal({
         aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: isMorphingCard ? 0 : 1 }}
-        transition={phase === 'closing-morph' ? MOTION_EXIT_TRANSITION : MOTION_ENTER_TRANSITION}
+        transition={morphTransition}
         onClick={requestClose}
       />
       <div
@@ -174,7 +174,7 @@ export function TagModal({
       >
         <motion.div
           layout
-          transition={SPRING_PANEL}
+          transition={morphTransition}
           data-morph={isMorphingCard ? 'card' : 'modal'}
           className="modal-card"
           style={
@@ -193,7 +193,7 @@ export function TagModal({
         >
           <motion.div
             layout
-            transition={SPRING_PANEL}
+            transition={morphTransition}
             className="modal-stage-wrap"
           >
             <TagStage3D
@@ -211,14 +211,14 @@ export function TagModal({
                 <motion.h2
                   id="modal-heading"
                   layout="position"
-                  transition={SPRING_PANEL}
+                  transition={morphTransition}
                   className="D"
                 >
                   {tag.tag}
                 </motion.h2>
                 <motion.div
                   layout="position"
-                  transition={SPRING_PANEL}
+                  transition={morphTransition}
                   className={isMorphingCard ? 'P tag-meaning' : 'P'}
                   style={{ color: 'var(--content-2)' }}
                 >
@@ -307,7 +307,7 @@ export function TagModal({
 
             <motion.div
               layout="position"
-              transition={SPRING_PANEL}
+              transition={morphTransition}
               className="modal-actions"
             >
               <InkButton
