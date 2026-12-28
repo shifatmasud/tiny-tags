@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { notifyHero3dReady, whenIntroDone } from './SplitText.jsx';
+import { FluidTrail, ScreenPaintDistort, supportsHalfFloatRenderTarget } from './fluidTrail.js';
 
 /**
  * Tiny Tags v26 — SOTA Real Glass Optics + Same-Frame DOM-Composited WebGL2 Engine (Three.js 0.188.0)
@@ -375,6 +376,39 @@ function getSharedEngine() {
   const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.8, 16.0);
   const scenePool = new Map();
   const clock = new THREE.Clock();
+  const halfFloat = supportsHalfFloatRenderTarget(renderer);
+  const distortPass = new ScreenPaintDistort();
+  let sceneTarget = null;
+
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const ensureSceneTarget = (w, h) => {
+    if (!sceneTarget) {
+      sceneTarget = new THREE.WebGLRenderTarget(w, h, {
+        type: halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
+        format: THREE.RGBAFormat,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: true,
+        stencilBuffer: false,
+        samples: 4
+      });
+    } else if (sceneTarget.width !== w || sceneTarget.height !== h) {
+      sceneTarget.setSize(w, h);
+    }
+    return sceneTarget;
+  };
+
+  const feedTrail = (item, lx, ly, cssW, cssH) => {
+    if (!item || prefersReducedMotion()) return;
+    if (!item.trail) {
+      item.trail = new FluidTrail(renderer, halfFloat, cssW, cssH);
+    }
+    item.trail.pointer(lx, ly);
+  };
 
   const getOrCreateScene = (tagId) => {
     if (scenePool.has(tagId)) return scenePool.get(tagId);
@@ -420,7 +454,7 @@ function getSharedEngine() {
   let curW = 512;
   let curH = 384;
 
-  const renderSlot = (item, t) => {
+  const renderSlot = (item, t, dt = 1 / 60) => {
     const canvas = item.canvas;
     const ctx = item.bitmapCtx;
     if (!canvas || !ctx) return;
@@ -467,7 +501,17 @@ function getSharedEngine() {
     }
     if (pooled.anim.update) pooled.anim.update(t, item.curX, item.curY);
 
-    renderer.render(pooled.scene, camera);
+    if (item.trail && item.trail.live) {
+      item.trail.resize(cssW, cssH);
+      item.trail.update(dt);
+      const rt = ensureSceneTarget(pw, ph);
+      renderer.setRenderTarget(rt);
+      renderer.render(pooled.scene, camera);
+      distortPass.render(renderer, rt.texture, item.trail, item.beadU, item.beadV, pw / Math.max(1, ph));
+    } else {
+      renderer.setRenderTarget(null);
+      renderer.render(pooled.scene, camera);
+    }
     const bmp = offscreen.transferToImageBitmap();
     ctx.transferFromImageBitmap(bmp);
     item.hasFirstFrame = true;
@@ -476,6 +520,7 @@ function getSharedEngine() {
 
   let paused = false;
   let lastScrollY = window.scrollY || 0;
+  let lastTick = performance.now();
   document.addEventListener('visibilitychange', () => {
     paused = document.hidden;
   });
@@ -496,6 +541,8 @@ function getSharedEngine() {
     if (lenisInstanceRef) lenisInstanceRef.raf(now);
 
     const t = clock.getElapsedTime();
+    const dt = Math.min(1 / 20, Math.max(1 / 120, (now - lastTick) / 1000));
+    lastTick = now;
     const curScrollY = window.scrollY || 0;
     const isScrolling = Math.abs(curScrollY - lastScrollY) > 0.2;
     lastScrollY = curScrollY;
@@ -523,19 +570,21 @@ function getSharedEngine() {
 
       if (observer && !item.isVisible && !item.isModal) continue;
 
+      const trailLive = Boolean(item.trail && item.trail.live);
       const isActive = item.isInteracting ||
+        trailLive ||
         Math.abs(item.targetX - item.curX) > 0.004 ||
         Math.abs(item.targetY - item.curY) > 0.004;
       const minInterval = isScrolling || isActive || item.isHero || item.isModal ? 0 : 33;
       if (now - (item.lastRender || 0) < minInterval) continue;
 
-      renderSlot(item, t);
+      renderSlot(item, t, dt);
       item.lastRender = now;
     }
   };
   requestAnimationFrame(tick);
 
-  sharedEngine = { renderSlot, getOrCreateScene, clock, observer };
+  sharedEngine = { renderSlot, getOrCreateScene, clock, observer, feedTrail };
   return sharedEngine;
 }
 
@@ -582,7 +631,10 @@ export function TagStage3D({
       targetX: 0,
       targetY: 0,
       curX: 0,
-      curY: 0
+      curY: 0,
+      trail: null,
+      beadU: 0.5,
+      beadV: 0.5
     };
     canvas.dataset.stageId = String(id);
     regRef.current = entry;
@@ -616,6 +668,10 @@ export function TagStage3D({
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       if (attachedObserver && canvas) attachedObserver.unobserve(canvas);
+      if (entry.trail) {
+        entry.trail.dispose();
+        entry.trail = null;
+      }
       stageRegistry.delete(id);
     };
   }, [tagId, isHero, isModal]);
@@ -625,9 +681,16 @@ export function TagStage3D({
     const reg = regRef.current;
     if (!el || !reg) return;
     const r = el.getBoundingClientRect();
+    const w = Math.max(1, r.width);
+    const h = Math.max(1, r.height);
+    const lx = cx - r.left;
+    const ly = cy - r.top;
     reg.isInteracting = true;
-    reg.targetX = Math.max(-1, Math.min(1, ((cx - r.left) / Math.max(1, r.width)) * 2 - 1));
-    reg.targetY = Math.max(-1, Math.min(1, ((cy - r.top) / Math.max(1, r.height)) * 2 - 1));
+    reg.targetX = Math.max(-1, Math.min(1, (lx / w) * 2 - 1));
+    reg.targetY = Math.max(-1, Math.min(1, (ly / h) * 2 - 1));
+    reg.beadU = Math.max(0, Math.min(1, lx / w));
+    reg.beadV = Math.max(0, Math.min(1, 1 - ly / h));
+    if (sharedEngine) sharedEngine.feedTrail(reg, lx, ly, w, h);
   };
 
   const handlers = {
@@ -657,6 +720,7 @@ export function TagStage3D({
       if (regRef.current) {
         regRef.current.targetX = 0;
         regRef.current.targetY = 0;
+        if (regRef.current.trail) regRef.current.trail.release();
       }
     },
     onPointerCancel: () => {
@@ -665,6 +729,7 @@ export function TagStage3D({
         regRef.current.targetX = 0;
         regRef.current.targetY = 0;
         regRef.current.isInteracting = false;
+        if (regRef.current.trail) regRef.current.trail.release();
       }
     },
     onPointerLeave: () => {
@@ -672,6 +737,7 @@ export function TagStage3D({
         regRef.current.targetX = 0;
         regRef.current.targetY = 0;
         regRef.current.isInteracting = false;
+        if (regRef.current.trail) regRef.current.trail.release();
       }
     }
   };
