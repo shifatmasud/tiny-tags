@@ -57,7 +57,7 @@
     padding: calc(var(--size-10) + var(--space-8)) var(--space-5) var(--space-8);
   }
   .hero-showcase {
-    height: var(--size-18);
+    min-height: var(--size-18);
   }
   .search-wrap {
     width: 100%;
@@ -76,3 +76,4 @@
     padding: var(--space-6);
   }
 }
+
