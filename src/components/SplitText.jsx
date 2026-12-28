@@ -52,14 +52,28 @@ const prefersReduced = () =>
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const activeWordAnims = new WeakMap();
+
+function stopWordAnim(el) {
+  const prev = activeWordAnims.get(el);
+  if (prev) {
+    prev.cancelled = true;
+    prev.controls?.stop?.();
+    if (prev.timer) window.clearTimeout(prev.timer);
+    activeWordAnims.delete(el);
+  }
+}
+
 // Framer Motion transform slide, resolving at 97% of real timeline
 export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
+    stopWordAnim(el);
     if (prefersReduced()) {
       el.style.transform = 'none';
       return resolve();
     }
+    const entry = { cancelled: false, controls: null, timer: null };
     let settled = false;
     const land = () => {
       if (!settled) {
@@ -67,6 +81,7 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
         resolve();
       }
     };
+    el.style.transform = 'translateY(125%)';
     const controls = animate(
       el,
       { y: ['125%', '0%'] },
@@ -76,15 +91,25 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
         ease: EASE_TUPLE
       }
     );
+    entry.controls = controls;
     const ms = Math.max(0, (delaySec + durSec * EASE97) * 1000);
-    window.setTimeout(land, ms);
+    entry.timer = window.setTimeout(land, ms);
+    activeWordAnims.set(el, entry);
     controls.then(
       () => {
+        if (entry.cancelled) {
+          land();
+          return;
+        }
         el.style.transform = 'none';
+        if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
         land();
       },
       () => {
-        el.style.transform = 'none';
+        if (!entry.cancelled) {
+          el.style.transform = 'none';
+          if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
+        }
         land();
       }
     );
@@ -95,10 +120,12 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
 export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
+    stopWordAnim(el);
     if (prefersReduced()) {
       el.style.transform = 'none';
       return resolve();
     }
+    const entry = { cancelled: false, controls: null, timer: null };
     let settled = false;
     const land = () => {
       if (!settled) {
@@ -106,6 +133,7 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
         resolve();
       }
     };
+    el.style.transform = 'translateY(0%)';
     const controls = animate(
       el,
       { y: ['0%', '-125%'] },
@@ -115,15 +143,25 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
         ease: EASE_TUPLE
       }
     );
+    entry.controls = controls;
     const ms = Math.max(0, (delaySec + durSec * EASE97) * 1000);
-    window.setTimeout(land, ms);
+    entry.timer = window.setTimeout(land, ms);
+    activeWordAnims.set(el, entry);
     controls.then(
       () => {
+        if (entry.cancelled) {
+          land();
+          return;
+        }
         el.style.transform = 'translateY(-125%)';
+        if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
         land();
       },
       () => {
-        el.style.transform = 'translateY(-125%)';
+        if (!entry.cancelled) {
+          el.style.transform = 'translateY(-125%)';
+          if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
+        }
         land();
       }
     );
@@ -363,7 +401,7 @@ export function ScrollSplitText({
         line++;
         top = t;
       }
-      slideWordOut(w, line * 0.04, MOTION_DURATION_S);
+      slideWordOut(w, line * 0.03, MOTION_DURATION_S);
     });
     return undefined;
   }, [leaving]);

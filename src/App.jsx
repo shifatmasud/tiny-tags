@@ -221,7 +221,7 @@ export default function App() {
       setOpenTagId(null);
       setModalClosing(false);
       setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
-    }, MOTION_DURATION_MS + 120);
+    }, MOTION_DURATION_MS + 180);
   };
 
   const handleGroupClick = (groupId) => {
@@ -757,23 +757,33 @@ export default function App() {
         date="December 2026"
       />
 
-      {/* Modal Inspector — shared-element morph + frosted scrim + reused SplitText */}
+      {/* Frosted scrim fades independently behind the solid shared-element morphing card */}
       <AnimatePresence>
         {openTag && (
           <motion.div
-            key={`modal-overlay-${openTag.id}`}
-            className="modal-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-heading"
+            key="modal-scrim"
+            className="modal-scrim"
+            aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={SPRING_PANEL}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) closeModal();
-            }}
-          >
+            onClick={closeModal}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Modal Inspector — pure geometry morph (no opacity fade or crossfade) */}
+      {openTag && (
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-heading"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
             <motion.div
               layoutId={`tag-card-${openTag.id}`}
               transition={SPRING_PANEL}
@@ -817,17 +827,18 @@ export default function App() {
                   </div>
                   <div className="modal-close-mask">
                     <motion.div
-                      initial={{ y: '115%', opacity: 0 }}
+                      initial={{ scale: 0, rotate: -90, opacity: 0 }}
                       animate={
                         modalClosing
-                          ? { y: '-115%', opacity: 0 }
-                          : { y: '0%', opacity: 1 }
+                          ? { scale: 0, rotate: 90, opacity: 0 }
+                          : { scale: 1, rotate: 0, opacity: 1 }
                       }
                       transition={
                         modalClosing
                           ? MOTION_TRANSITION
                           : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S }
                       }
+                      style={{ transformOrigin: 'center center', willChange: 'transform, opacity' }}
                     >
                       <InkButton
                         ref={modalCloseBtnRef}
@@ -918,9 +929,8 @@ export default function App() {
                 </motion.div>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
       {/* Physical Frosted Dark Card-Stack Toasts (newest in front, older peek behind, fan out on hover) */}
       <div
