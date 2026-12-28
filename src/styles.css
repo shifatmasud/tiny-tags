@@ -63,6 +63,7 @@
   --space-20: 80px;
   --space-24: 96px;
   --space-32: 128px;
+  --type-stack-gap: var(--space-3);
 
   --size-1: 12px;
   --size-2: 16px;
@@ -403,7 +404,7 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
   column-gap: var(--space-12);
-  row-gap: var(--space-6);
+  row-gap: var(--type-stack-gap);
   align-items: end;
   padding: calc(var(--size-10) + var(--space-10)) var(--space-6) var(--space-12);
 }
@@ -629,7 +630,7 @@ button {
 .tag-card-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--type-stack-gap);
   padding: 0 var(--space-1);
 }
 
@@ -716,7 +717,7 @@ button {
 .builder-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--type-stack-gap);
   max-width: 44ch;
 }
 
@@ -752,7 +753,7 @@ button {
 .bag-list-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--type-stack-gap);
 }
 
 .bag-list-head {
@@ -813,7 +814,7 @@ button {
 .bag-topic-wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--type-stack-gap);
 }
 
 .topic-input-flat {
@@ -920,7 +921,7 @@ button {
 
 .modal-card[data-morph='card'] .modal-body {
   padding: 0 var(--space-1);
-  gap: var(--space-2);
+  gap: var(--type-stack-gap);
 }
 
 .modal-card[data-morph='card'] .modal-actions {
@@ -947,7 +948,7 @@ button {
   padding: var(--space-4) var(--space-4) var(--space-4) 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--type-stack-gap);
 }
 
 .modal-top {
@@ -960,7 +961,7 @@ button {
 .modal-title-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--type-stack-gap);
 }
 
 .modal-title-group .D {
@@ -976,7 +977,7 @@ button {
 .modal-content-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--type-stack-gap);
 }
 
 .modal-content-group > .P {
@@ -992,10 +993,10 @@ button {
 
 .modal-template-box {
   background: transparent;
-  padding: var(--space-2) 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--type-stack-gap);
 }
 
 .modal-template-box .L {
@@ -1120,7 +1121,7 @@ main {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--type-stack-gap);
   text-wrap: balance;
 }
 
