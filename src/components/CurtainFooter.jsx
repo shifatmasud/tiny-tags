@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { MOTION_TRANSITION } from '../tokens/designTokens.js';
+import { MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION, MOTION_SPRING } from '../tokens/designTokens.js';
 
 /**
  * Fixed curtain-reveal dark footer with strictly 0 corner rounding.
@@ -42,7 +42,8 @@ export function CurtainFooter({
   }, []);
 
   const ulActive = hovered || focused || tapped;
-  const motionTransition = prefersReduced ? { duration: 0 } : MOTION_TRANSITION;
+  const tapTransition = prefersReduced ? { duration: 0 } : MOTION_SPRING;
+  const ulTransition = prefersReduced ? { duration: 0 } : (ulActive ? MOTION_ENTER_TRANSITION : MOTION_EXIT_TRANSITION);
 
   return (
     <footer ref={footerRef} className="site-footer P">
@@ -72,7 +73,7 @@ export function CurtainFooter({
             aria-label={`${author}, portfolio`}
             draggable="false"
             whileTap={{ opacity: 0.7 }}
-            transition={motionTransition}
+            transition={tapTransition}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
             onFocus={() => setFocused(true)}
@@ -90,7 +91,7 @@ export function CurtainFooter({
               aria-hidden="true"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: ulActive ? 1 : 0 }}
-              transition={motionTransition}
+              transition={ulTransition}
             />
           </motion.a>
         </span>

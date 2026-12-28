@@ -20,7 +20,7 @@ import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
 import { Odometer } from './components/Odometer.jsx';
 import { CurtainFooter } from './components/CurtainFooter.jsx';
-import { SPACE, SIZE, MOTION_DURATION_S, MOTION_TRANSITION } from './tokens/designTokens.js';
+import { SPACE, SIZE, MOTION_DURATION_S, MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION, MOTION_SPRING } from './tokens/designTokens.js';
 import { SmoothHeight } from './components/SmoothHeight.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
 import { TagModal } from './components/TagModal.jsx';
@@ -34,8 +34,8 @@ import {
   TinyTagsMark
 } from './components/Icons.jsx';
 
-const SPRING_PANEL = MOTION_TRANSITION;
-const SPRING_HEADER = MOTION_TRANSITION;
+const SPRING_PANEL = MOTION_SPRING;
+const SPRING_HEADER = MOTION_SPRING;
 const HEADER_VARIANTS = {
   hero: {
     y: 0,
@@ -363,9 +363,9 @@ export default function App() {
                     key="search-clear"
                     layout="position"
                     initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    transition={SPRING_PANEL}
+                    animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
+                    exit={{ opacity: 0, scale: 0.8, transition: MOTION_EXIT_TRANSITION }}
+                    transition={{ layout: SPRING_PANEL }}
                     style={{ display: 'inline-flex', alignItems: 'center' }}
                   >
                     <InkButton
@@ -404,9 +404,9 @@ export default function App() {
                       key="catalog-empty"
                       layout="position"
                       initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -16 }}
-                      transition={SPRING_PANEL}
+                      animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
+                      exit={{ opacity: 0, y: -16, transition: MOTION_EXIT_TRANSITION }}
+                      transition={{ layout: SPRING_PANEL }}
                       className="P"
                       style={{ color: 'var(--content-2)', gridColumn: '1 / -1' }}
                     >
@@ -425,9 +425,9 @@ export default function App() {
                           }}
                           layout="position"
                           initial={{ opacity: 0, y: 24 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -24 }}
-                          transition={SPRING_PANEL}
+                          animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
+                          exit={{ opacity: 0, y: -24, transition: MOTION_EXIT_TRANSITION }}
+                          transition={{ layout: SPRING_PANEL }}
                           className={`tag-card${isOpen ? ' tag-card--morphed' : ''}`}
                           aria-hidden={isOpen || undefined}
                         >
@@ -546,9 +546,8 @@ export default function App() {
                         <motion.div
                           key="clear-bag"
                           initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
-                          transition={MOTION_TRANSITION}
+                          animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
+                          exit={{ opacity: 0, y: -8, transition: MOTION_EXIT_TRANSITION }}
                         >
                           <InkButton
                             light
@@ -576,9 +575,8 @@ export default function App() {
                           key="empty"
                           className="bag-row-mask"
                           initial={{ height: 0 }}
-                          animate={{ height: 'auto' }}
-                          exit={{ height: 0 }}
-                          transition={MOTION_TRANSITION}
+                          animate={{ height: 'auto', transition: MOTION_ENTER_TRANSITION }}
+                          exit={{ height: 0, transition: MOTION_EXIT_TRANSITION }}
                           onUpdate={syncScrollBounds}
                           onAnimationComplete={syncScrollBounds}
                         >
@@ -586,9 +584,8 @@ export default function App() {
                             className="P pipeline-empty"
                             style={{ willChange: 'transform' }}
                             initial={{ y: '115%' }}
-                            animate={{ y: '0%' }}
-                            exit={{ y: '-115%' }}
-                            transition={MOTION_TRANSITION}
+                            animate={{ y: '0%', transition: MOTION_ENTER_TRANSITION }}
+                            exit={{ y: '-115%', transition: MOTION_EXIT_TRANSITION }}
                           >
                             Your bag is empty — add tags above or pick a bundle.
                           </motion.p>
@@ -602,9 +599,8 @@ export default function App() {
                               key={id}
                               className="bag-row-mask"
                               initial={{ height: 0, paddingBottom: 0 }}
-                              animate={{ height: 'auto', paddingBottom: 16 }}
-                              exit={{ height: 0, paddingBottom: 0 }}
-                              transition={MOTION_TRANSITION}
+                              animate={{ height: 'auto', paddingBottom: 16, transition: MOTION_ENTER_TRANSITION }}
+                              exit={{ height: 0, paddingBottom: 0, transition: MOTION_EXIT_TRANSITION }}
                               onUpdate={syncScrollBounds}
                               onAnimationComplete={syncScrollBounds}
                             >
@@ -612,9 +608,8 @@ export default function App() {
                                 className="bag-row"
                                 style={{ willChange: 'transform' }}
                                 initial={{ y: '115%' }}
-                                animate={{ y: '0%' }}
-                                exit={{ y: '-115%' }}
-                                transition={MOTION_TRANSITION}
+                                animate={{ y: '0%', transition: MOTION_ENTER_TRANSITION }}
+                                exit={{ y: '-115%', transition: MOTION_EXIT_TRANSITION }}
                               >
                                 <span className="bag-row-num L"><Odometer value={idx + 1} minDigits={2} padZero /></span>
                                 <span className="bag-row-name L">{t.tag}</span>
@@ -737,10 +732,15 @@ export default function App() {
                 animate={{
                   y: toastHovered ? expandedY : stackedY,
                   scale: toastHovered ? 1 : stackedScale,
-                  opacity: toastHovered ? 1 : stackedOpacity
+                  opacity: toastHovered ? 1 : stackedOpacity,
+                  transition: MOTION_ENTER_TRANSITION
                 }}
-                exit={{ y: SIZE.controlCompact, scale: 0.90, opacity: 0 }}
-                transition={MOTION_TRANSITION}
+                exit={{
+                  y: SIZE.controlCompact,
+                  scale: 0.90,
+                  opacity: 0,
+                  transition: MOTION_EXIT_TRANSITION
+                }}
                 onClick={() => dismissToast(item.id)}
               >
                 <span className="toast-card-content">

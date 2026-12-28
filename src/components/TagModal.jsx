@@ -9,10 +9,12 @@ import { IconCheck, IconCopy, IconPlus, IconX } from './Icons.jsx';
 import {
   MOTION_DURATION_MS,
   MOTION_DURATION_S,
-  MOTION_TRANSITION
+  MOTION_ENTER_TRANSITION,
+  MOTION_EXIT_TRANSITION,
+  MOTION_SPRING
 } from '../tokens/designTokens.js';
 
-const SPRING_PANEL = MOTION_TRANSITION;
+const SPRING_PANEL = MOTION_SPRING;
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -118,7 +120,7 @@ export function TagModal({
     morphTimerRef.current = setTimeout(() => {
       morphTimerRef.current = null;
       finishClose();
-    }, MOTION_DURATION_MS + 20);
+    }, MOTION_DURATION_MS + 100);
   }, [tag, getCardElement, finishClose]);
 
   const requestClose = useCallback(() => {
@@ -158,7 +160,7 @@ export function TagModal({
         aria-hidden="true"
         initial={{ opacity: 0 }}
         animate={{ opacity: isMorphingCard ? 0 : 1 }}
-        transition={SPRING_PANEL}
+        transition={phase === 'closing-morph' ? MOTION_EXIT_TRANSITION : MOTION_ENTER_TRANSITION}
         onClick={requestClose}
       />
       <div
@@ -226,41 +228,41 @@ export function TagModal({
 
               <AnimatePresence>
                 {showInnerContent && (
-                  <div className="modal-close-mask" key="modal-close">
-                    <motion.div
-                      initial={{ scale: 0, rotate: -90, opacity: 0 }}
-                      animate={{
-                        scale: 1,
-                        rotate: 0,
-                        opacity: 1,
-                        transition: {
-                          ...MOTION_TRANSITION,
-                          delay: MOTION_DURATION_S
-                        }
-                      }}
-                      exit={{
-                        scale: 0,
-                        rotate: 90,
-                        opacity: 0,
-                        transition: MOTION_TRANSITION
-                      }}
-                      style={{
-                        transformOrigin: 'center center',
-                        willChange: 'transform, opacity'
-                      }}
+                  <motion.div
+                    key="modal-close"
+                    className="modal-close-mask"
+                    initial={{ scale: 0, rotate: -90, opacity: 0 }}
+                    animate={{
+                      scale: 1,
+                      rotate: 0,
+                      opacity: 1,
+                      transition: {
+                        ...MOTION_ENTER_TRANSITION,
+                        delay: MOTION_DURATION_S
+                      }
+                    }}
+                    exit={{
+                      scale: 0,
+                      rotate: 90,
+                      opacity: 0,
+                      transition: MOTION_EXIT_TRANSITION
+                    }}
+                    style={{
+                      transformOrigin: 'center center',
+                      willChange: 'transform, opacity'
+                    }}
+                  >
+                    <InkButton
+                      ref={closeBtnRef}
+                      ghost
+                      icon
+                      noRoll
+                      onClick={requestClose}
+                      aria-label="Close inspector"
                     >
-                      <InkButton
-                        ref={closeBtnRef}
-                        ghost
-                        icon
-                        noRoll
-                        onClick={requestClose}
-                        aria-label="Close inspector"
-                      >
-                        <IconX size={16} />
-                      </InkButton>
-                    </motion.div>
-                  </div>
+                      <IconX size={16} />
+                    </InkButton>
+                  </motion.div>
                 )}
               </AnimatePresence>
             </div>
@@ -279,6 +281,7 @@ export function TagModal({
                     className="P"
                     text={tag.explanation}
                     delay={MOTION_DURATION_S}
+                    exitDelay={0}
                   />
 
                   <div className="modal-template-box">
@@ -288,12 +291,14 @@ export function TagModal({
                       style={{ color: 'var(--content-2)' }}
                       text="Prompt template"
                       delay={MOTION_DURATION_S + 0.04}
+                      exitDelay={0.04}
                     />
                     <MotionSplitText
                       as="p"
                       className="modal-template-text P"
                       text={tag.prompt}
                       delay={MOTION_DURATION_S + 0.08}
+                      exitDelay={0.08}
                     />
                   </div>
                 </motion.div>

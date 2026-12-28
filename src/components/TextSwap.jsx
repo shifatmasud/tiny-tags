@@ -1,14 +1,15 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-import { MOTION_TRANSITION } from '../tokens/designTokens.js';
-
-const SWAP_TRANSITION = MOTION_TRANSITION;
+import {
+  MOTION_ENTER_TRANSITION,
+  MOTION_EXIT_TRANSITION
+} from '../tokens/designTokens.js';
 
 /**
  * Dual-layer masked vertical slot roll (Linear / Apple / Framer style).
+ * - Enter = ease out, Leave = ease in.
  * - Zero opaque backgroundColor patches (works cleanly during pill color transitions).
- * - Outgoing text rolls UP (-105%) and fades out while incoming text rolls UP (+105% -> 0%).
  * - initial={false} prevents flash on mount.
  */
 export function TextSwap({
@@ -33,9 +34,8 @@ export function TextSwap({
           className="text-swap-layer"
           style={{ justifySelf: justify, willChange: 'transform' }}
           initial={{ y: '115%' }}
-          animate={{ y: '0%' }}
-          exit={{ y: '-115%' }}
-          transition={SWAP_TRANSITION}
+          animate={{ y: '0%', transition: MOTION_ENTER_TRANSITION }}
+          exit={{ y: '-115%', transition: MOTION_EXIT_TRANSITION }}
         >
           {text}
         </motion.span>

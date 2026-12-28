@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { MOTION_TRANSITION } from '../tokens/designTokens.js';
+import { MOTION_SPRING } from '../tokens/designTokens.js';
 
 /**
  * SOTA Dual-Layer clip-path Filter Chips (100% Framer Motion, 400ms unified duration):
@@ -61,7 +61,7 @@ export function FilterChips({ groups, activeGroup, onSelect }) {
     return () => ro.disconnect();
   }, [measure]);
 
-  const motionTransition = prefersReduced ? { duration: 0 } : MOTION_TRANSITION;
+  const motionTransition = prefersReduced ? { duration: 0 } : MOTION_SPRING;
 
   return (
     <div

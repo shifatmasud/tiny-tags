@@ -1,6 +1,11 @@
 /**
- * Tiny Tags — Unified 4px Space/Size Scale & 400ms Motion Tokens
+ * Tiny Tags — Unified 4px Space/Size Scale & Motion Law Tokens
  * Mirrors CSS custom properties in src/styles.css (:root).
+ *
+ * Motion Law:
+ * - Enter = ease out (MOTION_ENTER_EASE / MOTION_ENTER_TRANSITION)
+ * - Leave = ease in  (MOTION_EXIT_EASE / MOTION_EXIT_TRANSITION)
+ * - Morph, Click, Drag, Release = spring (MOTION_SPRING)
  */
 
 export const SPACE = {
@@ -37,9 +42,26 @@ export const SIZE = {
 
 export const MOTION_DURATION_MS = 400;
 export const MOTION_DURATION_S = MOTION_DURATION_MS / 1000;
-export const MOTION_EASE = [0.22, 1, 0.36, 1];
 
-export const MOTION_TRANSITION = {
+export const MOTION_ENTER_EASE = [0.22, 1, 0.36, 1];
+export const MOTION_EXIT_EASE = [0.32, 0, 0.67, 0];
+export const MOTION_EASE = MOTION_ENTER_EASE;
+
+export const MOTION_ENTER_TRANSITION = {
   duration: MOTION_DURATION_S,
-  ease: MOTION_EASE
+  ease: MOTION_ENTER_EASE
+};
+
+export const MOTION_EXIT_TRANSITION = {
+  duration: MOTION_DURATION_S,
+  ease: MOTION_EXIT_EASE
+};
+
+export const MOTION_TRANSITION = MOTION_ENTER_TRANSITION;
+
+export const MOTION_SPRING = {
+  type: 'spring',
+  stiffness: 320,
+  damping: 30,
+  mass: 1
 };

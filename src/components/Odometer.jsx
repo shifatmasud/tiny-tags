@@ -15,9 +15,9 @@ const STRIP_DIGITS = [
   '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
   '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
 ];
-import { MOTION_TRANSITION } from '../tokens/designTokens.js';
+import { MOTION_SPRING } from '../tokens/designTokens.js';
 
-const REEL_SPRING = MOTION_TRANSITION;
+const REEL_SPRING = MOTION_SPRING;
 
 function clamp(v, min, max) {
   return Math.min(max, Math.max(min, v));

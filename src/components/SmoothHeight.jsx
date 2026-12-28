@@ -1,9 +1,9 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
-import { MOTION_TRANSITION } from '../tokens/designTokens.js';
+import { MOTION_SPRING } from '../tokens/designTokens.js';
 
-const DEFAULT_SPRING = MOTION_TRANSITION;
+const DEFAULT_SPRING = MOTION_SPRING;
 
 /**
  * SmoothHeight — Animates real document-flow height whenever nested content grows or shrinks,

@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate, motion } from 'framer-motion';
-import { MOTION_DURATION_S, MOTION_EASE } from '../tokens/designTokens.js';
+import { MOTION_DURATION_S, MOTION_ENTER_EASE, MOTION_EXIT_EASE } from '../tokens/designTokens.js';
 
 /**
  * 100% Framer Motion masked word/line reveal (zero CSS keyframes, zero raw WAAPI):
@@ -11,7 +11,7 @@ import { MOTION_DURATION_S, MOTION_EASE } from '../tokens/designTokens.js';
  * - Real 97% cubic-bezier landing point (`EASE97`) chains subtitle right as the headline settles.
  */
 
-const EASE_TUPLE = MOTION_EASE;
+const EASE_TUPLE = MOTION_ENTER_EASE;
 
 function makeBezier(x1, y1, x2, y2) {
   const cx = 3 * x1;
@@ -140,7 +140,7 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
     const controls = animate(el, keyframes, {
       duration: durSec,
       delay: delaySec,
-      ease: EASE_TUPLE
+      ease: MOTION_EXIT_EASE
     });
     entry.controls = controls;
     // Safety fallback slightly after full animation duration (never cuts off early)
@@ -419,7 +419,7 @@ export function ScrollSplitText({
         line++;
         top = t;
       }
-      return slideWordOut(w, line * 0.03, MOTION_DURATION_S);
+      return slideWordOut(w, line * 0.06, MOTION_DURATION_S);
     });
     Promise.all(promises).then(() => {
       if (!cancelled) onLeaveRef.current?.();
@@ -448,6 +448,7 @@ export function MotionSplitText({
   style,
   id,
   delay = 0,
+  exitDelay = 0,
   stagger = 0.06
 }) {
   const ref = useRef(null);
@@ -490,15 +491,15 @@ export function MotionSplitText({
                 transition: {
                   duration: MOTION_DURATION_S,
                   delay: delay + line * stagger,
-                  ease: EASE_TUPLE
+                  ease: MOTION_ENTER_EASE
                 }
               }}
               exit={{
                 y: '-125%',
                 transition: {
                   duration: MOTION_DURATION_S,
-                  delay: line * stagger,
-                  ease: EASE_TUPLE
+                  delay: exitDelay + line * stagger,
+                  ease: MOTION_EXIT_EASE
                 }
               }}
             >
