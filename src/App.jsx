@@ -20,7 +20,7 @@ import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
 import { Odometer } from './components/Odometer.jsx';
 import { CurtainFooter } from './components/CurtainFooter.jsx';
-import { SPACE, SIZE, MOTION_DURATION_S, MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION } from './tokens/designTokens.js';
+import { SPACE, SIZE, MOTION_DURATION_S, MOTION_ENTER_TRANSITION, MOTION_EXIT_TRANSITION, MOTION_TEXT_BLOCK_STAGGER } from './tokens/designTokens.js';
 import { SmoothHeight } from './components/SmoothHeight.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
 import { TagModal } from './components/TagModal.jsx';
@@ -513,7 +513,7 @@ export default function App() {
                     <ScrollSplitText
                       as="p"
                       className="P builder-sub"
-                      delay={0.08}
+                      delay={MOTION_TEXT_BLOCK_STAGGER * 2}
                       text="Review your selected tags, add your topic, and copy one ready prompt."
                     />
                   </div>

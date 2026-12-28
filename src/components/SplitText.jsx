@@ -1,11 +1,23 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate, motion } from 'framer-motion';
-import { MOTION_DURATION_S, MOTION_ENTER_EASE, MOTION_EXIT_EASE } from '../tokens/designTokens.js';
+import {
+  MOTION_DURATION_S,
+  MOTION_ENTER_EASE,
+  MOTION_EXIT_EASE,
+  MOTION_TEXT_STAGGER,
+  MOTION_TEXT_LEAD_DELAY,
+  resolveTextRole
+} from '../tokens/designTokens.js';
 
 /**
  * 100% Framer Motion masked word/line reveal (zero CSS keyframes, zero raw WAAPI):
  * - Uses Framer Motion's `animate()` on `y` (`transform` only) -> GPU compositor accelerated.
  * - Unified 400ms (`MOTION_DURATION_S`) everywhere.
+ * - Strictly 1 canonical stagger token per typography role (`MOTION_TEXT_STAGGER.D / P / L`):
+ *   - All D identical (word-by-word)
+ *   - All P identical (line-by-line)
+ *   - All L identical (line-by-line)
+ *   - Exit is the exact mirror of Enter except ease-in (`MOTION_EXIT_EASE`).
  * - Hero intro gate: heavy work (12 catalog WebGL2 scenes) waits for `whenIntroDone()`
  *   so the hero entrance never stutters or jump-cuts.
  * - Real 97% cubic-bezier landing point (`EASE97`) chains subtitle right as the headline settles.
@@ -64,7 +76,24 @@ function stopWordAnim(el) {
   }
 }
 
-// Framer Motion transform slide, resolving at 97% of real timeline
+function computeWordDelays(words, role, baseDelay = 0) {
+  const cfg = MOTION_TEXT_STAGGER[role] || MOTION_TEXT_STAGGER.P;
+  if (cfg.mode === 'word') {
+    return words.map((_, i) => baseDelay + i * cfg.stagger);
+  }
+  let line = -1;
+  let top = null;
+  return words.map((w) => {
+    const t = w.parentElement.offsetTop;
+    if (top === null || Math.abs(t - top) > 4) {
+      line += 1;
+      top = t;
+    }
+    return baseDelay + line * cfg.stagger;
+  });
+}
+
+// Framer Motion transform slide in (up from bottom), resolving at 97% of real timeline
 export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
@@ -116,7 +145,7 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   });
 }
 
-// Framer Motion transform slide out (up to top), exact mirror of slideWord
+// Framer Motion transform slide out (up to top), exact mirror of slideWord except ease-in
 export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
@@ -143,7 +172,6 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
       ease: MOTION_EXIT_EASE
     });
     entry.controls = controls;
-    // Safety fallback slightly after full animation duration (never cuts off early)
     const ms = Math.max(0, (delaySec + durSec) * 1000 + 40);
     entry.timer = window.setTimeout(land, ms);
     activeWordAnims.set(el, entry);
@@ -241,7 +269,7 @@ function renderWords(text) {
 }
 
 /**
- * HeroHeadline + HeroSubtitle orchestrator (100% Framer Motion, 400ms duration).
+ * HeroHeadline (D) + HeroSubtitle (P) orchestrator (100% tokenized D/P stagger & 400ms ease-out).
  */
 export function HeroSplitSequence({ lines, subtitle }) {
   const titleRef = useRef(null);
@@ -270,24 +298,17 @@ export function HeroSplitSequence({ lines, subtitle }) {
         return;
       }
 
-      const HERO_START = 0.04;
-      const HERO_GAP = 0.06;
+      const titleDelays = computeWordDelays(titleWords, 'D', MOTION_TEXT_LEAD_DELAY);
       const titlePromises = titleWords.map((w, i) =>
-        slideWord(w, HERO_START + i * HERO_GAP, MOTION_DURATION_S)
+        slideWord(w, titleDelays[i], MOTION_DURATION_S)
       );
 
       Promise.all(titlePromises).then(() => {
         if (cancelled) return;
-        let line = -1;
-        let top = null;
-        const subPromises = subWords.map((w) => {
-          const t = w.parentElement.offsetTop;
-          if (top === null || Math.abs(t - top) > 4) {
-            line++;
-            top = t;
-          }
-          return slideWord(w, 0.04 + line * 0.06, MOTION_DURATION_S);
-        });
+        const subDelays = computeWordDelays(subWords, 'P', MOTION_TEXT_LEAD_DELAY);
+        const subPromises = subWords.map((w, i) =>
+          slideWord(w, subDelays[i], MOTION_DURATION_S)
+        );
         Promise.all(subPromises).then(() => {
           openIntroGate();
         });
@@ -316,8 +337,9 @@ export function HeroSplitSequence({ lines, subtitle }) {
 }
 
 /**
- * Masked word/line reveal with optional immediate trigger & leave animation
- * (100% Framer Motion, unified 400ms duration).
+ * Masked word/line reveal with optional immediate trigger & leave animation.
+ * Strictly derives stagger from typography role (D / P / L) via MOTION_TEXT_STAGGER.
+ * Exit mirrors Enter identically except ease-in (MOTION_EXIT_EASE).
  */
 export function ScrollSplitText({
   as: Tag = 'p',
@@ -326,6 +348,7 @@ export function ScrollSplitText({
   style,
   id,
   delay = 0,
+  exitDelay = 0,
   immediate = false,
   leaving = false,
   onLeaveComplete
@@ -333,6 +356,7 @@ export function ScrollSplitText({
   const ref = useRef(null);
   const onLeaveRef = useRef(onLeaveComplete);
   onLeaveRef.current = onLeaveComplete;
+  const role = resolveTextRole(className);
 
   useEffect(() => {
     const el = ref.current;
@@ -347,22 +371,13 @@ export function ScrollSplitText({
       return undefined;
     }
 
-    const isHeading = /^H[1-6]$/.test(el.tagName);
     let triggered = false;
     const run = () => {
       if (triggered) return;
       triggered = true;
-      let line = -1;
-      let top = null;
-      let wi = 0;
-      words.forEach((w) => {
-        const t = w.parentElement.offsetTop;
-        if (top === null || Math.abs(t - top) > 4) {
-          line++;
-          top = t;
-        }
-        const d = delay + line * 0.06 + (isHeading ? wi++ * 0.04 : 0);
-        slideWord(w, d, MOTION_DURATION_S);
+      const delays = computeWordDelays(words, role, delay);
+      words.forEach((w, i) => {
+        slideWord(w, delays[i], MOTION_DURATION_S);
       });
     };
 
@@ -387,7 +402,7 @@ export function ScrollSplitText({
       obs.disconnect();
       words.forEach((w) => stopWordAnim(w));
     };
-  }, [text, delay, immediate]);
+  }, [text, delay, immediate, role]);
 
   useEffect(() => {
     if (!leaving) return undefined;
@@ -411,23 +426,17 @@ export function ScrollSplitText({
     }
 
     let cancelled = false;
-    let line = -1;
-    let top = null;
-    const promises = words.map((w) => {
-      const t = w.parentElement.offsetTop;
-      if (top === null || Math.abs(t - top) > 4) {
-        line++;
-        top = t;
-      }
-      return slideWordOut(w, line * 0.06, MOTION_DURATION_S);
-    });
+    const delays = computeWordDelays(words, role, exitDelay);
+    const promises = words.map((w, i) =>
+      slideWordOut(w, delays[i], MOTION_DURATION_S)
+    );
     Promise.all(promises).then(() => {
       if (!cancelled) onLeaveRef.current?.();
     });
     return () => {
       cancelled = true;
     };
-  }, [leaving]);
+  }, [leaving, exitDelay, role]);
 
   return (
     <Tag id={id} ref={ref} className={className} style={style}>
@@ -438,8 +447,8 @@ export function ScrollSplitText({
 
 /**
  * Declarative Framer Motion masked word/line reveal (zero WeakMap, zero imperative DOM writes).
- * Reuses the exact `.m > .mi` mask and MOTION_DURATION_S / MOTION_EASE tokens.
- * Inside <AnimatePresence>, enter slides 125% -> 0% and exit ALWAYS slides 0% -> -125% (up).
+ * Strictly derives stagger mode & interval from typography role (D / P / L) via MOTION_TEXT_STAGGER.
+ * Inside <AnimatePresence>, enter slides 125% -> 0% (ease-out) and exit mirrors 0% -> -125% (ease-in).
  */
 export function MotionSplitText({
   as: Tag = 'p',
@@ -448,14 +457,16 @@ export function MotionSplitText({
   style,
   id,
   delay = 0,
-  exitDelay = 0,
-  stagger = 0.06
+  exitDelay = 0
 }) {
   const ref = useRef(null);
+  const role = resolveTextRole(className);
+  const { mode, stagger } = MOTION_TEXT_STAGGER[role] || MOTION_TEXT_STAGGER.P;
   const tokens = useMemo(() => String(text ?? '').split(/(\s+)/), [text]);
   const [lineByIndex, setLineByIndex] = useState({});
 
   useLayoutEffect(() => {
+    if (mode === 'word') return;
     const el = ref.current;
     if (!el) return;
     const nodes = [...el.querySelectorAll('.m')];
@@ -473,14 +484,17 @@ export function MotionSplitText({
       if (idx !== undefined) next[idx] = line;
     });
     setLineByIndex(next);
-  }, [text]);
+  }, [text, mode]);
+
+  let wordSeq = 0;
 
   return (
     <Tag id={id} ref={ref} className={className} style={style}>
       {tokens.map((tok, i) => {
         if (!tok) return null;
         if (/^\s+$/.test(tok)) return tok;
-        const line = lineByIndex[i] ?? 0;
+        const unitIndex = mode === 'word' ? wordSeq++ : (lineByIndex[i] ?? 0);
+        const offset = unitIndex * stagger;
         return (
           <span className="m" data-word-idx={i} key={i}>
             <motion.span
@@ -490,7 +504,7 @@ export function MotionSplitText({
                 y: '0%',
                 transition: {
                   duration: MOTION_DURATION_S,
-                  delay: delay + line * stagger,
+                  delay: delay + offset,
                   ease: MOTION_ENTER_EASE
                 }
               }}
@@ -498,7 +512,7 @@ export function MotionSplitText({
                 y: '-125%',
                 transition: {
                   duration: MOTION_DURATION_S,
-                  delay: exitDelay + line * stagger,
+                  delay: exitDelay + offset,
                   ease: MOTION_EXIT_EASE
                 }
               }}

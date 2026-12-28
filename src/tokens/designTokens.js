@@ -6,6 +6,11 @@
  * - Enter & Layout Morph Enter = ease out (MOTION_ENTER_EASE / MOTION_ENTER_TRANSITION)
  * - Leave & Layout Morph Leave = ease in  (MOTION_EXIT_EASE / MOTION_EXIT_TRANSITION)
  * - Click, Drag, Release = spring (MOTION_SPRING)
+ * - Typography Reveal (D, P, L):
+ *   - All D same: word-by-word stagger (MOTION_TEXT_STAGGER.D)
+ *   - All P same: line-by-line stagger (MOTION_TEXT_STAGGER.P)
+ *   - All L same: line-by-line stagger (MOTION_TEXT_STAGGER.L)
+ *   - Exit is identical to Enter except ease-in (MOTION_EXIT_EASE)
  */
 
 export const SPACE = {
@@ -65,3 +70,19 @@ export const MOTION_SPRING = {
   damping: 30,
   mass: 1
 };
+
+export const MOTION_TEXT_STAGGER = {
+  D: { mode: 'word', stagger: 0.06 },
+  P: { mode: 'line', stagger: 0.06 },
+  L: { mode: 'line', stagger: 0.04 }
+};
+
+export const MOTION_TEXT_LEAD_DELAY = 0.04;
+export const MOTION_TEXT_BLOCK_STAGGER = 0.04;
+
+export function resolveTextRole(className = '') {
+  const tokens = String(className).split(/\s+/);
+  if (tokens.includes('D')) return 'D';
+  if (tokens.includes('L')) return 'L';
+  return 'P';
+}

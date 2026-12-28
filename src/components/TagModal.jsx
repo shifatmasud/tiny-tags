@@ -9,6 +9,7 @@ import { IconCheck, IconCopy, IconPlus, IconX } from './Icons.jsx';
 import {
   MOTION_DURATION_MS,
   MOTION_DURATION_S,
+  MOTION_TEXT_BLOCK_STAGGER,
   MOTION_ENTER_TRANSITION,
   MOTION_EXIT_TRANSITION
 } from '../tokens/designTokens.js';
@@ -290,15 +291,15 @@ export function TagModal({
                       className="L"
                       style={{ color: 'var(--content-2)' }}
                       text="Prompt template"
-                      delay={MOTION_DURATION_S + 0.04}
-                      exitDelay={0.04}
+                      delay={MOTION_DURATION_S + MOTION_TEXT_BLOCK_STAGGER}
+                      exitDelay={MOTION_TEXT_BLOCK_STAGGER}
                     />
                     <MotionSplitText
                       as="p"
                       className="modal-template-text P"
                       text={tag.prompt}
-                      delay={MOTION_DURATION_S + 0.08}
-                      exitDelay={0.08}
+                      delay={MOTION_DURATION_S + MOTION_TEXT_BLOCK_STAGGER * 2}
+                      exitDelay={MOTION_TEXT_BLOCK_STAGGER * 2}
                     />
                   </div>
                 </motion.div>
