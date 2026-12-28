@@ -120,9 +120,10 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
 export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
+    const wasInFlight = activeWordAnims.has(el);
     stopWordAnim(el);
     if (prefersReduced()) {
-      el.style.transform = 'none';
+      el.style.transform = 'translateY(-125%)';
       return resolve();
     }
     const entry = { cancelled: false, controls: null, timer: null };
@@ -133,22 +134,20 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
         resolve();
       }
     };
-    el.style.transform = 'translateY(0%)';
-    const controls = animate(
-      el,
-      { y: ['0%', '-125%'] },
-      {
-        duration: durSec,
-        delay: delaySec,
-        ease: EASE_TUPLE
-      }
-    );
+    const keyframes = wasInFlight ? { y: '-125%' } : { y: ['0%', '-125%'] };
+    const controls = animate(el, keyframes, {
+      duration: durSec,
+      delay: delaySec,
+      ease: EASE_TUPLE
+    });
     entry.controls = controls;
-    const ms = Math.max(0, (delaySec + durSec * EASE97) * 1000);
+    // Safety fallback slightly after full animation duration (never cuts off early)
+    const ms = Math.max(0, (delaySec + durSec) * 1000 + 40);
     entry.timer = window.setTimeout(land, ms);
     activeWordAnims.set(el, entry);
     controls.then(
       () => {
+        if (entry.timer) window.clearTimeout(entry.timer);
         if (entry.cancelled) {
           land();
           return;
@@ -158,6 +157,7 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
         land();
       },
       () => {
+        if (entry.timer) window.clearTimeout(entry.timer);
         if (!entry.cancelled) {
           el.style.transform = 'translateY(-125%)';
           if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
@@ -325,13 +325,16 @@ export function ScrollSplitText({
   id,
   delay = 0,
   immediate = false,
-  leaving = false
+  leaving = false,
+  onLeaveComplete
 }) {
   const ref = useRef(null);
+  const onLeaveRef = useRef(onLeaveComplete);
+  onLeaveRef.current = onLeaveComplete;
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || leaving) return undefined;
+    if (!el) return undefined;
     const words = [...el.querySelectorAll('.m > .mi')];
     if (!words.length) return undefined;
 
@@ -363,7 +366,9 @@ export function ScrollSplitText({
 
     if (immediate) {
       run();
-      return undefined;
+      return () => {
+        words.forEach((w) => stopWordAnim(w));
+      };
     }
 
     const obs = new IntersectionObserver(
@@ -376,34 +381,50 @@ export function ScrollSplitText({
       { rootMargin: '0px 0px -6% 0px' }
     );
     obs.observe(el);
-    return () => obs.disconnect();
-  }, [text, delay, immediate, leaving]);
+    return () => {
+      obs.disconnect();
+      words.forEach((w) => stopWordAnim(w));
+    };
+  }, [text, delay, immediate]);
 
   useEffect(() => {
     if (!leaving) return undefined;
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el) {
+      onLeaveRef.current?.();
+      return undefined;
+    }
     const words = [...el.querySelectorAll('.m > .mi')];
-    if (!words.length) return undefined;
-
-    if (prefersReduced()) {
-      words.forEach((w) => {
-        w.style.transform = 'none';
-      });
+    if (!words.length) {
+      onLeaveRef.current?.();
       return undefined;
     }
 
+    if (prefersReduced()) {
+      words.forEach((w) => {
+        w.style.transform = 'translateY(-125%)';
+      });
+      onLeaveRef.current?.();
+      return undefined;
+    }
+
+    let cancelled = false;
     let line = -1;
     let top = null;
-    words.forEach((w) => {
+    const promises = words.map((w) => {
       const t = w.parentElement.offsetTop;
       if (top === null || Math.abs(t - top) > 4) {
         line++;
         top = t;
       }
-      slideWordOut(w, line * 0.03, MOTION_DURATION_S);
+      return slideWordOut(w, line * 0.03, MOTION_DURATION_S);
     });
-    return undefined;
+    Promise.all(promises).then(() => {
+      if (!cancelled) onLeaveRef.current?.();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [leaving]);
 
   return (
