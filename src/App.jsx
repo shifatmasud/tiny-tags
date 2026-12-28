@@ -386,28 +386,28 @@ export default function App() {
           </div>
         </section>
 
-        {/* Unified Continuous 4x3 Gallery Grid — Zero Section Breaks, Smooth Top-Level Flow */}
-        <motion.section
-          layout="position"
-          transition={MORPH_ENTER}
+        {/* Unified Continuous 4x3 Gallery Grid — Real-Flow SmoothHeight + FLIP Morph Cards */}
+        <section
           className="catalog-grid-section"
           aria-label="Tiny Tags catalog"
         >
           <div className="container">
             <SmoothHeight
-              transition={MORPH_ENTER}
+              measureKey={filteredTags.map((t) => t.id).join(',')}
+              enterTransition={MORPH_ENTER}
+              exitTransition={MORPH_EXIT}
               onResizeFrame={syncScrollBounds}
               overflow="visible"
             >
               <div className="cards-grid">
-                <AnimatePresence mode="popLayout">
+                <AnimatePresence mode="popLayout" initial={false}>
                   {filteredTags.length === 0 ? (
                     <motion.p
                       key="catalog-empty"
                       layout="position"
-                      initial={{ opacity: 0, y: 16 }}
-                      animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
-                      exit={{ opacity: 0, y: -16, transition: MOTION_EXIT_TRANSITION }}
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
+                      exit={{ opacity: 0, scale: 0.96, transition: MOTION_EXIT_TRANSITION }}
                       transition={{ layout: MORPH_ENTER }}
                       className="P"
                       style={{ color: 'var(--content-2)', gridColumn: '1 / -1' }}
@@ -426,9 +426,9 @@ export default function App() {
                             else cardRefs.current.delete(tag.id);
                           }}
                           layout="position"
-                          initial={{ opacity: 0, y: 24 }}
-                          animate={{ opacity: 1, y: 0, transition: MOTION_ENTER_TRANSITION }}
-                          exit={{ opacity: 0, y: -24, transition: MOTION_EXIT_TRANSITION }}
+                          initial={{ opacity: 0, scale: 0.96 }}
+                          animate={{ opacity: 1, scale: 1, transition: MOTION_ENTER_TRANSITION }}
+                          exit={{ opacity: 0, scale: 0.96, transition: MOTION_EXIT_TRANSITION }}
                           transition={{ layout: MORPH_ENTER }}
                           className={`tag-card${isOpen ? ' tag-card--morphed' : ''}`}
                           aria-hidden={isOpen || undefined}
@@ -491,20 +491,18 @@ export default function App() {
               </div>
             </SmoothHeight>
           </div>
-        </motion.section>
+        </section>
 
-        {/* Prompt Builder — Full-Bleed Dark Monochrome Band */}
-        <motion.section
-          layout="position"
-          transition={MORPH_ENTER}
+        {/* Prompt Builder — Full-Bleed Dark Monochrome Band (glides natively with SmoothHeight flow) */}
+        <section
           className="builder-section dark-surface"
           id="bag"
           aria-labelledby="bag-heading"
         >
           <div className="container">
-            <motion.div layout="position" transition={MORPH_ENTER} className="builder-panel">
-              <motion.div layout="position" transition={MORPH_ENTER} className="builder-grid">
-                <motion.div layout="position" transition={MORPH_ENTER} className="bag-left">
+            <div className="builder-panel">
+              <div className="builder-grid">
+                <div className="bag-left">
                   <div className="builder-head">
                     <ScrollSplitText
                       as="h2"
@@ -520,6 +518,7 @@ export default function App() {
                     />
                   </div>
 
+                  <div className="bag-list-group">
                   <div className="bag-list-head">
                     <span className="L bag-list-label">
                       Selected · <Odometer value={selectedIds.length} />
@@ -582,7 +581,7 @@ export default function App() {
                               key={id}
                               className="bag-row-mask"
                               initial={{ height: 0, paddingBottom: 0 }}
-                              animate={{ height: 'auto', paddingBottom: 16, transition: MOTION_ENTER_TRANSITION }}
+                              animate={{ height: 'auto', paddingBottom: SPACE[4], transition: MOTION_ENTER_TRANSITION }}
                               exit={{ height: 0, paddingBottom: 0, transition: MOTION_EXIT_TRANSITION }}
                               onUpdate={syncScrollBounds}
                               onAnimationComplete={syncScrollBounds}
@@ -614,8 +613,9 @@ export default function App() {
                       )}
                     </AnimatePresence>
                   </div>
+                  </div>
 
-                  <motion.div layout="position" transition={MORPH_ENTER} className="bag-topic-wrap">
+                  <div className="bag-topic-wrap">
                     <label className="L bag-list-label" htmlFor="builder-topic">
                       Topic
                     </label>
@@ -626,10 +626,10 @@ export default function App() {
                       value={topic}
                       onChange={(e) => setTopic(e.target.value)}
                     />
-                  </motion.div>
-                </motion.div>
+                  </div>
+                </div>
 
-                <motion.div layout="position" transition={MORPH_ENTER} className="bag-right">
+                <div className="bag-right">
                   <div className="preset-row" aria-label="Quick tag bundles">
                     {PRESETS.map((preset) => (
                       <InkButton
@@ -649,9 +649,11 @@ export default function App() {
                     ))}
                   </div>
 
-                  <motion.div layout="position" transition={MORPH_ENTER} className="builder-output-box">
+                  <div className="builder-output-box">
                   <SmoothHeight
-                    transition={MORPH_ENTER}
+                    measureKey={combinedPrompt}
+                    enterTransition={MORPH_ENTER}
+                    exitTransition={MORPH_EXIT}
                     onResizeFrame={syncScrollBounds}
                   >
                     <pre className="builder-output-pre P">
@@ -659,7 +661,7 @@ export default function App() {
                         'Your combined multi-step instruction will appear here.'}
                     </pre>
                   </SmoothHeight>
-                  <motion.div layout="position" transition={MORPH_ENTER} className="builder-actions builder-actions-single">
+                  <div className="builder-actions builder-actions-single">
                     <InkButton
                       light
                       full
@@ -680,13 +682,13 @@ export default function App() {
                           : 'Copy prompt'}
                       </span>
                     </InkButton>
-                  </motion.div>
-                  </motion.div>
-                </motion.div>
-              </motion.div>
-            </motion.div>
+                  </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </motion.section>
+        </section>
       </main>
 
       <CurtainFooter

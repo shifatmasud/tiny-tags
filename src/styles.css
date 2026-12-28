@@ -464,7 +464,7 @@ button {
 }
 
 .toolbar-section {
-  padding: var(--space-6) 0 var(--space-8);
+  padding: var(--space-12) 0 var(--space-6);
 }
 
 .toolbar-bar {
@@ -573,7 +573,7 @@ button {
 }
 
 .catalog-grid-section {
-  padding: var(--space-8) 0 var(--space-24);
+  padding: var(--space-4) 0 var(--space-24);
 }
 
 .chapter {
@@ -749,6 +749,12 @@ button {
   gap: var(--space-6);
 }
 
+.bag-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .bag-list-head {
   display: flex;
   align-items: center;
@@ -808,7 +814,6 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-top: var(--space-4);
 }
 
 .topic-input-flat {
@@ -939,7 +944,7 @@ button {
 }
 
 .modal-body {
-  padding: var(--space-3) var(--space-4) var(--space-4) 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -1107,7 +1112,7 @@ main {
   z-index: 1;
   background: var(--surface-3);
   color: var(--content-7);
-  padding: var(--space-10) 0 calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-12) 0 calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
   border-radius: 0;
 }
 
@@ -1286,12 +1291,21 @@ main {
     width: 100%;
     min-width: 0;
   }
+  .toolbar-section {
+    padding: var(--space-8) 0 var(--space-4);
+  }
+  .catalog-grid-section {
+    padding: var(--space-4) 0 var(--space-16);
+  }
+  .builder-section {
+    padding: var(--space-16) 0;
+  }
+  .builder-output-box {
+    padding: var(--space-6);
+  }
 }
 
 /* Core Web Vitals scalability for large catalogs */
-.catalog-grid-section {
-  padding: var(--space-8) 0 var(--space-24);
-}
 
 .chapter {
   content-visibility: auto;
