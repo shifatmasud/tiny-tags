@@ -1,0 +1,136 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  background: var(--surface-3);
+  color: var(--content-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-3);
+  color: var(--content-1);
+  overflow-x: clip;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--surface-2);
+  outline-offset: 2px;
+}
+
+.dark-surface :focus-visible {
+  outline-color: var(--surface-1);
+}
+
+/* Accessibility skip link inside explicit aperture mask */
+.skip-link-mask {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-4);
+  z-index: 300;
+  overflow: hidden;
+  border-radius: var(--radius-7);
+  pointer-events: none;
+}
+
+.skip-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-8);
+  min-height: var(--size-8);
+  padding: 0 var(--space-5);
+  background: var(--surface-2);
+  color: var(--content-3);
+  text-decoration: none;
+  border-radius: var(--radius-7);
+  transform: translate3d(0, -110%, 0);
+  pointer-events: auto;
+}
+
+.skip-link:focus-visible {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Strictly 3 Typography Styles: D, P, L — 0 overrides anywhere else */
+.D {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.84;
+  text-wrap: balance;
+  margin-left: -0.03em;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.P {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: var(--size-4);
+  text-wrap: pretty;
+}
+
+.L {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+/* Ported from shifatmasud/cost-of-design: compositor-only WAAPI word/line masks */
+.hero-line {
+  display: block;
+}
+
+.m {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.14em 0.08em 0.16em;
+  margin: -0.14em -0.08em -0.16em;
+}
+
+.D .m {
+  padding: 0.06em 0.04em 0.08em;
+  margin: -0.06em -0.04em -0.08em;
+}
+
+.m > .mi {
+  display: inline-block;
+  transform: translateY(125%);
+}
+
+.intro-run .hero .m > .mi {
+  will-change: transform;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--size-24);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}

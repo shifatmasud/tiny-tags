@@ -1,0 +1,78 @@
+@media (max-width: 960px) {
+  .D {
+    font-size: 52px;
+  }
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+    row-gap: var(--space-12);
+  }
+}
+
+/* Keep horizontal side-by-side layout on phone "Desktop site" (~980px >= 721px) */
+@media (max-width: 720px) {
+  .hero-copy,
+  .builder-grid,
+  .modal-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-sub {
+    justify-self: start;
+    padding-bottom: 0;
+  }
+  .modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+  .modal-card[data-morph='modal'] {
+    border-radius: 0;
+    padding: 0;
+    gap: 0;
+    min-height: 100dvh;
+    grid-template-rows: auto 1fr;
+  }
+  .modal-card[data-morph='modal'] .modal-stage {
+    border-radius: 0;
+  }
+  .modal-card[data-morph='modal'] .modal-body {
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 640px) {
+  .D {
+    font-size: 48px;
+  }
+  .container {
+    padding: 0 var(--space-5);
+  }
+  .cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-12);
+  }
+  .header-pill[data-variant='hero'] {
+    padding: var(--space-2) var(--space-5);
+  }
+  .hero-copy {
+    padding: calc(var(--size-10) + var(--space-8)) var(--space-5) var(--space-8);
+  }
+  .hero-showcase {
+    height: var(--size-18);
+  }
+  .search-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+  .toolbar-section {
+    padding: var(--space-8) 0 var(--space-4);
+  }
+  .catalog-grid-section {
+    padding: var(--space-4) 0 var(--space-16);
+  }
+  .builder-section {
+    padding: var(--space-16) 0;
+  }
+  .builder-output-box {
+    padding: var(--space-6);
+  }
+}
