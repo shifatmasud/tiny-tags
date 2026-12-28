@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "lint:editorial": "node skills/minimal-editorial-ui/scripts/lint-editorial.js src",
-    "check": "npm run lint:editorial && npm run build"
+    "check": "npm run lint:editorial && npm run typecheck && npm run build"
   },
   "dependencies": {
     "framer-motion": "15.0.3",
@@ -18,7 +19,10 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.9.3",
     "vite": "^6.0.0"
   }
 }

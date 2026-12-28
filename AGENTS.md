@@ -1,38 +1,44 @@
-# AGENTS.md — Tiny Tags
+# Tiny Tags — Agent Rules & Architecture Contract
 
-Cross-agent contract for Codex, OpenCode, Cursor, Windsurf, GitHub Copilot, Gemini CLI, and any coding agent working in `shifatmasud/tiny-tags`.
+Cross-agent rules for all contributors and AI coding agents working in `shifatmasud/tiny-tags`.
 
-## Fast Verification Gate (Run Before Every Push)
+## 1. Locked Stack & Non-Negotiables
+- **Framework & Versions**: React `19.3.1`, TypeScript `5.9` (`strict: true`), Framer Motion `15.0.3`, Three.js `0.188.0`, Lenis, Vite `6`.
+- **No Tailwind / No CSS `@keyframes` / No raw Canvas2D**: Use tokenized CSS layers (`src/styles/*.css`), Framer Motion, and Three.js WebGL2 (`OffscreenCanvas` + `bitmaprenderer`).
+- **No deprecated APIs**: Never use `document.execCommand()` (use `navigator.clipboard.writeText()`).
+- **Port it. Reuse it. Never reinvent.** Reuse existing modules in `src/components/` and `src/tokens/designTokens.ts`.
 
+## 2. Unified 400ms Motion Law
+Every UI transition must import from `src/tokens/designTokens.ts` — zero bespoke durations, easing arrays, or spring constants:
+- `MOTION_DURATION_MS = 400` (`MOTION_DURATION_S = 0.4`)
+- **Enter & Layout Morph Enter**: `MOTION_ENTER_TRANSITION` (`400ms`, `[0.22, 1, 0.36, 1]`)
+- **Leave & Layout Morph Leave**: `MOTION_EXIT_TRANSITION` (`400ms`, `[0.32, 0, 0.67, 0]`)
+- **Click, Drag, Release**: `MOTION_SPRING` (`stiffness: 320, damping: 30, mass: 1`)
+- **Reduced Motion**: `useReducedMotion()` + `MOTION_INSTANT` (`{ duration: 0 }`)
+- **Typography Reveal (`D`, `P`, `L`)**: `MOTION_TEXT_STAGGER` (`D` word `0.06s`, `P` line `0.06s`, `L` line `0.04s`)
+
+## 3. Typography & Visual Chrome
+- **Strictly 3 styles**: `.D` (`56px / 0.84` uppercase, `text-box-trim: trim-both`), `.P` (`16px / 24px`), `.L` (`14px / 500`).
+- **Unified vertical stack gap**: All `D`/`P`/`L` stacks must use `var(--type-stack-gap)` (`var(--space-3)`).
+- **Strict 4px spacing scale**: Use `--space-*` / `--size-*` in `src/styles/` and `SPACE` / `SIZE` in JS/TS.
+- **Monochrome chrome**: Zero CSS gradients on UI chrome; subtle diffused inner-light rims only.
+
+## 4. Modular File Map
+- `src/main.tsx` — Entry point importing `src/styles/{tokens,base,sections,responsive,components}.css` in exact cascade order
+- `src/App.tsx` — Thin top-level composition shell
+- `src/features/header/SiteHeader.tsx` — Isolated scroll-morphing header pill
+- `src/features/hero/HeroSection.tsx` — Hero copy + 3D prism stage
+- `src/features/catalog/` — `CatalogToolbar.tsx`, `CatalogGrid.tsx`, `TagCard.tsx` (`React.memo`), `filterTags.ts`
+- `src/features/bag/PromptBag.tsx` — Selected tag sequence, topic input, presets, combined prompt output
+- `src/features/toasts/ToastStack.tsx` — Frosted card-stack toasts
+- `src/hooks/` — `useLenis.ts`, `useToasts.ts`
+- `src/tokens/designTokens.ts` — Typed single source of truth for space, size, and motion tokens
+- `src/data/tags.ts` — Typed 12-tag catalog & `buildCombinedPrompt`
+- `src/components/` — Reusable `minimal-editorial-ui` primitives (keep 1:1 with `skills/minimal-editorial-ui/components/`)
+
+## 5. Mandatory Verification Gate
+Before finishing any change, run:
 ```bash
 npm run check
 ```
-
-Runs `npm run lint:editorial` (zero-dependency static design-system & motion-token harness) followed by `npm run build` (`vite build`). Target: **0 errors, 0 warnings**.
-
-## Hard Stack Rules
-
-- **Allowed runtime**: `react` (`19.3.1`), `react-dom` (`19.3.1`), `framer-motion` (`15.0.3`), `three` (`0.188.0`), `lenis`.
-- **Forbidden**: Tailwind CSS, CSS `@keyframes`, raw Canvas2D (`getContext('2d')` outside `src/components/inkButton.js`), `-webkit-line-clamp` (clips descenders), CSS gradients on monochrome chrome, deprecated `document.execCommand`, bespoke `<button>` elements bypassing `InkButton`.
-- **Root wrapper**: Keep `<MotionConfig reducedMotion="user">` around `<App />` in `src/main.jsx`.
-
-## Design System & Motion Law (Zero Bespoke Literals)
-
-- **Monochrome chrome**: `#FFFFFF`, `#F4F4F4`, `#000000`, `#3D3D3D` only. Saturated color lives exclusively inside WebGL2 3D stages.
-- **Typography & Spacing**: `Inter` only; 3 roles (`D` display ALL CAPS `0.84` line-height, `P` body `16px / 24px / 400`, `L` label `14px / 500`). Zero trailing periods on headlines. All `D`/`P`/`L` vertical stacks use `--type-stack-gap: var(--space-3)` (`12px`), and all spacing uses `--space-*` tokens (`USE_SPACE_TOKENS`, `TYPE_STACK_GAP_CONSISTENCY`).
-- **Unified `400ms` 3-part motion law** (`src/tokens/designTokens.js`, enforced by `USE_MOTION_TOKENS` & `USE_TEXT_STAGGER_TOKENS`):
-  - **Enter, Layout Morph Enter, Odometer Roll, Ink Fill** = ease out (`MOTION_ENTER_EASE = [0.22, 1, 0.36, 1]`, `MOTION_ENTER_TRANSITION`).
-  - **Leave, Layout Morph Leave, Odometer Exit, Ink Shrink** = ease in (`MOTION_EXIT_EASE = [0.32, 0, 0.67, 0]`, `MOTION_EXIT_TRANSITION`).
-  - **Text Reveal Stagger (`MOTION_TEXT_STAGGER`)**: `D` word-by-word (`0.06s`), `P` line-by-line (`0.06s`), `L` line-by-line (`0.04s`); exit mirrors enter identically except ease-in.
-  - **Click, Drag, Release** = spring (`MOTION_SPRING`).
-  - **Instant / Reduced Motion** = `MOTION_INSTANT` + Framer Motion `useReducedMotion()`.
-- **WebGL2 compositor**: `OffscreenCanvas` + `bitmaprenderer` (`transferFromImageBitmap`) in `src/components/ThreeStage.jsx`, `MeshPhysicalMaterial` Glass/Plastic/Metal PBR, `transmissionResolutionScale = 0.5`, `ACESFilmicToneMapping` (`exposure = 1.38`). Heavy catalog WebGL2 compilation waits on `whenIntroDone()` from `src/components/SplitText.jsx`.
-
-## Key Paths
-
-- `src/App.jsx`, `src/main.jsx`, `src/styles.css` — app shell, `<MotionConfig>`, tokenized styles
-- `src/tokens/designTokens.js` — single source of truth for `SPACE`, `SIZE`, and `MOTION_*` tokens
-- `src/components/` — `InkButton.jsx`, `inkButton.js`, `SplitText.jsx`, `Odometer.jsx`, `SmoothHeight.jsx`, `FilterChips.jsx`, `CurtainFooter.jsx`, `Logo3D.jsx`, `logo3d.js`, `ThreeStage.jsx`, `TagModal.jsx`, `Icons.jsx`
-- `src/data/tags.js` — Tiny Tags catalog content
-- `skills/minimal-editorial-ui/` — canonical `minimal-editorial-ui` skill (keep 1:1 with `src/`)
-- `scripts/audit-screenshots.mjs` & `.github/workflows/screenshot-audit.yml` — Playwright visual audit
+This runs `npm run lint:editorial` (`0` errors, `0` warnings), `npm run typecheck` (`tsc --noEmit`, `0` errors), and `npm run build` (clean production Vite bundle).
