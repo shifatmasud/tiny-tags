@@ -20,7 +20,7 @@ import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
 import { Odometer } from './components/Odometer.jsx';
 import { CurtainFooter } from './components/CurtainFooter.jsx';
-import { SPACE, SIZE, MOTION_DURATION_S, MOTION_TRANSITION } from './tokens/designTokens.js';
+import { SPACE, SIZE, MOTION_DURATION_MS, MOTION_DURATION_S, MOTION_TRANSITION } from './tokens/designTokens.js';
 import { SmoothHeight } from './components/SmoothHeight.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
 import {
@@ -81,6 +81,7 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState(['WDYM', 'IPOS']);
   const [topic, setTopic] = useState('');
   const [openTagId, setOpenTagId] = useState(null);
+  const [modalClosing, setModalClosing] = useState(false);
   const [toasts, setToasts] = useState([]);
   const [toastHovered, setToastHovered] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
@@ -90,6 +91,8 @@ export default function App() {
   const lenisRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const modalCloseBtnRef = useRef(null);
+  const modalCloseTimerRef = useRef(null);
+  const modalClosingRef = useRef(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -186,15 +189,39 @@ export default function App() {
   };
 
   const openModal = (tagId, triggerEl) => {
+    if (modalCloseTimerRef.current) {
+      clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
     lastFocusedRef.current = triggerEl || document.activeElement;
     Sound.open();
+    modalClosingRef.current = false;
+    setModalClosing(false);
     setOpenTagId(tagId);
   };
 
   const closeModal = () => {
+    if (!openTagId || modalClosingRef.current) return;
     Sound.close();
-    setOpenTagId(null);
-    setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
+    const prefersReduced =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      modalClosingRef.current = false;
+      setOpenTagId(null);
+      setModalClosing(false);
+      setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
+      return;
+    }
+    modalClosingRef.current = true;
+    setModalClosing(true);
+    modalCloseTimerRef.current = setTimeout(() => {
+      modalCloseTimerRef.current = null;
+      modalClosingRef.current = false;
+      setOpenTagId(null);
+      setModalClosing(false);
+      setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
+    }, MOTION_DURATION_MS);
   };
 
   const handleGroupClick = (groupId) => {
@@ -408,6 +435,7 @@ export default function App() {
             <SmoothHeight
               transition={SPRING_PANEL}
               onResizeFrame={syncScrollBounds}
+              overflow="visible"
             >
               <div className="cards-grid">
                 <AnimatePresence mode="popLayout">
@@ -427,66 +455,94 @@ export default function App() {
                   ) : (
                     filteredTags.map((tag) => {
                       const isSelected = selectedIds.includes(tag.id);
+                      const isOpen = openTagId === tag.id;
                       return (
                         <motion.article
                           key={tag.id}
-                          layout="position"
+                          layout={isOpen ? false : 'position'}
+                          layoutId={isOpen ? undefined : `tag-card-${tag.id}`}
                           initial={{ opacity: 0, y: 24 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -24 }}
                           transition={SPRING_PANEL}
-                          className="tag-card"
+                          className={`tag-card${isOpen ? ' tag-card--morphed' : ''}`}
+                          aria-hidden={isOpen || undefined}
                         >
-                        <TagStage3D
-                          tagId={tag.id}
-                          radius={12}
-                          className="tag-card-stage"
-                          ariaLabel={`Inspect ${tag.tag} 3D sculpture`}
-                          onClick={(e) => openModal(tag.id, e.currentTarget)}
-                        />
-                        <div className="tag-card-body">
-                          <div className="tag-card-top">
-                            <h2 className="D">{tag.tag}</h2>
-                          </div>
-                          <div className="P tag-meaning">{tag.meaning}</div>
-                          <div className="tag-card-actions">
-                            <InkButton
-                              sm
-                              full
-                              className="pill--stable-action"
-                              aria-pressed={isSelected}
-                              onClick={() => toggleSelected(tag.id)}
+                          <motion.div
+                            layoutId={isOpen ? undefined : `tag-stage-${tag.id}`}
+                            transition={SPRING_PANEL}
+                            className="tag-card-stage-wrap"
+                          >
+                            <TagStage3D
+                              tagId={tag.id}
+                              radius={12}
+                              className="tag-card-stage"
+                              ariaLabel={`Inspect ${tag.tag} 3D sculpture`}
+                              onClick={(e) => openModal(tag.id, e.currentTarget)}
+                            />
+                          </motion.div>
+                          <div className="tag-card-body">
+                            <div className="tag-card-top">
+                              <motion.h2
+                                layout="position"
+                                layoutId={isOpen ? undefined : `tag-title-${tag.id}`}
+                                transition={SPRING_PANEL}
+                                className="D"
+                              >
+                                {tag.tag}
+                              </motion.h2>
+                            </div>
+                            <motion.div
+                              layout="position"
+                              layoutId={isOpen ? undefined : `tag-meaning-${tag.id}`}
+                              transition={SPRING_PANEL}
+                              className="P tag-meaning"
                             >
-                              {isSelected ? (
-                                <IconCheck size={14} />
-                              ) : (
-                                <IconPlus size={14} />
-                              )}
-                              <span>{isSelected ? 'In bag' : 'Add to bag'}</span>
-                            </InkButton>
-                            <InkButton
-                              icon
-                              secondary
-                              noRoll
-                              onClick={() =>
-                                handleCopy(
-                                  tag.prompt,
-                                  `Copied ${tag.tag} prompt`,
-                                  tag.id
-                                )
-                              }
-                              aria-label={`Copy ${tag.tag} prompt`}
+                              {tag.meaning}
+                            </motion.div>
+                            <motion.div
+                              layout="position"
+                              layoutId={isOpen ? undefined : `tag-actions-${tag.id}`}
+                              transition={SPRING_PANEL}
+                              className="tag-card-actions"
                             >
-                              {copiedId === tag.id ? (
-                                <IconCheck size={15} />
-                              ) : (
-                                <IconCopy size={15} />
-                              )}
-                            </InkButton>
+                              <InkButton
+                                sm
+                                full
+                                className="pill--stable-action"
+                                aria-pressed={isSelected}
+                                onClick={() => toggleSelected(tag.id)}
+                              >
+                                {isSelected ? (
+                                  <IconCheck size={14} />
+                                ) : (
+                                  <IconPlus size={14} />
+                                )}
+                                <span>{isSelected ? 'In bag' : 'Add to bag'}</span>
+                              </InkButton>
+                              <InkButton
+                                icon
+                                secondary
+                                noRoll
+                                onClick={() =>
+                                  handleCopy(
+                                    tag.prompt,
+                                    `Copied ${tag.tag} prompt`,
+                                    tag.id
+                                  )
+                                }
+                                aria-label={`Copy ${tag.tag} prompt`}
+                              >
+                                {copiedId === tag.id ? (
+                                  <IconCheck size={15} />
+                                ) : (
+                                  <IconCopy size={15} />
+                                )}
+                              </InkButton>
+                            </motion.div>
                           </div>
-                        </div>
-                      </motion.article>
-                    );
+                        </motion.article>
+                      );
                     })
                   )}
                 </AnimatePresence>
@@ -701,106 +757,174 @@ export default function App() {
         date="December 2026"
       />
 
-      {/* Modal Inspector — masked concentric slide via Framer Motion */}
+      {/* Modal Inspector — shared-element morph + frosted scrim + two-phase masked non-shared text */}
       <AnimatePresence>
         {openTag && (
-          <div
+          <motion.div
+            key={`modal-overlay-${openTag.id}`}
             className="modal-overlay"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-heading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={SPRING_PANEL}
             onClick={(e) => {
               if (e.target === e.currentTarget) closeModal();
             }}
           >
-            <div className="modal-mask">
+            <motion.div
+              layoutId={`tag-card-${openTag.id}`}
+              transition={SPRING_PANEL}
+              className="modal-card"
+            >
               <motion.div
-                className="modal-card"
-                initial={{ y: '104%' }}
-                animate={{ y: '0%' }}
-                exit={{ y: '-104%' }}
+                layoutId={`tag-stage-${openTag.id}`}
                 transition={SPRING_PANEL}
+                className="modal-stage-wrap"
               >
-                <div className="modal-stage-wrap">
-                  <TagStage3D
-                    tagId={openTag.id}
-                    radius={12}
-                    isModal
-                    className="modal-stage"
-                    ariaLabel={`Interactive 3D specimen for ${openTag.tag}`}
-                  />
+                <TagStage3D
+                  tagId={openTag.id}
+                  radius={null}
+                  isModal
+                  className="modal-stage"
+                  ariaLabel={`Interactive 3D specimen for ${openTag.tag}`}
+                />
+              </motion.div>
+
+              <div className="modal-body">
+                <div className="modal-top">
+                  <div className="modal-title-group">
+                    <motion.h2
+                      id="modal-heading"
+                      layout="position"
+                      layoutId={`tag-title-${openTag.id}`}
+                      transition={SPRING_PANEL}
+                      className="D"
+                    >
+                      {openTag.tag}
+                    </motion.h2>
+                    <motion.div
+                      layout="position"
+                      layoutId={`tag-meaning-${openTag.id}`}
+                      transition={SPRING_PANEL}
+                      className="L"
+                      style={{ color: 'var(--content-2)' }}
+                    >
+                      {openTag.meaning}
+                    </motion.div>
+                  </div>
+                  <div className="modal-reveal-mask modal-close-mask">
+                    <motion.div
+                      initial={{ y: '115%', opacity: 0 }}
+                      animate={
+                        modalClosing
+                          ? { y: '-115%', opacity: 0 }
+                          : { y: '0%', opacity: 1 }
+                      }
+                      transition={
+                        modalClosing
+                          ? MOTION_TRANSITION
+                          : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S }
+                      }
+                    >
+                      <InkButton
+                        ref={modalCloseBtnRef}
+                        ghost
+                        icon
+                        noRoll
+                        onClick={closeModal}
+                        aria-label="Close inspector"
+                      >
+                        <IconX size={16} />
+                      </InkButton>
+                    </motion.div>
+                  </div>
                 </div>
 
-                <div className="modal-body">
-                  <div className="modal-top">
-                    <div className="modal-title-group">
-                      <h2 id="modal-heading" className="D">
-                        {openTag.tag}
-                      </h2>
-                      <div className="L" style={{ color: 'var(--content-2)' }}>
-                        {openTag.meaning}
-                      </div>
-                    </div>
-                    <InkButton
-                      ref={modalCloseBtnRef}
-                      icon
-                      noRoll
-                      onClick={closeModal}
-                      aria-label="Close inspector"
-                    >
-                      <IconX size={16} />
-                    </InkButton>
-                  </div>
+                <div className="modal-reveal-mask">
+                  <motion.p
+                    className="P"
+                    style={{ willChange: 'transform' }}
+                    initial={{ y: '115%' }}
+                    animate={modalClosing ? { y: '-115%' } : { y: '0%' }}
+                    transition={
+                      modalClosing
+                        ? MOTION_TRANSITION
+                        : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S }
+                    }
+                  >
+                    {openTag.explanation}
+                  </motion.p>
+                </div>
 
-                  <p className="P">{openTag.explanation}</p>
-
-                  <div className="modal-template-box">
+                <div className="modal-reveal-mask">
+                  <motion.div
+                    className="modal-template-box"
+                    style={{ willChange: 'transform' }}
+                    initial={{ y: '115%' }}
+                    animate={modalClosing ? { y: '-115%' } : { y: '0%' }}
+                    transition={
+                      modalClosing
+                        ? MOTION_TRANSITION
+                        : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S + 0.06 }
+                    }
+                  >
                     <span className="L" style={{ color: 'var(--content-2)' }}>
                       Prompt template
                     </span>
                     <p className="modal-template-text P">{openTag.prompt}</p>
-                  </div>
-
-                  <div className="modal-actions">
-                    <InkButton
-                      secondary
-                      className="pill--stable-copy"
-                      onClick={() =>
-                        handleCopy(
-                          openTag.prompt,
-                          `Copied ${openTag.tag} prompt`,
-                          `modal-${openTag.id}`
-                        )
-                      }
-                    >
-                      {copiedId === `modal-${openTag.id}` ? (
-                        <IconCheck size={15} />
-                      ) : (
-                        <IconCopy size={15} />
-                      )}
-                      <span>
-                        {copiedId === `modal-${openTag.id}`
-                          ? 'Copied prompt'
-                          : 'Copy prompt'}
-                      </span>
-                    </InkButton>
-                    <InkButton className="pill--stable-action" aria-pressed={selectedIds.includes(openTag.id)} onClick={() => toggleSelected(openTag.id)}>
-                      {selectedIds.includes(openTag.id) ? (
-                        <IconCheck size={15} />
-                      ) : (
-                        <IconPlus size={15} />
-                      )}
-                      <span>
-                        {selectedIds.includes(openTag.id)
-                          ? 'In bag'
-                          : 'Add to bag'}
-                      </span>
-                    </InkButton>
-                  </div>
+                  </motion.div>
                 </div>
-              </motion.div>
-            </div>
-          </div>
+
+                <motion.div
+                  layout="position"
+                  layoutId={`tag-actions-${openTag.id}`}
+                  transition={SPRING_PANEL}
+                  className="modal-actions"
+                >
+                  <InkButton
+                    sm
+                    full
+                    className="pill--stable-action"
+                    aria-pressed={selectedIds.includes(openTag.id)}
+                    onClick={() => toggleSelected(openTag.id)}
+                  >
+                    {selectedIds.includes(openTag.id) ? (
+                      <IconCheck size={14} />
+                    ) : (
+                      <IconPlus size={14} />
+                    )}
+                    <span>
+                      {selectedIds.includes(openTag.id)
+                        ? 'In bag'
+                        : 'Add to bag'}
+                    </span>
+                  </InkButton>
+                  <InkButton
+                    icon
+                    secondary
+                    noRoll
+                    onClick={() =>
+                      handleCopy(
+                        openTag.prompt,
+                        `Copied ${openTag.tag} prompt`,
+                        `modal-${openTag.id}`
+                      )
+                    }
+                    aria-label={`Copy ${openTag.tag} prompt`}
+                  >
+                    {copiedId === `modal-${openTag.id}` ? (
+                      <IconCheck size={15} />
+                    ) : (
+                      <IconCopy size={15} />
+                    )}
+                  </InkButton>
+                </motion.div>
+              </div>
+            </motion.div>
+          </motion.div>
         )}
       </AnimatePresence>
 

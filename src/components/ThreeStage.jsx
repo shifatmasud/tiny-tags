@@ -680,7 +680,7 @@ export function TagStage3D({
         type="button"
         ref={elRef}
         className={`stage-3d-slot ${className}`}
-        style={{ borderRadius: `${radius}px`, background: bgFallback }}
+        style={{ ...(radius != null ? { borderRadius: `${radius}px` } : {}), background: bgFallback }}
         aria-label={ariaLabel || `Inspect ${tagId} 3D specimen`}
         onClick={(e) => {
           if (dragRef.current.moved) {
@@ -700,7 +700,7 @@ export function TagStage3D({
     <div
       ref={elRef}
       className={`stage-3d-slot ${className}`}
-      style={{ borderRadius: `${radius}px`, background: bgFallback }}
+      style={{ ...(radius != null ? { borderRadius: `${radius}px` } : {}), background: bgFallback }}
       aria-label={ariaLabel || `${tagId} interactive 3D specimen`}
       {...handlers}
     >

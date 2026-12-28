@@ -595,6 +595,7 @@ button {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: var(--space-10);
   row-gap: var(--space-16);
+  overflow: visible;
 }
 
 .tag-card {
@@ -603,6 +604,16 @@ button {
   gap: var(--space-6);
   padding: 0;
   background: transparent;
+}
+
+.tag-card--morphed {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tag-card-stage-wrap {
+  display: block;
+  width: 100%;
 }
 
 .tag-card-stage {
@@ -834,7 +845,9 @@ button {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--surface-4);
+  background: var(--surface-10);
+  -webkit-backdrop-filter: var(--surface-16);
+  backdrop-filter: var(--surface-16);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -842,14 +855,9 @@ button {
   overflow-y: auto;
 }
 
-.modal-mask {
-  overflow: hidden;
-  border-radius: var(--radius-6);
+.modal-card {
   width: 100%;
   max-width: var(--size-23);
-}
-
-.modal-card {
   background: var(--surface-1);
   border-radius: var(--radius-6);
   padding: var(--space-4);
@@ -857,6 +865,7 @@ button {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: var(--space-6);
   align-items: stretch;
+  overflow: hidden;
 }
 
 .modal-stage-wrap {
@@ -869,6 +878,7 @@ button {
   aspect-ratio: 4 / 3;
   height: 100%;
   min-height: var(--size-17);
+  border-radius: var(--radius-3);
 }
 
 .modal-body {
@@ -891,6 +901,18 @@ button {
   gap: var(--space-2);
 }
 
+.modal-reveal-mask {
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+
+.modal-close-mask {
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0;
+}
+
 .modal-template-box {
   background: transparent;
   padding: var(--space-2) 0 0;
@@ -906,9 +928,20 @@ button {
 
 .modal-actions {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin-top: auto;
+  padding-top: var(--space-3);
+}
+
+.modal-actions .pill--ink-full {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.modal-actions .pill--ink-icon {
+  flex-shrink: 0;
 }
 
 /* Physical Frosted Dark Card-Stack Toasts (stacked deck depth + hover fan-out) */
@@ -1120,8 +1153,22 @@ main {
     justify-self: start;
     padding-bottom: 0;
   }
+  .modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+  .modal-card {
+    border-radius: 0;
+    padding: 0;
+    gap: 0;
+    min-height: 100dvh;
+    grid-template-rows: auto 1fr;
+  }
+  .modal-stage {
+    border-radius: 0;
+  }
   .modal-body {
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    padding: var(--space-5);
   }
 }
 
