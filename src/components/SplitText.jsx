@@ -134,7 +134,9 @@ export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
         resolve();
       }
     };
-    const keyframes = wasInFlight ? { y: '-125%' } : { y: ['0%', '-125%'] };
+    const currentTransform = wasInFlight ? window.getComputedStyle(el).transform : 'none';
+    const hasMatrix = currentTransform && currentTransform !== 'none';
+    const keyframes = wasInFlight && hasMatrix ? { y: '-125%' } : { y: ['0%', '-125%'] };
     const controls = animate(el, keyframes, {
       duration: durSec,
       delay: delaySec,

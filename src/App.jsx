@@ -98,6 +98,7 @@ export default function App() {
   const modalRafRef = useRef(0);
   const modalPhaseRef = useRef('closed');
   const leaveDoneCountRef = useRef(0);
+  const closeBtnLeaveDoneRef = useRef(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -127,12 +128,15 @@ export default function App() {
       else lenisRef.current.start();
     }
     if (openTagId) {
-      setTimeout(() => modalCloseBtnRef.current?.focus(), 40);
+      const focusTimer = setTimeout(() => modalCloseBtnRef.current?.focus(), 40);
       const onKey = (e) => {
         if (e.key === 'Escape') closeModal();
       };
       window.addEventListener('keydown', onKey);
-      return () => window.removeEventListener('keydown', onKey);
+      return () => {
+        clearTimeout(focusTimer);
+        window.removeEventListener('keydown', onKey);
+      };
     }
     return undefined;
   }, [openTagId]);
@@ -220,12 +224,23 @@ export default function App() {
     }, MOTION_DURATION_MS + 20);
   };
 
+  const maybeStartReturnMorph = () => {
+    if (modalPhaseRef.current !== 'closing-text') return;
+    if (leaveDoneCountRef.current >= 3 && closeBtnLeaveDoneRef.current) {
+      startReturnMorph(openTagId);
+    }
+  };
+
   const handleModalTextLeaveDone = () => {
     if (modalPhaseRef.current !== 'closing-text') return;
     leaveDoneCountRef.current += 1;
-    if (leaveDoneCountRef.current >= 3) {
-      startReturnMorph(openTagId);
-    }
+    maybeStartReturnMorph();
+  };
+
+  const handleCloseBtnLeaveDone = () => {
+    if (modalPhaseRef.current !== 'closing-text') return;
+    closeBtnLeaveDoneRef.current = true;
+    maybeStartReturnMorph();
   };
 
   const openModal = (tagId, triggerEl) => {
@@ -282,12 +297,13 @@ export default function App() {
       return;
     }
     leaveDoneCountRef.current = 0;
+    closeBtnLeaveDoneRef.current = false;
     modalPhaseRef.current = 'closing-text';
     setModalPhase('closing-text');
-    // Safety fallback in case a callback is skipped (e.g. tab backgrounded)
+    // Generous safety net only for backgrounded/throttled tabs (never cuts off normal exits)
     modalCloseTimerRef.current = setTimeout(() => {
       startReturnMorph(openTagId);
-    }, MOTION_DURATION_MS + 420);
+    }, 2000);
   };
 
   const handleGroupClick = (groupId) => {
@@ -872,7 +888,7 @@ export default function App() {
                       <motion.div
                         layout="position"
                         transition={SPRING_PANEL}
-                        className={modalPhase === 'entering' || modalPhase === 'closing-morph' ? 'P tag-meaning' : 'L'}
+                        className={modalPhase === 'entering' || modalPhase === 'closing-morph' ? 'P tag-meaning' : 'P'}
                         style={{ color: 'var(--content-2)' }}
                       >
                         {openTag.meaning}
@@ -892,6 +908,11 @@ export default function App() {
                               ? MOTION_TRANSITION
                               : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S }
                           }
+                          onAnimationComplete={() => {
+                            if (modalPhaseRef.current === 'closing-text') {
+                              handleCloseBtnLeaveDone();
+                            }
+                          }}
                           style={{ transformOrigin: 'center center', willChange: 'transform, opacity' }}
                         >
                           <InkButton

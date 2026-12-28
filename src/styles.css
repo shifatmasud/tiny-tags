@@ -614,6 +614,8 @@ button {
 }
 
 .tag-card-stage-wrap {
+  position: relative;
+  z-index: 5;
   display: block;
   width: 100%;
 }
@@ -630,6 +632,8 @@ button {
 }
 
 .tag-card-top {
+  position: relative;
+  z-index: 4;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -642,6 +646,8 @@ button {
 }
 
 .tag-meaning {
+  position: relative;
+  z-index: 3;
   color: var(--content-2);
   white-space: nowrap;
   overflow: hidden;
@@ -649,6 +655,8 @@ button {
 }
 
 .tag-card-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -908,6 +916,8 @@ button {
 }
 
 .modal-stage-wrap {
+  position: relative;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -940,7 +950,24 @@ button {
   gap: var(--space-2);
 }
 
+.modal-title-group .D {
+  position: relative;
+  z-index: 4;
+}
+
+.modal-title-group .P {
+  position: relative;
+  z-index: 3;
+}
+
+.modal-body > .P {
+  position: relative;
+  z-index: 2;
+}
+
 .modal-close-mask {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
 }
 
@@ -952,12 +979,21 @@ button {
   gap: var(--space-2);
 }
 
+.modal-template-box .L {
+  position: relative;
+  z-index: 3;
+}
+
 .modal-template-text {
+  position: relative;
+  z-index: 2;
   margin: 0;
   color: var(--content-1);
 }
 
 .modal-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -1509,9 +1545,14 @@ main {
 
 .pill-surface::after,
 .pill-white::after,
-.pill--ink-light::after,
 .pill--ink-secondary::after {
   box-shadow: var(--surface-21);
+}
+
+.pill--ink-light::after {
+  box-shadow:
+    inset 0 1px 4px color-mix(in srgb, var(--surface-2) 24%, transparent),
+    inset 0 0 5px color-mix(in srgb, var(--surface-2) 14%, transparent);
 }
 
 .pill--ink-light.pill--ink-secondary::after {
