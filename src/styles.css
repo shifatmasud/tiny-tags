@@ -1529,6 +1529,8 @@ main {
 .reel {
   position: relative;
   display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
   line-height: 1;
 }
 

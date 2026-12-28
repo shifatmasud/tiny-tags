@@ -63,6 +63,7 @@ export const MOTION_EXIT_TRANSITION = {
 };
 
 export const MOTION_TRANSITION = MOTION_ENTER_TRANSITION;
+export const MOTION_INSTANT = { duration: 0 };
 
 export const MOTION_SPRING = {
   type: 'spring',

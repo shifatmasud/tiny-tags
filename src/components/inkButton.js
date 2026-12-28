@@ -1,12 +1,14 @@
 // Ink button engine — pure clip-path M3 state-layer flood/drain + spring magnet/squash/ripple.
 // house.ts
-import { MOTION_DURATION_S } from '../tokens/designTokens.js';
+import {
+  MOTION_DURATION_S,
+  MOTION_ENTER_EASE,
+  MOTION_EXIT_EASE
+} from '../tokens/designTokens.js';
 
 var HOUSE = {
-  IN: [0.19, 1, 0.22, 1],
-  INOUT: [0.65, 0, 0.35, 1],
-  CSS_IN: "cubic-bezier(0.19, 1, 0.22, 1)",
-  CSS_INOUT: "cubic-bezier(0.65, 0, 0.35, 1)",
+  IN: MOTION_ENTER_EASE,
+  INOUT: MOTION_EXIT_EASE,
   DUR_IN: MOTION_DURATION_S,
   DUR_OUT: MOTION_DURATION_S,
   DUR_UI: MOTION_DURATION_S,

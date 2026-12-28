@@ -181,16 +181,20 @@ function buildTagSculpture(tagId, mats) {
     };
   } else if (tagId === 'ELI5') {
     add(new RoundedBoxGeometry(1.36, 0.22, 0.88, 5, 0.06), mats.metal, 0, -0.62, 0);
-    const col = add(new THREE.CylinderGeometry(0.26, 0.34, 0.46, 40), mats.plastic, 0, -0.24, 0);
+    const col = add(new THREE.CylinderGeometry(0.26, 0.34, 0.46, 40), mats.plastic, 0, -0.28, 0);
     const orb = add(new THREE.SphereGeometry(0.32, 42, 42), mats.glass, 0, 0.46, 0);
-    const halo = add(new THREE.TorusGeometry(0.56, 0.036, 18, 64), mats.metal, 0, 0.46, 0);
-    halo.rotation.x = Math.PI / 2.2;
+    const haloGeo = new THREE.TorusGeometry(0.56, 0.036, 18, 64);
+    haloGeo.rotateX(Math.PI / 2);
+    const halo = add(haloGeo, mats.metal, 0, 0.46, 0);
+    halo.rotation.order = 'YXZ';
+    halo.rotation.x = 0.24;
     anim.update = (t, sx, sy) => {
       const lift = 0.46 + Math.sin(t * 1.3) * 0.05;
       orb.position.set(sx * 0.14, lift, 0);
       halo.position.set(sx * 0.14, lift, 0);
       halo.rotation.y = t * 0.55 + sx * 0.9;
-      halo.rotation.x = Math.PI / 2.2 + sy * 0.25;
+      halo.rotation.x = 0.24 + THREE.MathUtils.clamp(sy, -1, 1) * 0.14;
+      halo.rotation.z = Math.sin(t * 0.7) * 0.14;
       col.rotation.y = sx * 0.5;
     };
   } else if (tagId === 'TLDR') {

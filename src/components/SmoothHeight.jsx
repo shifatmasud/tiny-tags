@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 
 import {
   MOTION_ENTER_TRANSITION,
-  MOTION_EXIT_TRANSITION
+  MOTION_EXIT_TRANSITION,
+  MOTION_INSTANT
 } from '../tokens/designTokens.js';
 
 /**
@@ -57,7 +58,7 @@ export function SmoothHeight({
   }, []);
 
   const activeTransition = !hasMeasuredRef.current
-    ? { duration: 0 }
+    ? MOTION_INSTANT
     : shrinking
       ? exitTransition
       : enterTransition;

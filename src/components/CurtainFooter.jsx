@@ -3,7 +3,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import {
   MOTION_ENTER_TRANSITION,
   MOTION_EXIT_TRANSITION,
-  MOTION_SPRING
+  MOTION_SPRING,
+  MOTION_INSTANT
 } from '../tokens/designTokens.js';
 import { Logo3D } from './Logo3D.jsx';
 
@@ -48,9 +49,9 @@ export function CurtainFooter({
   }, []);
 
   const ulActive = hovered || focused || tapped;
-  const tapTransition = prefersReduced ? { duration: 0 } : MOTION_SPRING;
+  const tapTransition = prefersReduced ? MOTION_INSTANT : MOTION_SPRING;
   const ulTransition = prefersReduced
-    ? { duration: 0 }
+    ? MOTION_INSTANT
     : ulActive
       ? MOTION_ENTER_TRANSITION
       : MOTION_EXIT_TRANSITION;
