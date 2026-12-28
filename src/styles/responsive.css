@@ -51,7 +51,7 @@
     row-gap: var(--space-12);
   }
   .header-pill[data-variant='hero'] {
-    padding: var(--space-2) var(--space-5);
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
   }
   .hero-copy {
     padding: calc(var(--size-10) + var(--space-8)) var(--space-5) var(--space-8);

@@ -29,10 +29,10 @@
   will-change: transform, border-radius;
 }
 
-/* Variant 1 (hero): Full-width bar aligned with hero text column */
+/* Variant 1 (hero): Full-width bar aligned with hero text column (-4px optical pull on right capsule) */
 .header-pill[data-variant='hero'] {
   max-width: 100%;
-  padding: var(--space-2) max(var(--space-6), calc((100vw - var(--size-24)) / 2 + var(--space-6)));
+  padding: var(--space-2) max(var(--space-5), calc((100vw - var(--size-24)) / 2 + var(--space-5))) var(--space-2) max(var(--space-6), calc((100vw - var(--size-24)) / 2 + var(--space-6)));
 }
 
 /* Variant 2 (pill): Floating glass pill morphed via Framer Motion variants + layout */
