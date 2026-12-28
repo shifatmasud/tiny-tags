@@ -8,8 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint:editorial": "node skills/minimal-editorial-ui/scripts/lint-editorial.js src",
-    "check": "npm run lint:editorial && npm run typecheck && npm run build"
+    "lint:editorial": "node scripts/lint-editorial.cjs src",
+    "check": "npm run lint:editorial && npm run typecheck && npm run build",
+    "scaffold": "node scripts/scaffold.mjs"
   },
   "dependencies": {
     "framer-motion": "15.0.3",
