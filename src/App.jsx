@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   AnimatePresence,
   LayoutGroup,
@@ -21,9 +20,10 @@ import { HeroSplitSequence, ScrollSplitText } from './components/SplitText.jsx';
 import { FilterChips } from './components/FilterChips.jsx';
 import { Odometer } from './components/Odometer.jsx';
 import { CurtainFooter } from './components/CurtainFooter.jsx';
-import { SPACE, SIZE, MOTION_DURATION_MS, MOTION_DURATION_S, MOTION_TRANSITION } from './tokens/designTokens.js';
+import { SPACE, SIZE, MOTION_DURATION_S, MOTION_TRANSITION } from './tokens/designTokens.js';
 import { SmoothHeight } from './components/SmoothHeight.jsx';
 import { TagStage3D, setUnifiedLenis } from './components/ThreeStage.jsx';
+import { TagModal } from './components/TagModal.jsx';
 import {
   IconCopy,
   IconCheck,
@@ -82,8 +82,6 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState(['WDYM', 'IPOS']);
   const [topic, setTopic] = useState('');
   const [openTagId, setOpenTagId] = useState(null);
-  const [modalPhase, setModalPhase] = useState('closed'); // 'closed' | 'entering' | 'open' | 'closing-text' | 'closing-morph'
-  const [cardRect, setCardRect] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [toastHovered, setToastHovered] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
@@ -93,12 +91,6 @@ export default function App() {
   const lenisRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const cardRefs = useRef(new Map());
-  const modalCloseBtnRef = useRef(null);
-  const modalCloseTimerRef = useRef(null);
-  const modalRafRef = useRef(0);
-  const modalPhaseRef = useRef('closed');
-  const leaveDoneCountRef = useRef(0);
-  const closeBtnLeaveDoneRef = useRef(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -127,18 +119,6 @@ export default function App() {
       if (openTagId) lenisRef.current.stop();
       else lenisRef.current.start();
     }
-    if (openTagId) {
-      const focusTimer = setTimeout(() => modalCloseBtnRef.current?.focus(), 40);
-      const onKey = (e) => {
-        if (e.key === 'Escape') closeModal();
-      };
-      window.addEventListener('keydown', onKey);
-      return () => {
-        clearTimeout(focusTimer);
-        window.removeEventListener('keydown', onKey);
-      };
-    }
-    return undefined;
   }, [openTagId]);
 
   const dismissToast = (id) => {
@@ -197,113 +177,11 @@ export default function App() {
     });
   };
 
-  const measureCardRect = (tagId) => {
-    const node = cardRefs.current.get(tagId);
-    if (!node) return null;
-    const r = node.getBoundingClientRect();
-    return { top: r.top, left: r.left, width: r.width, height: r.height };
-  };
-
-  const startReturnMorph = (tagId) => {
-    if (modalPhaseRef.current !== 'closing-text') return;
-    if (modalCloseTimerRef.current) {
-      clearTimeout(modalCloseTimerRef.current);
-      modalCloseTimerRef.current = null;
-    }
-    const freshRect = measureCardRect(tagId);
-    if (freshRect) setCardRect(freshRect);
-    modalPhaseRef.current = 'closing-morph';
-    setModalPhase('closing-morph');
-    modalCloseTimerRef.current = setTimeout(() => {
-      modalCloseTimerRef.current = null;
-      modalPhaseRef.current = 'closed';
-      setModalPhase('closed');
-      setOpenTagId(null);
-      setCardRect(null);
-      setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
-    }, MOTION_DURATION_MS + 20);
-  };
-
-  const maybeStartReturnMorph = () => {
-    if (modalPhaseRef.current !== 'closing-text') return;
-    if (leaveDoneCountRef.current >= 3 && closeBtnLeaveDoneRef.current) {
-      startReturnMorph(openTagId);
-    }
-  };
-
-  const handleModalTextLeaveDone = () => {
-    if (modalPhaseRef.current !== 'closing-text') return;
-    leaveDoneCountRef.current += 1;
-    maybeStartReturnMorph();
-  };
-
-  const handleCloseBtnLeaveDone = () => {
-    if (modalPhaseRef.current !== 'closing-text') return;
-    closeBtnLeaveDoneRef.current = true;
-    maybeStartReturnMorph();
-  };
+  const getCardElement = (tagId) => cardRefs.current.get(tagId) || null;
 
   const openModal = (tagId, triggerEl) => {
-    if (modalCloseTimerRef.current) {
-      clearTimeout(modalCloseTimerRef.current);
-      modalCloseTimerRef.current = null;
-    }
-    if (modalRafRef.current) {
-      cancelAnimationFrame(modalRafRef.current);
-      modalRafRef.current = 0;
-    }
     lastFocusedRef.current = triggerEl || document.activeElement;
-    Sound.open();
-    const prefersReduced =
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const rect = measureCardRect(tagId);
-    setCardRect(rect);
     setOpenTagId(tagId);
-    if (prefersReduced || !rect) {
-      modalPhaseRef.current = 'open';
-      setModalPhase('open');
-      return;
-    }
-    modalPhaseRef.current = 'entering';
-    setModalPhase('entering');
-    modalRafRef.current = requestAnimationFrame(() => {
-      modalRafRef.current = requestAnimationFrame(() => {
-        modalRafRef.current = 0;
-        if (modalPhaseRef.current === 'entering') {
-          modalPhaseRef.current = 'open';
-          setModalPhase('open');
-        }
-      });
-    });
-  };
-
-  const closeModal = () => {
-    if (!openTagId || modalPhaseRef.current === 'closing-text' || modalPhaseRef.current === 'closing-morph') return;
-    if (modalRafRef.current) {
-      cancelAnimationFrame(modalRafRef.current);
-      modalRafRef.current = 0;
-    }
-    Sound.close();
-    const prefersReduced =
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      modalPhaseRef.current = 'closed';
-      setModalPhase('closed');
-      setOpenTagId(null);
-      setCardRect(null);
-      setTimeout(() => lastFocusedRef.current?.focus?.(), 40);
-      return;
-    }
-    leaveDoneCountRef.current = 0;
-    closeBtnLeaveDoneRef.current = false;
-    modalPhaseRef.current = 'closing-text';
-    setModalPhase('closing-text');
-    // Generous safety net only for backgrounded/throttled tabs (never cuts off normal exits)
-    modalCloseTimerRef.current = setTimeout(() => {
-      startReturnMorph(openTagId);
-    }, 2000);
   };
 
   const handleGroupClick = (groupId) => {
@@ -819,202 +697,19 @@ export default function App() {
         date="December 2026"
       />
 
-      {/* Modal Inspector — React Portal at highest z-index, single-instance morph (zero crossfade) */}
-      {openTag &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <>
-            <motion.div
-              className="modal-scrim"
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: modalPhase === 'entering' || modalPhase === 'closing-morph' ? 0 : 1 }}
-              transition={SPRING_PANEL}
-              onClick={closeModal}
-            />
-            <div
-              className={`modal-overlay${modalPhase === 'entering' || modalPhase === 'closing-morph' ? ' modal-overlay--morphing' : ''}`}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="modal-heading"
-              onClick={(e) => {
-                if (e.target === e.currentTarget) closeModal();
-              }}
-            >
-              <motion.div
-                layout
-                transition={SPRING_PANEL}
-                data-morph={modalPhase === 'entering' || modalPhase === 'closing-morph' ? 'card' : 'modal'}
-                className="modal-card"
-                style={
-                  (modalPhase === 'entering' || modalPhase === 'closing-morph') && cardRect
-                    ? {
-                        position: 'fixed',
-                        top: cardRect.top,
-                        left: cardRect.left,
-                        width: cardRect.width,
-                        height: cardRect.height,
-                        maxWidth: 'none',
-                        minHeight: 0
-                      }
-                    : undefined
-                }
-              >
-                <motion.div
-                  layout
-                  transition={SPRING_PANEL}
-                  className="modal-stage-wrap"
-                >
-                  <TagStage3D
-                    tagId={openTag.id}
-                    radius={null}
-                    isModal
-                    className="modal-stage"
-                    ariaLabel={`Interactive 3D specimen for ${openTag.tag}`}
-                  />
-                </motion.div>
-
-                <div className="modal-body">
-                  <div className="modal-top">
-                    <div className="modal-title-group">
-                      <motion.h2
-                        id="modal-heading"
-                        layout="position"
-                        transition={SPRING_PANEL}
-                        className="D"
-                      >
-                        {openTag.tag}
-                      </motion.h2>
-                      <motion.div
-                        layout="position"
-                        transition={SPRING_PANEL}
-                        className={modalPhase === 'entering' || modalPhase === 'closing-morph' ? 'P tag-meaning' : 'P'}
-                        style={{ color: 'var(--content-2)' }}
-                      >
-                        {openTag.meaning}
-                      </motion.div>
-                    </div>
-                    {(modalPhase === 'open' || modalPhase === 'closing-text') && (
-                      <div className="modal-close-mask">
-                        <motion.div
-                          initial={{ scale: 0, rotate: -90, opacity: 0 }}
-                          animate={
-                            modalPhase === 'closing-text'
-                              ? { scale: 0, rotate: 90, opacity: 0 }
-                              : { scale: 1, rotate: 0, opacity: 1 }
-                          }
-                          transition={
-                            modalPhase === 'closing-text'
-                              ? MOTION_TRANSITION
-                              : { ...MOTION_TRANSITION, delay: MOTION_DURATION_S }
-                          }
-                          onAnimationComplete={() => {
-                            if (modalPhaseRef.current === 'closing-text') {
-                              handleCloseBtnLeaveDone();
-                            }
-                          }}
-                          style={{ transformOrigin: 'center center', willChange: 'transform, opacity' }}
-                        >
-                          <InkButton
-                            ref={modalCloseBtnRef}
-                            ghost
-                            icon
-                            noRoll
-                            onClick={closeModal}
-                            aria-label="Close inspector"
-                          >
-                            <IconX size={16} />
-                          </InkButton>
-                        </motion.div>
-                      </div>
-                    )}
-                  </div>
-
-                  {(modalPhase === 'open' || modalPhase === 'closing-text') && (
-                    <>
-                      <ScrollSplitText
-                        as="p"
-                        className="P"
-                        text={openTag.explanation}
-                        immediate
-                        leaving={modalPhase === 'closing-text'}
-                        delay={MOTION_DURATION_S}
-                        onLeaveComplete={handleModalTextLeaveDone}
-                      />
-
-                      <div className="modal-template-box">
-                        <ScrollSplitText
-                          as="span"
-                          className="L"
-                          style={{ color: 'var(--content-2)' }}
-                          text="Prompt template"
-                          immediate
-                          leaving={modalPhase === 'closing-text'}
-                          delay={MOTION_DURATION_S + 0.04}
-                          onLeaveComplete={handleModalTextLeaveDone}
-                        />
-                        <ScrollSplitText
-                          as="p"
-                          className="modal-template-text P"
-                          text={openTag.prompt}
-                          immediate
-                          leaving={modalPhase === 'closing-text'}
-                          delay={MOTION_DURATION_S + 0.08}
-                          onLeaveComplete={handleModalTextLeaveDone}
-                        />
-                      </div>
-                    </>
-                  )}
-
-                  <motion.div
-                    layout="position"
-                    transition={SPRING_PANEL}
-                    className="modal-actions"
-                  >
-                    <InkButton
-                      sm
-                      full
-                      className="pill--stable-action"
-                      aria-pressed={selectedIds.includes(openTag.id)}
-                      onClick={() => toggleSelected(openTag.id)}
-                    >
-                      {selectedIds.includes(openTag.id) ? (
-                        <IconCheck size={14} />
-                      ) : (
-                        <IconPlus size={14} />
-                      )}
-                      <span>
-                        {selectedIds.includes(openTag.id)
-                          ? 'In bag'
-                          : 'Add to bag'}
-                      </span>
-                    </InkButton>
-                    <InkButton
-                      icon
-                      secondary
-                      noRoll
-                      onClick={() =>
-                        handleCopy(
-                          openTag.prompt,
-                          `Copied ${openTag.tag} prompt`,
-                          `modal-${openTag.id}`
-                        )
-                      }
-                      aria-label={`Copy ${openTag.tag} prompt`}
-                    >
-                      {copiedId === `modal-${openTag.id}` ? (
-                        <IconCheck size={15} />
-                      ) : (
-                        <IconCopy size={15} />
-                      )}
-                    </InkButton>
-                  </motion.div>
-                </div>
-              </motion.div>
-            </div>
-          </>,
-          document.body
-        )}
+      {openTag && (
+        <TagModal
+          key={openTag.id}
+          tag={openTag}
+          getCardElement={getCardElement}
+          returnFocusTo={lastFocusedRef.current}
+          isSelected={selectedIds.includes(openTag.id)}
+          isCopied={copiedId === `modal-${openTag.id}`}
+          onToggleSelected={toggleSelected}
+          onCopy={handleCopy}
+          onClosed={() => setOpenTagId(null)}
+        />
+      )}
 
       {/* Physical Frosted Dark Card-Stack Toasts (newest in front, older peek behind, fan out on hover) */}
       <div

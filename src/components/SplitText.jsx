@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { animate } from 'framer-motion';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { animate, motion } from 'framer-motion';
 import { MOTION_DURATION_S, MOTION_EASE } from '../tokens/designTokens.js';
 
 /**
@@ -432,6 +432,81 @@ export function ScrollSplitText({
   return (
     <Tag id={id} ref={ref} className={className} style={style}>
       {renderWords(text)}
+    </Tag>
+  );
+}
+
+/**
+ * Declarative Framer Motion masked word/line reveal (zero WeakMap, zero imperative DOM writes).
+ * Reuses the exact `.m > .mi` mask and MOTION_DURATION_S / MOTION_EASE tokens.
+ * Inside <AnimatePresence>, enter slides 125% -> 0% and exit ALWAYS slides 0% -> -125% (up).
+ */
+export function MotionSplitText({
+  as: Tag = 'p',
+  text,
+  className = '',
+  style,
+  id,
+  delay = 0,
+  stagger = 0.06
+}) {
+  const ref = useRef(null);
+  const tokens = useMemo(() => String(text ?? '').split(/(\s+)/), [text]);
+  const [lineByIndex, setLineByIndex] = useState({});
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const nodes = [...el.querySelectorAll('.m')];
+    if (!nodes.length) return;
+    let line = -1;
+    let top = null;
+    const next = {};
+    nodes.forEach((node) => {
+      const idx = node.dataset.wordIdx;
+      const t = node.offsetTop;
+      if (top === null || Math.abs(t - top) > 4) {
+        line += 1;
+        top = t;
+      }
+      if (idx !== undefined) next[idx] = line;
+    });
+    setLineByIndex(next);
+  }, [text]);
+
+  return (
+    <Tag id={id} ref={ref} className={className} style={style}>
+      {tokens.map((tok, i) => {
+        if (!tok) return null;
+        if (/^\s+$/.test(tok)) return tok;
+        const line = lineByIndex[i] ?? 0;
+        return (
+          <span className="m" data-word-idx={i} key={i}>
+            <motion.span
+              className="mi"
+              initial={{ y: '125%' }}
+              animate={{
+                y: '0%',
+                transition: {
+                  duration: MOTION_DURATION_S,
+                  delay: delay + line * stagger,
+                  ease: EASE_TUPLE
+                }
+              }}
+              exit={{
+                y: '-125%',
+                transition: {
+                  duration: MOTION_DURATION_S,
+                  delay: line * stagger,
+                  ease: EASE_TUPLE
+                }
+              }}
+            >
+              {tok}
+            </motion.span>
+          </span>
+        );
+      })}
     </Tag>
   );
 }
