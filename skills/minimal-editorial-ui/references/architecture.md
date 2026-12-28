@@ -3,7 +3,7 @@
 ## 1. Non-Negotiable Stack
 - **React 19.x**, **Framer Motion 15.x** (`<MotionConfig reducedMotion="user">`), **Three.js 0.188+**.
 - **Forbidden**: Tailwind CSS, CSS `@keyframes`, raw Canvas2D (`getContext('2d')`), vanilla HTML/CSS/JS rewrites, bespoke `<button>` elements bypassing `InkButton`.
-- **Unified Token Sync**: Every spacing, size, radius, and `400ms` `[0.22, 1, 0.36, 1]` motion value must import from `tokens/designTokens.js` (JS) and `tokens/tokens.css` (CSS).
+- **Unified Token Sync & 3-Part Motion Law**: Every spacing, size, radius, and motion value must import from `tokens/designTokens.js` (JS) and `tokens/tokens.css` (CSS). Always enforce: **Enter & Layout Morph Enter = ease out** (`MOTION_ENTER_EASE = [0.22, 1, 0.36, 1]`, `400ms`), **Leave & Layout Morph Leave = ease in** (`MOTION_EXIT_EASE = [0.32, 0, 0.67, 0]`, `400ms`, matching enter stagger), and **Click, Drag, Release = spring** (`MOTION_SPRING = { type: 'spring', stiffness: 320, damping: 30, mass: 1 }`).
 
 ## 2. Page Anatomy & Layout Rules
 - **Monochrome Chrome Only**: All UI chrome uses neutral `#FFFFFF` / `#F4F4F4` / `#000000` / `#3D3D3D`. Only 3D imagery stages carry saturated color.
