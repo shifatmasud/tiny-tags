@@ -34,7 +34,7 @@ const rules = [
     id: 'NO_CANVAS_2D',
     test: /getContext\(\s*['"]2d['"]\s*\)/,
     exts: ['.js', '.jsx', '.ts', '.tsx'],
-    ignoreFile: (f) => path.basename(f) === 'inkButton.js',
+    ignoreFile: (f) => /^inkButton\.(js|ts)$/.test(path.basename(f)),
     msg: 'Raw Canvas2D is forbidden (use Three.js WebGL2 + bitmaprenderer)'
   },
   { id: 'NO_LINE_CLAMP_CLIP', test: /-webkit-line-clamp\s*:/, exts: ['.css'], msg: 'Avoid -webkit-line-clamp with text-box-trim (clips descenders)' },
@@ -80,7 +80,7 @@ for (const file of files) {
   if (content.includes('bitmaprenderer')) hasBitmapRenderer = true;
   if (content.includes('MotionConfig')) hasMotionConfig = true;
   if (/--type-stack-gap\s*:\s*var\(--space-\d+\)\s*;/.test(content)) hasTypeStackGapToken = true;
-  if (/export\s+const\s+MOTION_TEXT_STAGGER\s*=\s*\{[\s\S]*\bD\s*:[\s\S]*\bP\s*:[\s\S]*\bL\s*:/.test(content)) {
+  if (/export\s+const\s+MOTION_TEXT_STAGGER(?:\s*:\s*[^=]+)?\s*=\s*\{[\s\S]*\bD\s*:[\s\S]*\bP\s*:[\s\S]*\bL\s*:/.test(content)) {
     hasTextStaggerTokens = true;
   }
 
@@ -96,7 +96,7 @@ for (const file of files) {
   }
 
   if (ext === '.js' || ext === '.jsx' || ext === '.ts' || ext === '.tsx') {
-    if (path.basename(file) !== 'designTokens.js') {
+    if (!/^designTokens\.(js|ts)$/.test(path.basename(file))) {
       const BESPOKE_MOTION_RE = /(?:\bduration\s*:\s*\d|\bstiffness\s*:\s*\d|\bdamping\s*:\s*\d|\bmass\s*:\s*\d|\bease\s*:\s*\[\s*[0-9.]+|cubic-bezier\s*\()/;
       lines.forEach((line, idx) => {
         if (/^\s*\/\//.test(line) || /^\s*\*/.test(line)) return;
