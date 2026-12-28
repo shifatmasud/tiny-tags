@@ -960,7 +960,13 @@ button {
   z-index: 3;
 }
 
-.modal-body > .P {
+.modal-content-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.modal-content-group > .P {
   position: relative;
   z-index: 2;
 }
