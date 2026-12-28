@@ -47,35 +47,6 @@ export function IconX({ size = 16 }) {
   );
 }
 
-export function IconArrowUpRight({ size = 16 }) {
-  return (
-    <svg {...base} width={size} height={size} strokeWidth={20}>
-      <line x1="64" y1="192" x2="192" y2="64" />
-      <polyline points="88 64 192 64 192 168" />
-    </svg>
-  );
-}
-
-export function IconSpeakerOn({ size = 16 }) {
-  return (
-    <svg {...base} width={size} height={size}>
-      <path d="M80 168H32a8 8 0 0 1-8-8V96a8 8 0 0 1 8-8h48l72-56v192l-72-56z" />
-      <path d="M190.6 105.4a32 32 0 0 1 0 45.2" />
-      <path d="M214.6 81.4a66 66 0 0 1 0 93.2" />
-    </svg>
-  );
-}
-
-export function IconSpeakerOff({ size = 16 }) {
-  return (
-    <svg {...base} width={size} height={size}>
-      <path d="M80 168H32a8 8 0 0 1-8-8V96a8 8 0 0 1 8-8h48l72-56v192l-72-56z" />
-      <line x1="240" y1="104" x2="192" y2="152" />
-      <line x1="240" y1="152" x2="192" y2="104" />
-    </svg>
-  );
-}
-
 export function IconSearch({ size = 16 }) {
   return (
     <svg {...base} width={size} height={size}>

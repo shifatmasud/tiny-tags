@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Sound } from '../sound/sound.js';
 import { InkButton } from './InkButton.jsx';
 import { MotionSplitText } from './SplitText.jsx';
@@ -13,11 +13,6 @@ import {
   MOTION_ENTER_TRANSITION,
   MOTION_EXIT_TRANSITION
 } from '../tokens/designTokens.js';
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function readRect(node) {
   if (!node) return null;
@@ -43,9 +38,8 @@ export function TagModal({
   onCopy,
   onClosed
 }) {
-  const [phase, setPhase] = useState(() =>
-    prefersReducedMotion() ? 'open' : 'entering'
-  );
+  const prefersReduced = useReducedMotion();
+  const [phase, setPhase] = useState(() => (prefersReduced ? 'open' : 'entering'));
   const [contentVisible, setContentVisible] = useState(true);
   const [cardRect, setCardRect] = useState(() =>
     tag ? readRect(getCardElement(tag.id)) : null
@@ -69,7 +63,7 @@ export function TagModal({
   useEffect(() => {
     if (!tag) return undefined;
     Sound.open();
-    if (prefersReducedMotion()) {
+    if (prefersReduced) {
       setPhase('open');
       setContentVisible(true);
       return undefined;
@@ -97,7 +91,7 @@ export function TagModal({
         rafRef.current = 0;
       }
     };
-  }, [tag, getCardElement]);
+  }, [tag, getCardElement, prefersReduced]);
 
   // Focus close button once open
   useEffect(() => {
@@ -129,13 +123,13 @@ export function TagModal({
       rafRef.current = 0;
     }
     Sound.close();
-    if (prefersReducedMotion()) {
+    if (prefersReduced) {
       finishClose();
       return;
     }
     // Flip inner content off; <AnimatePresence onExitComplete> triggers startReturnMorph
     setContentVisible(false);
-  }, [tag, contentVisible, finishClose]);
+  }, [tag, contentVisible, finishClose, prefersReduced]);
 
   // Escape key closes modal
   useEffect(() => {
@@ -257,7 +251,6 @@ export function TagModal({
                       ref={closeBtnRef}
                       ghost
                       icon
-                      noRoll
                       onClick={requestClose}
                       aria-label="Close inspector"
                     >
@@ -324,7 +317,6 @@ export function TagModal({
               <InkButton
                 icon
                 secondary
-                noRoll
                 onClick={() =>
                   onCopy(tag.prompt, `Copied ${tag.tag} prompt`, `modal-${tag.id}`)
                 }

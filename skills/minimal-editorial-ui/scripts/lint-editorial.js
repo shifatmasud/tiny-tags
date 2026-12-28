@@ -38,7 +38,8 @@ const rules = [
     msg: 'Raw Canvas2D is forbidden (use Three.js WebGL2 + bitmaprenderer)'
   },
   { id: 'NO_LINE_CLAMP_CLIP', test: /-webkit-line-clamp\s*:/, exts: ['.css'], msg: 'Avoid -webkit-line-clamp with text-box-trim (clips descenders)' },
-  { id: 'NO_CSS_GRADIENT_CHROME', test: /(linear|radial|conic)-gradient\(/, exts: ['.css'], msg: 'CSS gradients are forbidden on monochrome chrome' }
+  { id: 'NO_CSS_GRADIENT_CHROME', test: /(linear|radial|conic)-gradient\(/, exts: ['.css'], msg: 'CSS gradients are forbidden on monochrome chrome' },
+  { id: 'NO_DEPRECATED_EXEC_COMMAND', test: /document\.execCommand\(/, exts: ['.js', '.jsx', '.ts', '.tsx'], msg: 'Deprecated document.execCommand() is forbidden (use navigator.clipboard)' }
 ];
 
 // Enforce --space-* / --size-* tokens on CSS layout spacing properties (allows 0, auto, em optical text masks, and env())

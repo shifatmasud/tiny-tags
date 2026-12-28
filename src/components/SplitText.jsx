@@ -94,7 +94,7 @@ function computeWordDelays(words, role, baseDelay = 0) {
 }
 
 // Framer Motion transform slide in (up from bottom), resolving at 97% of real timeline
-export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
+function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   return new Promise((resolve) => {
     if (!el) return resolve();
     stopWordAnim(el);
@@ -145,59 +145,6 @@ export function slideWord(el, delaySec, durSec = MOTION_DURATION_S) {
   });
 }
 
-// Framer Motion transform slide out (up to top), exact mirror of slideWord except ease-in
-export function slideWordOut(el, delaySec, durSec = MOTION_DURATION_S) {
-  return new Promise((resolve) => {
-    if (!el) return resolve();
-    const wasInFlight = activeWordAnims.has(el);
-    stopWordAnim(el);
-    if (prefersReduced()) {
-      el.style.transform = 'translateY(-125%)';
-      return resolve();
-    }
-    const entry = { cancelled: false, controls: null, timer: null };
-    let settled = false;
-    const land = () => {
-      if (!settled) {
-        settled = true;
-        resolve();
-      }
-    };
-    const currentTransform = wasInFlight ? window.getComputedStyle(el).transform : 'none';
-    const hasMatrix = currentTransform && currentTransform !== 'none';
-    const keyframes = wasInFlight && hasMatrix ? { y: '-125%' } : { y: ['0%', '-125%'] };
-    const controls = animate(el, keyframes, {
-      duration: durSec,
-      delay: delaySec,
-      ease: MOTION_EXIT_EASE
-    });
-    entry.controls = controls;
-    const ms = Math.max(0, (delaySec + durSec) * 1000 + 40);
-    entry.timer = window.setTimeout(land, ms);
-    activeWordAnims.set(el, entry);
-    controls.then(
-      () => {
-        if (entry.timer) window.clearTimeout(entry.timer);
-        if (entry.cancelled) {
-          land();
-          return;
-        }
-        el.style.transform = 'translateY(-125%)';
-        if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
-        land();
-      },
-      () => {
-        if (entry.timer) window.clearTimeout(entry.timer);
-        if (!entry.cancelled) {
-          el.style.transform = 'translateY(-125%)';
-          if (activeWordAnims.get(el) === entry) activeWordAnims.delete(el);
-        }
-        land();
-      }
-    );
-  });
-}
-
 // --- Shared Hero Intro & 3D Gate ---
 let hero3dResolved = false;
 let resolveHero3d;
@@ -230,7 +177,7 @@ export function notifyHero3dReady() {
   }
 }
 
-export function openIntroGate() {
+function openIntroGate() {
   if (!introDoneResolved) {
     introDoneResolved = true;
     if (typeof document !== 'undefined') {
@@ -244,7 +191,7 @@ export function whenIntroDone() {
   return introDonePromise;
 }
 
-export function whenHeroStartReady() {
+function whenHeroStartReady() {
   const fontsReady =
     typeof document !== 'undefined' && document.fonts
       ? Promise.race([
@@ -337,9 +284,8 @@ export function HeroSplitSequence({ lines, subtitle }) {
 }
 
 /**
- * Masked word/line reveal with optional immediate trigger & leave animation.
+ * Masked word/line reveal with optional immediate trigger.
  * Strictly derives stagger from typography role (D / P / L) via MOTION_TEXT_STAGGER.
- * Exit mirrors Enter identically except ease-in (MOTION_EXIT_EASE).
  */
 export function ScrollSplitText({
   as: Tag = 'p',
@@ -348,14 +294,9 @@ export function ScrollSplitText({
   style,
   id,
   delay = 0,
-  exitDelay = 0,
-  immediate = false,
-  leaving = false,
-  onLeaveComplete
+  immediate = false
 }) {
   const ref = useRef(null);
-  const onLeaveRef = useRef(onLeaveComplete);
-  onLeaveRef.current = onLeaveComplete;
   const role = resolveTextRole(className);
 
   useEffect(() => {
@@ -403,40 +344,6 @@ export function ScrollSplitText({
       words.forEach((w) => stopWordAnim(w));
     };
   }, [text, delay, immediate, role]);
-
-  useEffect(() => {
-    if (!leaving) return undefined;
-    const el = ref.current;
-    if (!el) {
-      onLeaveRef.current?.();
-      return undefined;
-    }
-    const words = [...el.querySelectorAll('.m > .mi')];
-    if (!words.length) {
-      onLeaveRef.current?.();
-      return undefined;
-    }
-
-    if (prefersReduced()) {
-      words.forEach((w) => {
-        w.style.transform = 'translateY(-125%)';
-      });
-      onLeaveRef.current?.();
-      return undefined;
-    }
-
-    let cancelled = false;
-    const delays = computeWordDelays(words, role, exitDelay);
-    const promises = words.map((w, i) =>
-      slideWordOut(w, delays[i], MOTION_DURATION_S)
-    );
-    Promise.all(promises).then(() => {
-      if (!cancelled) onLeaveRef.current?.();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [leaving, exitDelay, role]);
 
   return (
     <Tag id={id} ref={ref} className={className} style={style}>

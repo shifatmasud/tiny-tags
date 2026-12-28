@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint:editorial": "node skills/minimal-editorial-ui/scripts/lint-editorial.js src",
+    "check": "npm run lint:editorial && npm run build"
   },
   "dependencies": {
     "framer-motion": "15.0.3",

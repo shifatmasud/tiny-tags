@@ -50,7 +50,6 @@ export const MOTION_DURATION_S = MOTION_DURATION_MS / 1000;
 
 export const MOTION_ENTER_EASE = [0.22, 1, 0.36, 1];
 export const MOTION_EXIT_EASE = [0.32, 0, 0.67, 0];
-export const MOTION_EASE = MOTION_ENTER_EASE;
 
 export const MOTION_ENTER_TRANSITION = {
   duration: MOTION_DURATION_S,
@@ -62,7 +61,6 @@ export const MOTION_EXIT_TRANSITION = {
   ease: MOTION_EXIT_EASE
 };
 
-export const MOTION_TRANSITION = MOTION_ENTER_TRANSITION;
 export const MOTION_INSTANT = { duration: 0 };
 
 export const MOTION_SPRING = {
