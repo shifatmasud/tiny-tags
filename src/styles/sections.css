@@ -857,6 +857,7 @@ main {
 .dom-refract-host {
   position: relative;
   width: 100%;
+  touch-action: pan-y;
 }
 
 .dom-refract-canvas {
@@ -868,4 +869,12 @@ main {
 .dom-refract-inner {
   width: 100%;
   box-sizing: border-box;
+}
+
+.hero-copy-refract .dom-refract-inner {
+  background: var(--surface-1);
+}
+
+.builder-panel-refract .dom-refract-inner {
+  background: var(--surface-2);
 }
