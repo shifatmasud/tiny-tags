@@ -1,8 +1,9 @@
 /**
  * Tiny Tags — Stateless Remote MCP Server (Streamable HTTP, JSON-RPC 2.0)
  * Protocol versions: 2026-07-28, 2025-03-26
- * Zero external runtime dependencies — reads canonical files directly from repo root
- * (packaged into the Vercel Function via vercel.json `includeFiles`).
+ * Zero external runtime dependencies — auto-discovers primitives, docs, tokens,
+ * and styles directly from the repo filesystem (packaged into the Vercel Function
+ * via vercel.json `includeFiles`), so MCP lists never drift out of sync.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,96 +15,292 @@ const { lintSource } = require('../scripts/lint-editorial.cjs');
 const ROOT = process.cwd();
 const SUPPORTED_PROTOCOLS = new Set(['2026-07-28', '2025-03-26']);
 const DEFAULT_PROTOCOL = '2026-07-28';
-const SERVER_INFO = { name: 'tiny-tags-editorial-ui', version: '10.0.0' };
+
+function readPackageVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    if (pkg && typeof pkg.version === 'string') return pkg.version;
+  } catch {
+    // Fallback when package.json is not bundled
+  }
+  return '10.0.0';
+}
+
+const SERVER_INFO = { name: 'tiny-tags-editorial-ui', version: readPackageVersion() };
 const SERVER_INSTRUCTIONS =
   'Query list_primitives first, then fetch only the exact primitive or token file you need. Validate any generated React/CSS snippet with lint_snippet before finalizing.';
 
-const PRIMITIVES = [
-  {
+/**
+ * Optional curated metadata overrides for discovered src/components/* primitives.
+ * Any new component/module added to src/components/ is auto-discovered even without an entry here.
+ */
+const PRIMITIVE_META = {
+  inkbutton: {
     name: 'InkButton',
-    files: ['src/components/InkButton.jsx', 'src/components/InkButton.d.ts', 'src/components/inkButton.js'],
     useFor: 'Primary, secondary, ghost, and icon actions (replaces raw <button> hover fades).'
   },
-  {
+  filterchips: {
     name: 'FilterChips',
-    files: ['src/components/FilterChips.jsx'],
     useFor: 'Segmented filter tabs with dual-layer sliding highlight.'
   },
-  {
+  odometer: {
     name: 'Odometer',
-    files: ['src/components/Odometer.jsx'],
     useFor: 'Animated numeric counters and tabular price/count transitions.'
   },
-  {
+  smoothheight: {
     name: 'SmoothHeight',
-    files: ['src/components/SmoothHeight.jsx'],
     useFor: 'Spring-animated dynamic height containers (replaces max-height hacks).'
   },
-  {
+  splittext: {
     name: 'SplitText',
-    files: ['src/components/SplitText.jsx'],
     useFor: 'Descender-safe masked text reveals (HeroSplitSequence, ScrollSplitText, MotionSplitText).'
   },
-  {
+  curtainfooter: {
     name: 'CurtainFooter',
-    files: ['src/components/CurtainFooter.jsx'],
     useFor: 'Fixed dark curtain footer with zero bottom border-radius reveal.'
   },
-  {
+  threestage: {
     name: 'TagStage3D',
-    files: ['src/components/ThreeStage.jsx'],
-    useFor: 'Single shared OffscreenCanvas WebGL2 + bitmaprenderer 3D stage (never create a second WebGLRenderer).'
+    aliases: ['ThreeStage'],
+    useFor: 'Single shared OffscreenCanvas WebGL2 + bitmaprenderer 3D stage with viewport-space ScreenPaint fluid distortion.'
   },
-  {
+  fluidtrail: {
+    name: 'ScreenPaint',
+    aliases: ['FluidTrail'],
+    useFor: 'Standalone portable viewport-space fluid cursor/touch trail simulation + 9-tap directional smear & RGB wake fringe (Three.js only).'
+  },
+  tagmodal: {
     name: 'TagModal',
-    files: ['src/components/TagModal.jsx'],
     useFor: 'Card-rect morphing modal with unified 400ms enter/exit motion.'
   },
-  {
+  logo3d: {
     name: 'Logo3D',
-    files: ['src/components/Logo3D.jsx', 'src/components/logo3d.js'],
     useFor: '3D brand mark renderer.'
   },
-  {
+  icons: {
     name: 'Icons',
-    files: ['src/components/Icons.jsx'],
     useFor: 'Minimal stroke icon set aligned to the monochrome palette.'
   }
-];
-
-const DOC_TOPICS = {
-  principles: 'docs/DS_PRINCIPLES.md',
-  materials: 'docs/MATERIALS_AND_OPTICS.md',
-  upgrade: 'docs/UPGRADE_GUIDE.md',
-  skill: 'SKILL.md'
 };
 
-const RESOURCES = [
-  { uri: 'editorial://skill', name: 'SKILL.md', mimeType: 'text/markdown', file: 'SKILL.md' },
-  { uri: 'editorial://principles', name: 'DS_PRINCIPLES.md', mimeType: 'text/markdown', file: 'docs/DS_PRINCIPLES.md' },
-  { uri: 'editorial://materials', name: 'MATERIALS_AND_OPTICS.md', mimeType: 'text/markdown', file: 'docs/MATERIALS_AND_OPTICS.md' },
-  { uri: 'editorial://upgrade', name: 'UPGRADE_GUIDE.md', mimeType: 'text/markdown', file: 'docs/UPGRADE_GUIDE.md' },
-  { uri: 'editorial://tokens/dtcg', name: 'tokens.json (W3C DTCG)', mimeType: 'application/json', file: 'src/tokens/tokens.json' },
-  { uri: 'editorial://tokens/ts', name: 'designTokens.ts', mimeType: 'text/typescript', file: 'src/tokens/designTokens.ts' },
-  { uri: 'editorial://tokens/css', name: 'tokens.css', mimeType: 'text/css', file: 'src/styles/tokens.css' }
+const DOC_SLUG_OVERRIDES = {
+  'DS_PRINCIPLES.md': 'principles',
+  'MATERIALS_AND_OPTICS.md': 'materials',
+  'UPGRADE_GUIDE.md': 'upgrade'
+};
+
+const CSS_PRIORITY = [
+  'tokens.css',
+  'base.css',
+  'sections.css',
+  'responsive.css',
+  'components.css'
 ];
+
+function readCanonical(rel) {
+  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
+}
+
+function stripExt(filename) {
+  return filename.replace(/(\.d\.ts|\.(tsx|jsx|ts|js))$/i, '');
+}
+
+function fileSortRank(rel) {
+  if (/\.tsx$/i.test(rel)) return 0;
+  if (/\.jsx$/i.test(rel)) return 1;
+  if (/\.d\.ts$/i.test(rel)) return 2;
+  if (/\.ts$/i.test(rel)) return 3;
+  return 4;
+}
+
+function extractLeadingJsDocSummary(rel) {
+  try {
+    const src = readCanonical(rel);
+    const m = /\/\*\*([\s\S]*?)\*\//.exec(src);
+    if (!m) return null;
+    const lines = m[1]
+      .split('\n')
+      .map((l) => l.replace(/^\s*\*?\s?/, '').trim())
+      .filter((l) => l && !l.startsWith('@') && !l.startsWith('-'));
+    if (!lines.length) return null;
+    const summary = lines.slice(0, 2).join(' ').replace(/\s+/g, ' ').trim();
+    return summary.length > 180 ? `${summary.slice(0, 177)}...` : summary;
+  } catch {
+    return null;
+  }
+}
+
+function findLocalHelperImports(rel, existingFilesSet) {
+  const found = [];
+  try {
+    const src = readCanonical(rel);
+    const re = /from\s+['"](\.\/[^'"]+\.(?:js|ts))['"]/g;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      const target = path.posix.join(path.posix.dirname(rel), m[1]);
+      if (existingFilesSet.has(target) && target !== rel && !found.includes(target)) {
+        found.push(target);
+      }
+    }
+  } catch {
+    // Ignore read errors
+  }
+  return found;
+}
+
+function discoverPrimitives() {
+  const compDir = path.join(ROOT, 'src', 'components');
+  if (!fs.existsSync(compDir)) return [];
+
+  const allFiles = fs
+    .readdirSync(compDir)
+    .filter((f) => !f.startsWith('.') && /\.(tsx|jsx|ts|js)$/i.test(f))
+    .sort()
+    .map((f) => `src/components/${f}`);
+
+  const fileSet = new Set(allFiles);
+  const groups = new Map();
+
+  for (const rel of allFiles) {
+    const base = path.posix.basename(rel);
+    const stem = stripExt(base);
+    const key = stem.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { key, stem, files: [] });
+    groups.get(key).files.push(rel);
+  }
+
+  const list = [];
+  for (const { key, stem, files } of groups.values()) {
+    files.sort((a, b) => fileSortRank(a) - fileSortRank(b) || a.localeCompare(b));
+
+    // Auto-attach local helper .js/.ts imports (e.g. ThreeStage.jsx -> fluidTrail.js)
+    const expanded = [...files];
+    for (const f of files) {
+      for (const dep of findLocalHelperImports(f, fileSet)) {
+        if (!expanded.includes(dep)) expanded.push(dep);
+      }
+    }
+
+    const meta = PRIMITIVE_META[key];
+    const primary = expanded[0];
+    const defaultName = stem.charAt(0).toUpperCase() + stem.slice(1);
+    const name = meta?.name || defaultName;
+    const aliases = meta?.aliases || (name.toLowerCase() !== key ? [defaultName] : []);
+    const useFor =
+      meta?.useFor ||
+      extractLeadingJsDocSummary(primary) ||
+      `Canonical component module (${primary}).`;
+
+    list.push({ name, aliases, files: expanded, useFor });
+  }
+
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function discoverDocTopics() {
+  const topics = {};
+  const docsDir = path.join(ROOT, 'docs');
+  if (fs.existsSync(docsDir)) {
+    for (const f of fs.readdirSync(docsDir).sort()) {
+      if (!f.endsWith('.md') || f.startsWith('.')) continue;
+      const slug =
+        DOC_SLUG_OVERRIDES[f] ||
+        f
+          .replace(/\.md$/i, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+      topics[slug] = `docs/${f}`;
+    }
+  }
+  if (fs.existsSync(path.join(ROOT, 'SKILL.md'))) topics.skill = 'SKILL.md';
+  if (fs.existsSync(path.join(ROOT, 'AGENTS.md'))) topics.agents = 'AGENTS.md';
+  return topics;
+}
+
+function discoverCssCascadeOrder() {
+  const stylesDir = path.join(ROOT, 'src', 'styles');
+  if (!fs.existsSync(stylesDir)) return [];
+  const files = fs
+    .readdirSync(stylesDir)
+    .filter((f) => f.endsWith('.css') && !f.startsWith('.'));
+  files.sort((a, b) => {
+    const ia = CSS_PRIORITY.indexOf(a);
+    const ib = CSS_PRIORITY.indexOf(b);
+    if (ia !== -1 || ib !== -1) {
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    }
+    return a.localeCompare(b);
+  });
+  return files.map((f) => `src/styles/${f}`);
+}
+
+function discoverResources(docTopics, primitives) {
+  const resources = [];
+  for (const [slug, file] of Object.entries(docTopics)) {
+    resources.push({
+      uri: `editorial://${slug}`,
+      name: path.posix.basename(file),
+      mimeType: 'text/markdown',
+      file
+    });
+  }
+  if (fs.existsSync(path.join(ROOT, 'src/tokens/tokens.json'))) {
+    resources.push({
+      uri: 'editorial://tokens/dtcg',
+      name: 'tokens.json (W3C DTCG)',
+      mimeType: 'application/json',
+      file: 'src/tokens/tokens.json'
+    });
+  }
+  if (fs.existsSync(path.join(ROOT, 'src/tokens/designTokens.ts'))) {
+    resources.push({
+      uri: 'editorial://tokens/ts',
+      name: 'designTokens.ts',
+      mimeType: 'text/typescript',
+      file: 'src/tokens/designTokens.ts'
+    });
+  }
+  if (fs.existsSync(path.join(ROOT, 'src/styles/tokens.css'))) {
+    resources.push({
+      uri: 'editorial://tokens/css',
+      name: 'tokens.css',
+      mimeType: 'text/css',
+      file: 'src/styles/tokens.css'
+    });
+  }
+  for (const prim of primitives) {
+    resources.push({
+      uri: `editorial://primitives/${prim.name}`,
+      name: `${prim.name} (${prim.files.map((f) => path.posix.basename(f)).join(', ')})`,
+      mimeType: 'text/javascript',
+      files: prim.files
+    });
+  }
+  return resources;
+}
+
+const PRIMITIVES = discoverPrimitives();
+const DOC_TOPICS = discoverDocTopics();
+const CSS_CASCADE_ORDER = discoverCssCascadeOrder();
+const RESOURCES = discoverResources(DOC_TOPICS, PRIMITIVES);
 
 const TOOLS = [
   {
     name: 'list_primitives',
-    description: 'List all canonical Tiny Tags UI & 3D primitives with 1-line selection guidance and source paths.',
+    description: 'List all canonical Tiny Tags UI & 3D primitives (auto-discovered from src/components/) with 1-line selection guidance and source paths.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
   },
   {
     name: 'get_primitive',
-    description: 'Fetch the exact canonical source code (and .d.ts types if present) for one named primitive.',
+    description: 'Fetch the exact canonical source code (and .d.ts types / local helper modules if present) for one named primitive.',
     inputSchema: {
       type: 'object',
       properties: {
         name: {
           type: 'string',
-          description: 'Primitive name from list_primitives (e.g., InkButton, SplitText, TagStage3D, FilterChips).'
+          description: `Primitive name from list_primitives (e.g., ${PRIMITIVES.slice(0, 5).map((p) => p.name).join(', ')}).`
         }
       },
       required: ['name'],
@@ -129,13 +326,13 @@ const TOOLS = [
   },
   {
     name: 'get_principles',
-    description: 'Fetch on-demand design principles, WebGL2 glass optics guide, existing-repo upgrade playbook, or SKILL.md.',
+    description: 'Fetch on-demand design principles, WebGL2 glass optics guide, existing-repo upgrade playbook, SKILL.md, or any doc in docs/.',
     inputSchema: {
       type: 'object',
       properties: {
         topic: {
           type: 'string',
-          enum: ['principles', 'materials', 'upgrade', 'skill'],
+          enum: Object.keys(DOC_TOPICS),
           description: 'Document to read (defaults to "principles").'
         }
       },
@@ -162,12 +359,19 @@ const TOOLS = [
   }
 ];
 
-function readCanonical(rel) {
-  return fs.readFileSync(path.join(ROOT, rel), 'utf8');
-}
-
 function textResult(text, isError = false) {
   return { content: [{ type: 'text', text }], ...(isError ? { isError: true } : {}) };
+}
+
+function findPrimitive(query) {
+  const q = String(query || '').trim().toLowerCase();
+  return PRIMITIVES.find(
+    (p) => p.name.toLowerCase() === q || p.aliases.some((a) => a.toLowerCase() === q)
+  );
+}
+
+function formatPrimitiveBundle(files) {
+  return files.map((f) => `// === ${f} ===\n${readCanonical(f)}`).join('\n\n');
 }
 
 function callTool(name, args = {}) {
@@ -176,14 +380,13 @@ function callTool(name, args = {}) {
       return textResult(
         JSON.stringify(
           {
-            primitives: PRIMITIVES.map(({ name: n, files, useFor }) => ({ name: n, files, useFor })),
-            cssCascadeOrder: [
-              'src/styles/tokens.css',
-              'src/styles/base.css',
-              'src/styles/sections.css',
-              'src/styles/responsive.css',
-              'src/styles/components.css'
-            ]
+            primitives: PRIMITIVES.map(({ name: n, aliases, files, useFor }) => ({
+              name: n,
+              ...(aliases.length ? { aliases } : {}),
+              files,
+              useFor
+            })),
+            cssCascadeOrder: CSS_CASCADE_ORDER
           },
           null,
           2
@@ -192,16 +395,14 @@ function callTool(name, args = {}) {
     }
 
     case 'get_primitive': {
-      const q = String(args.name || '').trim().toLowerCase();
-      const match = PRIMITIVES.find((p) => p.name.toLowerCase() === q);
+      const match = findPrimitive(args.name);
       if (!match) {
         return textResult(
           `Unknown primitive "${args.name}". Available: ${PRIMITIVES.map((p) => p.name).join(', ')}.`,
           true
         );
       }
-      const blocks = match.files.map((f) => `// === ${f} ===\n${readCanonical(f)}`);
-      return textResult(blocks.join('\n\n'));
+      return textResult(formatPrimitiveBundle(match.files));
     }
 
     case 'get_tokens': {
@@ -295,11 +496,12 @@ function handleRpc(msg) {
         if (!res) {
           return { jsonrpc: '2.0', id, error: { code: -32002, message: `Resource not found: ${params?.uri}` } };
         }
+        const text = res.files ? formatPrimitiveBundle(res.files) : readCanonical(res.file);
         return {
           jsonrpc: '2.0',
           id,
           result: {
-            contents: [{ uri: res.uri, mimeType: res.mimeType, text: readCanonical(res.file) }]
+            contents: [{ uri: res.uri, mimeType: res.mimeType, text }]
           }
         };
       }
@@ -341,6 +543,7 @@ export default async function handler(req, res) {
       transport: 'streamable-http',
       protocolVersions: [...SUPPORTED_PROTOCOLS],
       tools: TOOLS.map((t) => t.name),
+      primitives: PRIMITIVES.map((p) => p.name),
       serverCard: 'https://tiny-tags-shop.vercel.app/.well-known/mcp/server-card.json',
       skillsIndex: 'https://tiny-tags-shop.vercel.app/.well-known/agent-skills/index.json'
     });
