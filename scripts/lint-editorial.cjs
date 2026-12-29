@@ -58,7 +58,7 @@ const rules = [
   }
 ];
 
-const SPACING_PROP_RE = /^\s*(margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|row-gap|column-gap)\s*:\s*([^;]+);/;
+const SPACING_PROP_RE = /(?:^|[{;])\s*(margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|gap|row-gap|column-gap)\s*:\s*([^;}]+)/g;
 const RAW_PX_REM_RE = /(?<![\w-])([1-9]\d*(?:\.\d+)?|0?\.\d+)(px|rem)\b/;
 const RAW_TEXT_STAGGER_RE = /\b(stagger\s*=\s*0\.\d+|(delay|exitDelay)=\{\s*(?:[^}]*\+\s*)?0\.\d+\s*\})/;
 const BOX_SHADOW_PROP_RE = /(?:^|[{;])\s*box-shadow\s*:\s*([^;}]+)/;
@@ -154,30 +154,32 @@ function lintSource(content, filename = 'snippet.tsx') {
         }
       }
 
-      const m = SPACING_PROP_RE.exec(line);
-      if (!m) return;
-      const prop = m[1];
-      const val = m[2].replace(/env\([^)]*\)/g, '');
-      if (RAW_PX_REM_RE.test(val)) {
-        findings.push({
-          severity: 'ERROR',
-          id: 'USE_SPACE_TOKENS',
-          file: filename,
-          line: idx + 1,
-          msg: `Replace raw px/rem in "${prop}: ${m[2].trim()}" with var(--space-*) or var(--size-*) from src/tokens/designTokens.ts.`
-        });
-      }
-
-      if (TYPE_STACK_SELECTORS.has(curSelector)) {
-        const expectedProp = curSelector === '.hero-copy' ? 'row-gap' : 'gap';
-        if (prop === expectedProp && m[2].trim() !== 'var(--type-stack-gap)') {
+      SPACING_PROP_RE.lastIndex = 0;
+      for (const m of line.matchAll(SPACING_PROP_RE)) {
+        const prop = m[1];
+        const rawVal = m[2].trim();
+        const val = rawVal.replace(/env\([^)]*\)/g, '');
+        if (RAW_PX_REM_RE.test(val)) {
           findings.push({
             severity: 'ERROR',
-            id: 'TYPE_STACK_GAP_CONSISTENCY',
+            id: 'USE_SPACE_TOKENS',
             file: filename,
             line: idx + 1,
-            msg: `D/P/L vertical stack "${curSelector}" must use var(--type-stack-gap), found "${m[2].trim()}".`
+            msg: `Replace raw px/rem in "${prop}: ${rawVal}" with var(--space-*) or var(--size-*) from src/tokens/designTokens.ts.`
           });
+        }
+
+        if (TYPE_STACK_SELECTORS.has(curSelector)) {
+          const expectedProp = curSelector === '.hero-copy' ? 'row-gap' : 'gap';
+          if (prop === expectedProp && rawVal !== 'var(--type-stack-gap)') {
+            findings.push({
+              severity: 'ERROR',
+              id: 'TYPE_STACK_GAP_CONSISTENCY',
+              file: filename,
+              line: idx + 1,
+              msg: `D/P/L vertical stack "${curSelector}" must use var(--type-stack-gap), found "${rawVal}".`
+            });
+          }
         }
       }
     });

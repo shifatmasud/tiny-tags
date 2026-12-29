@@ -63,9 +63,9 @@ export const BORDER = {
     strong: 'blur(28px) saturate(180%)' // --surface-17
   },
   rim: {
-    soft: 'inset 0 1px 4px rgba(255, 255, 255, 0.34), inset 0 0 6px rgba(255, 255, 255, 0.16)', // --surface-19
-    medium: 'inset 0 1px 4px rgba(255, 255, 255, 0.32), inset 0 0 5px rgba(255, 255, 255, 0.15)', // --surface-20
-    bright: 'inset 0 1px 4px rgba(255, 255, 255, 0.96), inset 0 0 5px rgba(255, 255, 255, 0.65)' // --surface-21
+    soft: 'inset 0 0 4px rgba(255, 255, 255, 0.34), inset 0 0 6px rgba(255, 255, 255, 0.16)', // --surface-19
+    medium: 'inset 0 0 4px rgba(255, 255, 255, 0.32), inset 0 0 5px rgba(255, 255, 255, 0.15)', // --surface-20
+    bright: 'inset 0 0 4px rgba(255, 255, 255, 0.96), inset 0 0 5px rgba(255, 255, 255, 0.65)' // --surface-21
   }
 } as const;
 

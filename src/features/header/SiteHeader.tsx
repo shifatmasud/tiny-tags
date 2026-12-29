@@ -14,13 +14,13 @@ const HEADER_VARIANTS = {
     y: 0,
     borderRadius: 0,
     boxShadow:
-      'inset 0 1px 4px rgba(255, 255, 255, 0), inset 0 0 6px rgba(255, 255, 255, 0), inset 0 -1px 4px rgba(220, 224, 236, 0)'
+      'inset 0 0 4px rgba(255, 255, 255, 0), inset 0 0 6px rgba(255, 255, 255, 0)'
   },
   pill: {
     y: SPACE[3],
     borderRadius: 30,
     boxShadow:
-      'inset 0 1px 4px rgba(255, 255, 255, 0.92), inset 0 0 6px rgba(255, 255, 255, 0.55), inset 0 -1px 4px rgba(220, 224, 236, 0.34)'
+      'inset 0 0 4px rgba(255, 255, 255, 0.92), inset 0 0 6px rgba(255, 255, 255, 0.55)'
   }
 };
 

@@ -261,7 +261,7 @@
 
 .pill--ink-light::after {
   box-shadow:
-    inset 0 1px 4px color-mix(in srgb, var(--surface-2) 24%, transparent),
+    inset 0 0 4px color-mix(in srgb, var(--surface-2) 24%, transparent),
     inset 0 0 5px color-mix(in srgb, var(--surface-2) 14%, transparent);
 }
 
