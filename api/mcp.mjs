@@ -2,8 +2,9 @@
  * Tiny Tags — Stateless Remote MCP Server (Streamable HTTP, JSON-RPC 2.0)
  * Protocol versions: 2026-07-28, 2025-03-26
  * Zero external runtime dependencies — auto-discovers primitives, docs, tokens,
- * and styles directly from the repo filesystem (packaged into the Vercel Function
- * via vercel.json `includeFiles`), so MCP lists never drift out of sync.
+ * styles, skill metadata, and repo files directly from the repo filesystem
+ * (packaged into the Vercel Function via vercel.json `includeFiles`), so MCP
+ * lists never drift out of sync.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,22 +14,28 @@ const require = createRequire(import.meta.url);
 const { lintSource } = require('../scripts/lint-editorial.cjs');
 
 const ROOT = process.cwd();
+const SITE_ORIGIN = 'https://tiny-tags-shop.vercel.app';
+const REPO_URL = 'https://github.com/shifatmasud/tiny-tags';
 const SUPPORTED_PROTOCOLS = new Set(['2026-07-28', '2025-03-26']);
 const DEFAULT_PROTOCOL = '2026-07-28';
 
-function readPackageVersion() {
+function readPackageMeta() {
   try {
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-    if (pkg && typeof pkg.version === 'string') return pkg.version;
+    if (pkg && typeof pkg === 'object') return pkg;
   } catch {
     // Fallback when package.json is not bundled
   }
-  return '10.0.0';
+  return { version: '10.0.0' };
 }
 
-const SERVER_INFO = { name: 'tiny-tags-editorial-ui', version: readPackageVersion() };
+const PKG = readPackageMeta();
+const SERVER_INFO = {
+  name: 'tiny-tags-editorial-ui',
+  version: typeof PKG.version === 'string' ? PKG.version : '10.0.0'
+};
 const SERVER_INSTRUCTIONS =
-  'Query list_primitives first, then fetch only the exact primitive or token file you need. Validate any generated React/CSS snippet with lint_snippet before finalizing.';
+  'Query list_primitives first, then fetch only the exact primitive or token file you need. Use get_skill for the installable skill package and get_repo to inspect or read canonical repository files. Validate any generated React/CSS snippet with lint_snippet before finalizing.';
 
 /**
  * Optional curated metadata overrides for discovered src/components/* primitives.
@@ -97,6 +104,18 @@ const CSS_PRIORITY = [
   'components.css'
 ];
 
+const REPO_SCAN_ROOTS = [
+  'SKILL.md',
+  'AGENTS.md',
+  'README.md',
+  'package.json',
+  'tsconfig.json',
+  'vercel.json',
+  'docs',
+  'scripts',
+  'src'
+];
+
 function readCanonical(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
 }
@@ -146,6 +165,25 @@ function findLocalHelperImports(rel, existingFilesSet) {
     // Ignore read errors
   }
   return found;
+}
+
+function walkCanonicalFiles(entries) {
+  const out = [];
+  const visit = (rel) => {
+    const abs = path.join(ROOT, rel);
+    if (!fs.existsSync(abs)) return;
+    const stat = fs.statSync(abs);
+    if (stat.isDirectory()) {
+      for (const child of fs.readdirSync(abs).sort()) {
+        if (child.startsWith('.') || child === 'node_modules' || child === 'dist') continue;
+        visit(path.posix.join(rel.replace(/\\/g, '/'), child));
+      }
+    } else if (stat.isFile()) {
+      out.push(rel.replace(/\\/g, '/'));
+    }
+  };
+  for (const entry of entries) visit(entry);
+  return out.sort();
 }
 
 function discoverPrimitives() {
@@ -235,6 +273,62 @@ function discoverCssCascadeOrder() {
   return files.map((f) => `src/styles/${f}`);
 }
 
+function discoverSkillMeta() {
+  let name = 'minimal-editorial-ui';
+  let description = '';
+  try {
+    const md = readCanonical('SKILL.md');
+    const m = /^---\n([\s\S]*?)\n---/.exec(md);
+    if (m) {
+      for (const line of m[1].split('\n')) {
+        const idx = line.indexOf(':');
+        if (idx === -1) continue;
+        const k = line.slice(0, idx).trim();
+        const v = line.slice(idx + 1).trim();
+        if (k === 'name' && v) name = v;
+        if (k === 'description' && v) description = v;
+      }
+    }
+  } catch {
+    // Ignore missing SKILL.md
+  }
+
+  let digest = null;
+  let archiveUrl = `${SITE_ORIGIN}/.well-known/agent-skills/${name}.tar.gz`;
+  try {
+    const idx = JSON.parse(readCanonical('public/.well-known/agent-skills/index.json'));
+    const entry = Array.isArray(idx?.skills) ? idx.skills[0] : null;
+    if (entry?.digest) digest = entry.digest;
+    if (entry?.url) archiveUrl = entry.url;
+  } catch {
+    // Fallback when index.json is not bundled
+  }
+
+  const bundledFiles = walkCanonicalFiles([
+    'SKILL.md',
+    'AGENTS.md',
+    'docs',
+    'scripts/scaffold.mjs',
+    'scripts/lint-editorial.cjs',
+    'src/tokens',
+    'src/styles',
+    'src/components',
+    'src/hooks',
+    'src/types'
+  ]);
+
+  return {
+    name,
+    version: SERVER_INFO.version,
+    description,
+    skillUrl: `${SITE_ORIGIN}/.well-known/agent-skills/${name}/SKILL.md`,
+    archiveUrl,
+    indexUrl: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
+    ...(digest ? { digest } : {}),
+    bundledFiles
+  };
+}
+
 function discoverResources(docTopics, primitives) {
   const resources = [];
   for (const [slug, file] of Object.entries(docTopics)) {
@@ -283,6 +377,9 @@ function discoverResources(docTopics, primitives) {
 const PRIMITIVES = discoverPrimitives();
 const DOC_TOPICS = discoverDocTopics();
 const CSS_CASCADE_ORDER = discoverCssCascadeOrder();
+const REPO_FILES = walkCanonicalFiles(REPO_SCAN_ROOTS);
+const REPO_FILE_SET = new Set(REPO_FILES);
+const SKILL_META = discoverSkillMeta();
 const RESOURCES = discoverResources(DOC_TOPICS, PRIMITIVES);
 
 const TOOLS = [
@@ -334,6 +431,36 @@ const TOOLS = [
           type: 'string',
           enum: Object.keys(DOC_TOPICS),
           description: 'Document to read (defaults to "principles").'
+        }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
+  },
+  {
+    name: 'get_skill',
+    description: 'Fetch the installable minimal-editorial-ui Agent Skill metadata, tarball URL, SHA-256 digest, bundled file manifest, and full SKILL.md instructions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        includeBody: {
+          type: 'boolean',
+          description: 'Include the full SKILL.md markdown body (defaults to true).'
+        }
+      },
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false }
+  },
+  {
+    name: 'get_repo',
+    description: 'Inspect the canonical tiny-tags GitHub repository (URL, live site, full auto-discovered file tree), or pass `path` to read any canonical repository file.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: {
+          type: 'string',
+          description: 'Optional relative repository file path to read (e.g., "package.json", "src/App.tsx", "scripts/scaffold.mjs"). Omit to list repo metadata and file tree.'
         }
       },
       additionalProperties: false
@@ -420,6 +547,49 @@ function callTool(name, args = {}) {
       const file = DOC_TOPICS[topic];
       if (!file) return textResult(`Unknown topic "${topic}". Use: ${Object.keys(DOC_TOPICS).join(', ')}.`, true);
       return textResult(readCanonical(file));
+    }
+
+    case 'get_skill': {
+      const includeBody = args.includeBody !== false;
+      const payload = {
+        ...SKILL_META,
+        ...(includeBody && fs.existsSync(path.join(ROOT, 'SKILL.md'))
+          ? { skillMd: readCanonical('SKILL.md') }
+          : {})
+      };
+      return textResult(JSON.stringify(payload, null, 2));
+    }
+
+    case 'get_repo': {
+      const requestedPath = typeof args.path === 'string' ? args.path.trim().replace(/^\/+/, '') : '';
+      if (requestedPath) {
+        const normalized = path.posix.normalize(requestedPath);
+        if (!REPO_FILE_SET.has(normalized)) {
+          return textResult(
+            `File "${requestedPath}" is not in the canonical repository tree. Call get_repo with no path to list all ${REPO_FILES.length} available files.`,
+            true
+          );
+        }
+        return textResult(`// === ${normalized} ===\n${readCanonical(normalized)}`);
+      }
+      return textResult(
+        JSON.stringify(
+          {
+            name: PKG.name || 'tiny-tags',
+            version: SERVER_INFO.version,
+            repoUrl: REPO_URL,
+            cloneUrl: `${REPO_URL}.git`,
+            branch: 'main',
+            liveUrl: SITE_ORIGIN,
+            mcpEndpoint: `${SITE_ORIGIN}/mcp`,
+            skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
+            fileCount: REPO_FILES.length,
+            files: REPO_FILES
+          },
+          null,
+          2
+        )
+      );
     }
 
     case 'lint_snippet': {
@@ -544,8 +714,9 @@ export default async function handler(req, res) {
       protocolVersions: [...SUPPORTED_PROTOCOLS],
       tools: TOOLS.map((t) => t.name),
       primitives: PRIMITIVES.map((p) => p.name),
-      serverCard: 'https://tiny-tags-shop.vercel.app/.well-known/mcp/server-card.json',
-      skillsIndex: 'https://tiny-tags-shop.vercel.app/.well-known/agent-skills/index.json'
+      repoUrl: REPO_URL,
+      serverCard: `${SITE_ORIGIN}/.well-known/mcp/server-card.json`,
+      skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`
     });
     return;
   }

@@ -4,7 +4,7 @@
   ],
   "functions": {
     "api/mcp.mjs": {
-      "includeFiles": "{SKILL.md,AGENTS.md,docs/**,src/**,scripts/lint-editorial.cjs}"
+      "includeFiles": "{SKILL.md,AGENTS.md,README.md,package.json,tsconfig.json,vercel.json,docs/**,src/**,scripts/**,public/.well-known/agent-skills/index.json}"
     }
   },
   "headers": [

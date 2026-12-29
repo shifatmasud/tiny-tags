@@ -150,13 +150,13 @@ function main() {
     name: 'tiny-tags-editorial-ui',
     version: pkg.version,
     description:
-      'Stateless Remote MCP server for the Tiny Tags minimalist editorial 3D React design system (tokens, primitives, principles, and remote editorial linting).',
+      'Stateless Remote MCP server for the Tiny Tags minimalist editorial 3D React design system (tokens, primitives, principles, skill package, repo inspection, and remote editorial linting).',
     endpoint: `${SITE_ORIGIN}/mcp`,
     transport: 'streamable-http',
     protocolVersions: ['2026-07-28', '2025-03-26'],
     authentication: { type: 'none' },
     capabilities: { tools: true, resources: true, prompts: false },
-    tools: ['list_primitives', 'get_primitive', 'get_tokens', 'get_principles', 'lint_snippet'],
+    tools: ['list_primitives', 'get_primitive', 'get_tokens', 'get_principles', 'get_skill', 'get_repo', 'lint_snippet'],
     skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
     llmsTxt: `${SITE_ORIGIN}/llms.txt`
   };
