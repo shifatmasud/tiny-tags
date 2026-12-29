@@ -7,6 +7,7 @@ import {
   MOTION_INSTANT
 } from '../tokens/designTokens.js';
 import { Logo3D } from './Logo3D.jsx';
+import { DomRefractSurface } from './DomRefractSurface.jsx';
 
 /**
  * Fixed curtain-reveal dark footer with strictly 0 corner rounding.
@@ -58,6 +59,7 @@ export function CurtainFooter({
 
   return (
     <footer ref={footerRef} className="site-footer P">
+      <DomRefractSurface className="footer-refract">
       <div className="container foot-wrap">
         <Logo3D
           className="foot-mark"
@@ -96,6 +98,7 @@ export function CurtainFooter({
         </span>
         <span className="dim">{date}</span>
       </div>
+      </DomRefractSurface>
     </footer>
   );
 }

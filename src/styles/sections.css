@@ -878,3 +878,11 @@ main {
 .builder-panel-refract .dom-refract-inner {
   background: var(--surface-2);
 }
+
+.toolbar-refract .dom-refract-inner {
+  background: var(--surface-1);
+}
+
+.footer-refract .dom-refract-inner {
+  background: var(--surface-3);
+}

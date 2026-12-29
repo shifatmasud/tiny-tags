@@ -1,13 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FLUID_SHADERS, getViewportTrailMetrics } from './fluidTrail.js';
+import {
+  SCREEN_PAINT_SHADERS,
+  createScreenPaintCursorTracker,
+  getViewportRect,
+  referenceRenderSize,
+  subscribeScreenPaintInput
+} from './fluidTrail.js';
 
 /**
  * Progressive-enhancement HTML-in-Canvas live DOM refraction surface (Chrome 157+ / Edge 157+).
- * - Supported browsers: wraps live HTML in `<canvas content="drawable">` with `<div drawable="">`,
- *   sizes texture backing via `canvas.getElementImageDefaultSize(el)`, uploads via 5-arg
- *   `gl.texElementSubImage2D` inside `onpaint`, syncs hit-testing/a11y via
- *   `canvas.updateElementGeometry`, and runs the shared liquid-glass + whisper-subtle iridescent rim
- *   shader directly over live text, buttons, and inputs—including mobile touch glides.
+ * - Runs the exact viewport-space `ScreenPaint` fluid trail & 9-tap directional smear + subtle
+ *   iridescent wake shader ported from `shifatmasud/surface-tension` (`ScreenPaint.ts` + `effects.ts`).
+ * - Samples the trail in viewport coordinates (`u_viewportRect`) driven by the shared document-level
+ *   touch + mouse stream so strokes glide seamlessly across DOM sections and 3D stages with constant
+ *   physical size.
  * - Unsupported browsers (Safari, Firefox, older Chromium, or `prefers-reduced-motion: reduce`):
  *   renders plain semantic HTML with zero `<canvas>`, zero WebGL context, and zero layout shift.
  */
@@ -35,97 +41,6 @@ out vec2 vUv;
 void main() {
   vUv = position * 0.5 + 0.5;
   gl_Position = vec4(position, 0.0, 1.0);
-}
-`;
-
-/**
- * Display-space DOM liquid-glass refraction with whisper-subtle dual-polarity thin-film rims.
- * Uses viewport-consistent physical pixel lens warp (`uMaxOffset`) so shorter DOM surfaces on
- * mobile still exhibit crisp, legible glass refraction.
- */
-const DOM_DISTORT_FRAG = `${GLSL3_HEADER}
-precision highp float;
-in vec2 vUv;
-uniform sampler2D tDiffuse;
-uniform sampler2D tTrail;
-uniform vec2 uTrailTexel;
-uniform vec2 uBead;
-uniform float uAspect;
-uniform float uBeadRadius;
-uniform float uMaxOffset;
-uniform float uZoom;
-uniform float uTrailAmount;
-uniform float uTrailShade;
-uniform float uTrailRGBShift;
-uniform float uIridescence;
-layout(location = 0) out vec4 fragColor;
-
-float bnoise(vec2 p) {
-  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
-}
-
-void main() {
-  vec4 inputColor = texture(tDiffuse, vUv);
-  vec2 bn = vec2(bnoise(gl_FragCoord.xy + 17.0), bnoise(gl_FragCoord.xy + 29.0));
-
-  vec4 data = texture(tTrail, vUv);
-  data += (vec4(bn.yx, bn.xy) - 0.5) * (1.0 / 255.0);
-  float weight = (data.z + data.w) * 0.5;
-
-  if (weight < 0.0025) {
-    fragColor = inputColor;
-    return;
-  }
-
-  vec2 tx = uTrailTexel * 2.0;
-  float wl = texture(tTrail, vUv - vec2(tx.x, 0.0)).z;
-  float wr = texture(tTrail, vUv + vec2(tx.x, 0.0)).z;
-  float wd = texture(tTrail, vUv - vec2(0.0, tx.y)).z;
-  float wu = texture(tTrail, vUv + vec2(0.0, tx.y)).z;
-  vec2 slope = vec2(wr - wl, wu - wd);
-  float tilt = length(slope);
-
-  vec2 toBead = (vUv - uBead) * vec2(uAspect, 1.0);
-  float beadR = length(toBead);
-  float bead = weight * smoothstep(uBeadRadius, uBeadRadius * 0.14, beadR);
-
-  vec2 off = -toBead * bead * uZoom - slope * uTrailAmount * weight;
-  float ol = length(off);
-  if (ol > uMaxOffset) off *= uMaxOffset / ol;
-  float edge = smoothstep(0.008, 0.10, tilt);
-  float dispersion = uTrailRGBShift * (0.02 + 0.95 * edge);
-
-  vec4 sR = texture(tDiffuse, clamp(vUv + off * (1.0 + dispersion), 0.0, 1.0));
-  vec4 sG = texture(tDiffuse, clamp(vUv + off, 0.0, 1.0));
-  vec4 sB = texture(tDiffuse, clamp(vUv + off * (1.0 - dispersion), 0.0, 1.0));
-
-  vec3 col = vec3(sR.r, sG.g, sB.b);
-  float alpha = max(sG.a, max(sR.a, sB.a));
-
-  float crest = smoothstep(0.016, 0.085, tilt) * weight;
-  float gain = 1.0 + (crest * 0.035 + bead * 0.012) * uTrailShade;
-  col *= gain;
-
-  // Whisper-subtle dual-polarity thin-film iridescent rim
-  float rim = smoothstep(0.024, 0.088, tilt)
-            * (1.0 - smoothstep(0.11, 0.22, tilt) * 0.45)
-            * smoothstep(0.06, 0.42, weight);
-  vec2 rimDir = slope / max(tilt, 1e-4);
-  float keyCatch = 0.45 + 0.55 * max(0.0, dot(rimDir, normalize(vec2(0.55, 0.83))));
-  float phase = tilt * 12.0 + weight * 2.8 + atan(slope.y, slope.x) * 0.55 + beadR * 3.0;
-  vec3 spectrum = 0.5 + 0.5 * cos(phase + vec3(0.0, 2.0944, 4.1888));
-  float iridStrength = rim * keyCatch * uIridescence;
-
-  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  float lightMask = smoothstep(0.55, 0.90, luma);
-  vec3 darkGlint = mix(vec3(0.95), spectrum, 0.45) * (1.0 - col * 0.72);
-  vec3 lightTint = mix(vec3(1.0), mix(vec3(0.84), spectrum, 0.52), iridStrength * 1.1);
-
-  vec3 darkOut = col + darkGlint * iridStrength * alpha;
-  vec3 lightOut = col * lightTint;
-  col = mix(darkOut, lightOut, lightMask);
-
-  fragColor = vec4(clamp(col, 0.0, 1.0), alpha);
 }
 `;
 
@@ -185,13 +100,13 @@ function disposeFbo(gl, target) {
   if (target.tex) gl.deleteTexture(target.tex);
 }
 
-function createRawFluidEngine(gl) {
-  const paintProg = createProgram(gl, GLSL3_HEADER + FLUID_SHADERS.PAINT_FRAG);
-  const fillProg = createProgram(gl, GLSL3_HEADER + FLUID_SHADERS.FILL_FRAG);
-  const blurProg = createProgram(gl, GLSL3_HEADER + FLUID_SHADERS.BLUR_FRAG);
-  const dispProg = createProgram(gl, GLSL3_HEADER + FLUID_SHADERS.DISP_FRAG);
-  const copyProg = createProgram(gl, GLSL3_HEADER + FLUID_SHADERS.PLAIN_FRAG);
-  const distortProg = createProgram(gl, DOM_DISTORT_FRAG);
+function createRawScreenPaintEngine(gl) {
+  const paintProg = createProgram(gl, GLSL3_HEADER + SCREEN_PAINT_SHADERS.PAINT_FRAG);
+  const fillProg = createProgram(gl, GLSL3_HEADER + SCREEN_PAINT_SHADERS.FILL_FRAG);
+  const blurProg = createProgram(gl, GLSL3_HEADER + SCREEN_PAINT_SHADERS.BLUR9_FRAG);
+  const dispProg = createProgram(gl, GLSL3_HEADER + SCREEN_PAINT_SHADERS.DISP_FRAG);
+  const copyProg = createProgram(gl, GLSL3_HEADER + SCREEN_PAINT_SHADERS.PLAIN_FRAG);
+  const distortProg = createProgram(gl, GLSL3_HEADER + SCREEN_PAINT_SHADERS.DISTORT_FRAG);
   if (!paintProg || !fillProg || !blurProg || !dispProg || !copyProg || !distortProg) {
     return null;
   }
@@ -232,17 +147,14 @@ function createRawFluidEngine(gl) {
   const uCopy = { tex: gl.getUniformLocation(copyProg, 'u_tex') };
   const uDistort = {
     diffuse: gl.getUniformLocation(distortProg, 'tDiffuse'),
-    trail: gl.getUniformLocation(distortProg, 'tTrail'),
-    texel: gl.getUniformLocation(distortProg, 'uTrailTexel'),
-    bead: gl.getUniformLocation(distortProg, 'uBead'),
-    aspect: gl.getUniformLocation(distortProg, 'uAspect'),
-    beadRadius: gl.getUniformLocation(distortProg, 'uBeadRadius'),
-    maxOffset: gl.getUniformLocation(distortProg, 'uMaxOffset'),
-    zoom: gl.getUniformLocation(distortProg, 'uZoom'),
-    amount: gl.getUniformLocation(distortProg, 'uTrailAmount'),
-    shade: gl.getUniformLocation(distortProg, 'uTrailShade'),
-    rgbShift: gl.getUniformLocation(distortProg, 'uTrailRGBShift'),
-    irid: gl.getUniformLocation(distortProg, 'uIridescence')
+    paint: gl.getUniformLocation(distortProg, 'u_screenPaintTexture'),
+    texel: gl.getUniformLocation(distortProg, 'u_screenPaintTexelSize'),
+    viewportRect: gl.getUniformLocation(distortProg, 'u_viewportRect'),
+    amount: gl.getUniformLocation(distortProg, 'u_amount'),
+    rgbShift: gl.getUniformLocation(distortProg, 'u_rgbShift'),
+    multiplier: gl.getUniformLocation(distortProg, 'u_multiplier'),
+    shade: gl.getUniformLocation(distortProg, 'u_shade'),
+    irid: gl.getUniformLocation(distortProg, 'u_iridescence')
   };
 
   let prev = createFbo(gl, 8, 8);
@@ -251,38 +163,29 @@ function createRawFluidEngine(gl) {
   let lowBlur = createFbo(gl, 4, 4);
   let disp = createFbo(gl, 16, 16);
 
-  const initMetrics = getViewportTrailMetrics();
+  const tracker = createScreenPaintCursorTracker();
   const state = {
-    width: 1,
-    height: 1,
-    maxRadius: initMetrics.brushCssPx,
-    radiusDistanceRange: initMetrics.radiusDistanceRange,
-    awake: 90,
+    maxRadius: 40,
+    radiusDistanceRange: 100,
+    awake: 95,
     live: false,
     from: [0, 0, 0, 1],
     to: [0, 0, 0, 1],
     vel: [0, 0],
-    pending: [0, 0],
-    prevPx: [-1, -1],
-    px: [-1, -1],
-    beadU: 0.5,
-    beadV: 0.5,
-    moved: false,
-    started: false,
-    hasPointer: false,
-    fresh: false
+    started: false
   };
 
   const drawPass = (prog, target) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fbo : null);
-    gl.viewport(0, 0, target ? target.width : gl.drawingBufferWidth, target ? target.height : gl.drawingBufferHeight);
+    gl.viewport(
+      0,
+      0,
+      target ? target.width : gl.drawingBufferWidth,
+      target ? target.height : gl.drawingBufferHeight
+    );
     gl.useProgram(prog);
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-  };
-
-  const fillTarget = (target) => {
-    drawPass(fillProg, target);
   };
 
   const refine = () => {
@@ -294,19 +197,15 @@ function createRawFluidEngine(gl) {
     drawPass(dispProg, disp);
   };
 
-  const resize = (cssW, cssH) => {
-    const metrics = getViewportTrailMetrics();
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1) || 1;
-    const w = Math.max(64, cssW) * dpr;
-    const h = Math.max(64, cssH) * dpr;
-    const pw = Math.max(8, Math.floor(w) >> 2);
-    const ph = Math.max(8, Math.floor(h) >> 2);
-    const lw = Math.max(4, Math.floor(w) >> 3);
-    const lh = Math.max(4, Math.floor(h) >> 3);
-    state.width = Math.max(1, cssW);
-    state.height = Math.max(1, cssH);
-    state.maxRadius = metrics.brushCssPx;
-    state.radiusDistanceRange = metrics.radiusDistanceRange;
+  const resize = () => {
+    const vw = Math.max(1, window.innerWidth || 1024);
+    const vh = Math.max(1, window.innerHeight || 768);
+    const [rw, rh] = referenceRenderSize(vw, vh);
+    const pw = Math.max(8, rw >> 2);
+    const ph = Math.max(8, rh >> 2);
+    const lw = Math.max(4, rw >> 3);
+    const lh = Math.max(4, rh >> 3);
+    state.maxRadius = Math.max(40, vw / 20);
     if (pw === curr.width && ph === curr.height) return;
 
     disposeFbo(gl, prev);
@@ -319,75 +218,35 @@ function createRawFluidEngine(gl) {
     low = createFbo(gl, lw, lh);
     lowBlur = createFbo(gl, lw, lh);
     disp = createFbo(gl, pw * 2, ph * 2);
-    fillTarget(prev);
-    fillTarget(curr);
-    fillTarget(low);
-    fillTarget(lowBlur);
+    drawPass(fillProg, prev);
+    drawPass(fillProg, curr);
+    drawPass(fillProg, low);
+    drawPass(fillProg, lowBlur);
     refine();
   };
 
-  const pointer = (lx, ly, cssW, cssH) => {
-    state.pending[0] = lx;
-    state.pending[1] = ly;
-    state.beadU = Math.max(0, Math.min(1, lx / Math.max(1, cssW)));
-    state.beadV = Math.max(0, Math.min(1, 1 - ly / Math.max(1, cssH)));
-    state.moved = true;
-    state.live = true;
-    if (!state.hasPointer) {
-      state.hasPointer = true;
-      state.fresh = true;
-    }
-  };
-
-  const release = () => {
-    state.px[0] = -1;
-    state.px[1] = -1;
-    state.prevPx[0] = -1;
-    state.prevPx[1] = -1;
-    state.started = false;
-    state.hasPointer = false;
-    state.fresh = false;
-    state.vel[0] = 0;
-    state.vel[1] = 0;
-  };
-
   const step = (dt) => {
+    resize();
+    const vw = Math.max(1, window.innerWidth || 1024);
+    const vh = Math.max(1, window.innerHeight || 768);
     const pw = curr.width;
     const ph = curr.height;
+
     const swap = prev;
     prev = curr;
     curr = swap;
 
-    const wasMoved = state.moved;
-    state.moved = false;
-    if (wasMoved) {
-      state.prevPx[0] = state.px[0];
-      state.prevPx[1] = state.px[1];
-      state.px[0] = state.pending[0];
-      state.px[1] = state.pending[1];
-    }
-    const snap = wasMoved && state.fresh;
-    if (snap) {
-      state.fresh = false;
-      state.prevPx[0] = state.px[0];
-      state.prevPx[1] = state.px[1];
-      state.vel[0] = 0;
-      state.vel[1] = 0;
-    }
-
-    let radius = 0;
-    if (state.px[0] >= 0 && state.prevPx[0] >= 0 && !snap) {
-      const d = Math.hypot(state.px[0] - state.prevPx[0], state.px[1] - state.prevPx[1]);
-      radius = state.maxRadius * Math.min(1, d / state.radiusDistanceRange);
-    }
-    if (!wasMoved) radius = 0;
-    radius = (radius / state.height) * ph;
+    const { px, prevPx, moved, ever } = tracker.sample();
+    const d = moved ? Math.hypot(px[0] - prevPx[0], px[1] - prevPx[1]) : 0;
+    let radius = moved ? state.maxRadius * Math.min(1, d / state.radiusDistanceRange) : 0;
+    if (!ever) radius = 0;
+    radius = (radius / vh) * ph;
 
     state.from = [...state.to];
-    const mx = (state.px[0] / state.width) * 2 - 1;
-    const my = 1 - (state.px[1] / state.height) * 2;
+    const mx = ever ? (px[0] / vw) * 2 - 1 : 0;
+    const my = ever ? 1 - (px[1] / vh) * 2 : 0;
     state.to = [((mx + 1) * pw) / 2, ((my + 1) * ph) / 2, radius, 1];
-    if (!state.started || snap) {
+    if (!state.started) {
       state.from = [...state.to];
       state.started = true;
     }
@@ -432,12 +291,10 @@ function createRawFluidEngine(gl) {
     refine();
 
     state.awake = radius > 0 ? 0 : state.awake + 1;
-    state.live = state.awake < 90;
+    state.live = state.awake < 95;
   };
 
-  const composite = (domTex, aspect) => {
-    const beadRadiusUV = Math.min(0.45, (state.maxRadius * 2.2) / Math.max(1, state.height));
-    const maxOffsetUV = Math.min(0.042, Math.max(0.012, 8.5 / Math.max(1, state.height)));
+  const composite = (domTex, viewportRect) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
@@ -448,17 +305,14 @@ function createRawFluidEngine(gl) {
     gl.uniform1i(uDistort.diffuse, 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, disp.tex);
-    gl.uniform1i(uDistort.trail, 1);
-    gl.uniform2f(uDistort.texel, 1 / Math.max(1, disp.width), 1 / Math.max(1, disp.height));
-    gl.uniform2f(uDistort.bead, state.beadU, state.beadV);
-    gl.uniform1f(uDistort.aspect, aspect);
-    gl.uniform1f(uDistort.beadRadius, beadRadiusUV);
-    gl.uniform1f(uDistort.maxOffset, maxOffsetUV);
-    gl.uniform1f(uDistort.zoom, 0.22);
-    gl.uniform1f(uDistort.amount, 0.26);
-    gl.uniform1f(uDistort.shade, 0.42);
-    gl.uniform1f(uDistort.rgbShift, 0.16);
-    gl.uniform1f(uDistort.irid, 0.08);
+    gl.uniform1i(uDistort.paint, 1);
+    gl.uniform2f(uDistort.texel, 1 / Math.max(1, curr.width), 1 / Math.max(1, curr.height));
+    gl.uniform4f(uDistort.viewportRect, viewportRect[0], viewportRect[1], viewportRect[2], viewportRect[3]);
+    gl.uniform1f(uDistort.amount, 3.0);
+    gl.uniform1f(uDistort.rgbShift, 0.45);
+    gl.uniform1f(uDistort.multiplier, 5.0);
+    gl.uniform1f(uDistort.shade, 0.14);
+    gl.uniform1f(uDistort.irid, 0.14);
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
@@ -479,16 +333,18 @@ function createRawFluidEngine(gl) {
     gl.deleteVertexArray(vao);
   };
 
-  return { state, resize, pointer, release, step, composite, dispose };
+  resize();
+  return { state, resize, step, composite, dispose };
 }
 
 export function DomRefractSurface({ className = '', style = undefined, children }) {
-  const [hicState, setHicState] = useState(() => (supportsHtmlInCanvas() ? 'active' : 'fallback:unsupported'));
+  const [hicState, setHicState] = useState(() =>
+    supportsHtmlInCanvas() ? 'active' : 'fallback:unsupported'
+  );
   const enabled = hicState === 'active';
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const drawableRef = useRef(null);
-  const engineRef = useRef(null);
   const rafRef = useRef(0);
 
   useEffect(() => {
@@ -511,40 +367,37 @@ export function DomRefractSurface({ className = '', style = undefined, children 
       return undefined;
     }
 
-    const engine = createRawFluidEngine(gl);
+    const engine = createRawScreenPaintEngine(gl);
     if (!engine) {
       setHicState('fallback:shader');
       return undefined;
     }
-    engineRef.current = engine;
 
     const domTex = gl.createTexture();
     const texState = { width: 0, height: 0, uploaded: false };
     const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
     let lastTick = performance.now();
     let uploadFailures = 0;
+    let isVisible = true;
     let disposed = false;
 
     const measureTargetSize = () => {
-      // 1. Official Chrome 157+ WebGL API for natural element texture size in canvas grid pixels
       if (typeof canvas.getElementImageDefaultSize === 'function') {
         try {
           const def = canvas.getElementImageDefaultSize(drawableEl);
           if (def && def.width > 0 && def.height > 0) {
             const naturalW = Math.ceil(def.width);
             const naturalH = Math.ceil(def.height);
-            const clamped = naturalW > maxTex || naturalH > maxTex;
             return {
               width: Math.min(maxTex, naturalW),
               height: Math.min(maxTex, naturalH),
-              useExplicitSize: clamped
+              useExplicitSize: naturalW > maxTex || naturalH > maxTex
             };
           }
         } catch {
-          // Fall through to captureElementImage / canvas backing store
+          // Fall through
         }
       }
-      // 2. Snapshot fallback
       if (typeof canvas.captureElementImage === 'function') {
         try {
           const elementImage = canvas.captureElementImage(drawableEl);
@@ -552,18 +405,16 @@ export function DomRefractSurface({ className = '', style = undefined, children 
           const naturalH = Math.ceil(elementImage.height);
           elementImage.close();
           if (naturalW > 0 && naturalH > 0) {
-            const clamped = naturalW > maxTex || naturalH > maxTex;
             return {
               width: Math.min(maxTex, naturalW),
               height: Math.min(maxTex, naturalH),
-              useExplicitSize: clamped
+              useExplicitSize: naturalW > maxTex || naturalH > maxTex
             };
           }
         } catch {
           return null;
         }
       }
-      // 3. Backing store fallback
       const width = Math.min(maxTex, Math.max(0, canvas.width));
       const height = Math.min(maxTex, Math.max(0, canvas.height));
       return width > 0 && height > 0 ? { width, height, useExplicitSize: false } : null;
@@ -604,7 +455,7 @@ export function DomRefractSurface({ className = '', style = undefined, children 
       if (disposed || rafRef.current) return;
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = 0;
-        if (!disposed && engine.state.live) {
+        if (!disposed && isVisible && engine.state.live) {
           canvas.requestPaint();
         }
       });
@@ -612,9 +463,10 @@ export function DomRefractSurface({ className = '', style = undefined, children 
 
     const handlePaint = (event) => {
       if (disposed) return;
-      const changed = event && Array.isArray(event.changedElements)
-        ? event.changedElements.length > 0
-        : true;
+      const changed =
+        event && Array.isArray(event.changedElements)
+          ? event.changedElements.length > 0
+          : true;
       if (!texState.uploaded || changed) {
         try {
           if (!uploadDom()) {
@@ -639,14 +491,14 @@ export function DomRefractSurface({ className = '', style = undefined, children 
       const dt = Math.min(1 / 20, Math.max(1 / 120, (now - lastTick) / 1000));
       lastTick = now;
 
-      const cssW = Math.max(1, canvas.clientWidth);
-      const cssH = Math.max(1, canvas.clientHeight);
       if (engine.state.live) {
-        engine.resize(cssW, cssH);
         engine.step(dt);
       }
 
-      engine.composite(domTex, cssW / cssH);
+      const cssW = Math.max(1, canvas.clientWidth);
+      const cssH = Math.max(1, canvas.clientHeight);
+      engine.composite(domTex, getViewportRect(canvas));
+
       if (typeof canvas.updateElementGeometry === 'function') {
         try {
           const ow = Math.max(1, drawableEl.offsetWidth || cssW);
@@ -660,36 +512,34 @@ export function DomRefractSurface({ className = '', style = undefined, children 
         }
       }
 
-      if (engine.state.live) scheduleFrame();
+      if (isVisible && engine.state.live) scheduleFrame();
     };
 
     canvas.addEventListener('paint', handlePaint);
 
-    // Passive touch listeners so Android Chrome touch glides feed the refraction trail smoothly
-    // while `touch-action: pan-y` preserves native vertical scrolling.
-    const feedClientPoint = (clientX, clientY) => {
-      const r = canvas.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return;
-      engine.pointer(clientX - r.left, clientY - r.top, r.width, r.height);
-      if (!rafRef.current) canvas.requestPaint();
-    };
-    const onTouchStart = (e) => {
-      const t = e.touches && e.touches[0];
-      if (t) feedClientPoint(t.clientX, t.clientY);
-    };
-    const onTouchMove = (e) => {
-      const t = e.touches && e.touches[0];
-      if (t) feedClientPoint(t.clientX, t.clientY);
-    };
-    const onTouchEnd = () => {
-      engine.release();
-    };
-    host.addEventListener('touchstart', onTouchStart, { passive: true });
-    host.addEventListener('touchmove', onTouchMove, { passive: true });
-    host.addEventListener('touchend', onTouchEnd, { passive: true });
-    host.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    // Wake this visible surface whenever global document touch or mouse moves
+    const unsubInput = subscribeScreenPaintInput(() => {
+      engine.state.live = true;
+      engine.state.awake = 0;
+      if (isVisible && !rafRef.current) {
+        canvas.requestPaint();
+      }
+    });
 
-    // 1. Keep canvas CSS height synced to its live drawable subtree (prevents 150px canvas collapse)
+    const visObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = Boolean(entry && entry.isIntersecting);
+              if (isVisible && engine.state.live && !rafRef.current) {
+                canvas.requestPaint();
+              }
+            },
+            { rootMargin: '120px 0px' }
+          )
+        : null;
+    if (visObserver) visObserver.observe(host);
+
     const syncHeight = () => {
       const h = Math.ceil(drawableEl.offsetHeight);
       if (h > 0 && canvas.style.height !== `${h}px`) {
@@ -700,7 +550,6 @@ export function DomRefractSurface({ className = '', style = undefined, children 
     const innerObserver = new ResizeObserver(syncHeight);
     innerObserver.observe(drawableEl);
 
-    // 2. Keep canvas backing store synced to exact device pixels (Chrome 157 mandatory practice)
     const supportsDpc =
       typeof ResizeObserverEntry !== 'undefined' &&
       'devicePixelContentBoxSize' in ResizeObserverEntry.prototype;
@@ -730,16 +579,13 @@ export function DomRefractSurface({ className = '', style = undefined, children 
         cancelAnimationFrame(rafRef.current);
         rafRef.current = 0;
       }
+      unsubInput();
+      if (visObserver) visObserver.disconnect();
       canvas.removeEventListener('paint', handlePaint);
-      host.removeEventListener('touchstart', onTouchStart);
-      host.removeEventListener('touchmove', onTouchMove);
-      host.removeEventListener('touchend', onTouchEnd);
-      host.removeEventListener('touchcancel', onTouchEnd);
       innerObserver.disconnect();
       canvasObserver.disconnect();
       gl.deleteTexture(domTex);
       engine.dispose();
-      engineRef.current = null;
     };
   }, [enabled]);
 
@@ -751,33 +597,12 @@ export function DomRefractSurface({ className = '', style = undefined, children 
     );
   }
 
-  const feedPointer = (e) => {
-    const canvas = canvasRef.current;
-    const engine = engineRef.current;
-    if (!canvas || !engine) return;
-    if (e.pointerType === 'touch') return;
-    const r = canvas.getBoundingClientRect();
-    engine.pointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
-    if (!rafRef.current) {
-      canvas.requestPaint();
-    }
-  };
-
-  const onPointerLeave = () => {
-    const engine = engineRef.current;
-    if (engine) engine.release();
-  };
-
   return (
     <div
       ref={hostRef}
       className={`dom-refract-host ${className}`}
       style={style}
       data-hic={hicState}
-      onPointerDown={feedPointer}
-      onPointerMove={feedPointer}
-      onPointerLeave={onPointerLeave}
-      onPointerCancel={onPointerLeave}
     >
       <canvas ref={canvasRef} className="dom-refract-canvas" content="drawable">
         <div ref={drawableRef} className="dom-refract-inner" drawable="">
