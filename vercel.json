@@ -4,7 +4,7 @@
   ],
   "functions": {
     "api/mcp.mjs": {
-      "includeFiles": "{SKILL.md,AGENTS.md,CLAUDE.md,README.md,LICENSE,.gitignore,index.html,package.json,tsconfig.json,vite.config.js,vercel.json,api/**,docs/**,public/llms.txt,public/robots.txt,public/sitemap.xml,public/.well-known/agent-skills/index.json,scripts/**,skills/**,src/**}"
+      "includeFiles": "{*.md,LICENSE,.gitignore,*.html,*.json,*.js,api/**,docs/**,public/llms.txt,public/robots.txt,public/sitemap.xml,public/.well-known/agent-skills/index.json,scripts/**,skills/**,src/**}"
     }
   },
   "headers": [
