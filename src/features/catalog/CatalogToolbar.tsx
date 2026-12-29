@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { GROUPS, type FilterGroupId } from '../../data/tags.js';
 import { FilterChips } from '../../components/FilterChips.jsx';
 import { InkButton } from '../../components/InkButton.jsx';
-import { DomRefractSurface } from '../../components/DomRefractSurface.jsx';
 import { IconSearch, IconX } from '../../components/Icons.jsx';
 import {
   MOTION_ENTER_TRANSITION,
@@ -28,7 +27,6 @@ export function CatalogToolbar({
       id="catalog"
       aria-label="Filter and search tags"
     >
-      <DomRefractSurface className="toolbar-refract">
       <div className="container toolbar-bar">
         <FilterChips
           groups={GROUPS}
@@ -70,7 +68,6 @@ export function CatalogToolbar({
           </AnimatePresence>
         </div>
       </div>
-      </DomRefractSurface>
     </section>
   );
 }

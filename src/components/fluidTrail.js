@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 
 /**
- * Viewport-space ScreenPaint fluid cursor/touch trail + 9-tap directional smear & thin-film wake
- * distortion, ported directly from `shifatmasud/surface-tension`:
+ * Viewport-space ScreenPaint fluid cursor/touch trail + 9-tap directional smear & wake fringe
+ * distortion, ported 1:1 from `shifatmasud/surface-tension`:
  * - `src/gl/systems/ScreenPaint.ts` (4 RGBA8 targets + 2x HalfFloat cubic B-spline display field,
  *   document-level passive touch + mouse tracking, viewport-pinned trail that never slides on scroll)
- * - `src/gl/post/effects.ts` (`ScreenPaintDistortionEffect`: 9-tap blue-noise jittered smear +
- *   whisper-subtle iridescent wake edge, operating in display space with zero background whitewash)
+ * - `src/gl/post/effects.ts` (`ScreenPaintDistortionEffect`) & `src/gl/post/PostChain.ts`
+ *   (`BLIT_TRAIL` 9-tap blue-noise jittered smear + exact live sine wake fringe)
+ * - `src/state/props.ts` (`makeLook()` exact live uniform values)
  *
- * Every 3D stage (`ThreeStage.jsx`) and HTML-in-Canvas DOM surface (`DomRefractSurface.jsx`) samples
- * the same viewport-space field via `u_viewportRect`, so trail size, velocity, and continuity are
- * 100% constant across the entire site.
+ * Every 3D stage (`ThreeStage.jsx`) samples the same viewport-space field via `u_viewportRect`,
+ * so trail size, velocity, and continuity are constant across all 3D stages.
  */
 
 export function referenceRenderSize(vw, vh) {
@@ -301,8 +301,9 @@ void main() {
 `;
 
 /**
- * Shared GLSL3 distortion fragment body (exact ScreenPaintDistortionEffect from surface-tension
- * operating in display space with zero background whitewash and subtle dual-polarity iridescent wake).
+ * Exact 1:1 port of `ScreenPaintDistortionEffect` (`effects.ts`) + `BLIT_TRAIL` (`PostChain.ts`)
+ * from `shifatmasud/surface-tension`, operating in display space on `ThreeStage.jsx`'s finished
+ * sRGB FramebufferTexture with zero background whitewash.
  */
 const SCREEN_PAINT_DISTORT_GLSL3 = /* glsl */ `
 precision highp float;
@@ -314,8 +315,8 @@ uniform vec4 u_viewportRect;
 uniform float u_amount;
 uniform float u_rgbShift;
 uniform float u_multiplier;
+uniform float u_colorMultiplier;
 uniform float u_shade;
-uniform float u_iridescence;
 layout(location = 0) out vec4 fragColor;
 
 float bnoise(vec2 p) {
@@ -342,57 +343,31 @@ void main() {
   float weight = (data.z + data.w) * 0.5;
   vec2 vel = (0.5 - data.xy - 0.001) * 2.0 * weight;
 
-  // Viewport-space smear step converted cleanly into local surface UV
-  vec2 stepScreen = vel * (u_amount / 4.0) * u_screenPaintTexelSize * u_multiplier;
-  vec2 stepLocal = stepScreen / max(u_viewportRect.zw, vec2(0.05));
-  float stepLen = length(stepLocal);
-  if (stepLen > 0.0065) stepLocal *= 0.0065 / stepLen;
+  vec2 stepUv = (vel * u_amount / 4.0 * u_screenPaintTexelSize * u_multiplier)
+              / max(u_viewportRect.zw, vec2(0.05));
 
-  vec2 p = vUv + bn * stepLocal;
+  vec2 p = vUv + bn * stepUv;
   vec4 acc = vec4(0.0);
   for (int i = 0; i < 9; i++) {
     acc += texture(tDiffuse, clamp(p, 0.0, 1.0));
-    p += stepLocal;
+    p += stepUv;
   }
   acc /= 9.0;
 
-  // Subtle thin-film iridescent rim along the wake edges (from surface-tension effects.ts)
-  if (u_iridescence > 0.0) {
-    vec2 tx = u_screenPaintTexelSize * 2.0;
-    float bx = texture(u_screenPaintTexture, screenUv + vec2(tx.x, 0.0)).z
-             - texture(u_screenPaintTexture, screenUv - vec2(tx.x, 0.0)).z;
-    float by = texture(u_screenPaintTexture, screenUv + vec2(0.0, tx.y)).z
-             - texture(u_screenPaintTexture, screenUv - vec2(0.0, tx.y)).z;
-    float edge = smoothstep(0.025, 0.19, length(vec2(bx, by))) * smoothstep(0.02, 0.14, data.z);
-    float film = data.z * 2.4 + (data.x - data.y) * 1.5 + bn.x * 0.08;
-    vec3 thin = 0.5 + 0.5 * cos(6.28318 * (film + vec3(0.0, 0.33, 0.67)));
-    vec3 pearl = mix(vec3(0.94), thin, 0.48);
-
-    float luma = dot(acc.rgb, vec3(0.2126, 0.7152, 0.0722));
-    float lightMask = smoothstep(0.55, 0.90, luma);
-    vec3 darkOut = acc.rgb + pearl * (1.0 - acc.rgb * 0.65) * edge * u_iridescence * acc.a;
-    vec3 lightOut = mix(acc.rgb, acc.rgb * mix(vec3(0.84), pearl, 0.65), edge * u_iridescence * 1.15);
-    acc.rgb = mix(darkOut, lightOut, lightMask);
-  }
-
-  // Whisper-subtle wake sheen on trailing dispersion
-  float vMag = max(abs(vel.x), abs(vel.y));
-  vec3 fringe = sin(vec3(vel.x + vel.y) * 28.0 + vec3(0.0, 2.0, 4.0) * u_rgbShift)
-              * smoothstep(0.42, -0.6, weight) * u_shade * vMag * acc.a;
-  acc.rgb = clamp(acc.rgb + fringe, 0.0, 1.0);
+  acc.rgb = clamp(
+    acc.rgb
+      + sin(vec3(vel.x + vel.y) * 40.0 + vec3(0.0, 2.0, 4.0) * u_rgbShift)
+        * smoothstep(0.4, -0.9, weight)
+        * u_shade
+        * max(abs(vel.x), abs(vel.y))
+        * u_colorMultiplier,
+    0.0,
+    1.0
+  );
 
   fragColor = vec4(acc.rgb, acc.a);
 }
 `;
-
-export const SCREEN_PAINT_SHADERS = {
-  PLAIN_FRAG,
-  PAINT_FRAG,
-  FILL_FRAG,
-  BLUR9_FRAG,
-  DISP_FRAG,
-  DISTORT_FRAG: SCREEN_PAINT_DISTORT_GLSL3
-};
 
 export function supportsHalfFloatRenderTarget(renderer) {
   try {
@@ -658,11 +633,12 @@ export class ScreenPaintDistort {
       u_screenPaintTexture: { value: null },
       u_screenPaintTexelSize: { value: new THREE.Vector2(1, 1) },
       u_viewportRect: { value: new THREE.Vector4(0, 0, 1, 1) },
+      // Exact live surface-tension makeLook() + ScreenPaintDistortionEffect values
       u_amount: { value: 3.0 },
-      u_rgbShift: { value: 0.45 },
+      u_rgbShift: { value: 0.5 },
       u_multiplier: { value: 5.0 },
-      u_shade: { value: 0.14 },
-      u_iridescence: { value: 0.14 }
+      u_colorMultiplier: { value: 10.0 },
+      u_shade: { value: 1.25 }
     });
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;

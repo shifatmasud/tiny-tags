@@ -7,7 +7,6 @@ import {
   type TagPreset
 } from '../../data/tags.js';
 import { InkButton } from '../../components/InkButton.jsx';
-import { DomRefractSurface } from '../../components/DomRefractSurface.jsx';
 import { ScrollSplitText } from '../../components/SplitText.jsx';
 import { Odometer } from '../../components/Odometer.jsx';
 import { SmoothHeight } from '../../components/SmoothHeight.jsx';
@@ -54,7 +53,6 @@ export function PromptBag({
       aria-labelledby="bag-heading"
     >
       <div className="container">
-        <DomRefractSurface className="builder-panel-refract">
         <div className="builder-panel">
           <div className="builder-grid">
             <div className="bag-left">
@@ -233,7 +231,6 @@ export function PromptBag({
             </div>
           </div>
         </div>
-        </DomRefractSurface>
       </div>
     </section>
   );
