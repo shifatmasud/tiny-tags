@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FLUID_SHADERS } from './fluidTrail.js';
+import { FLUID_SHADERS, getViewportTrailMetrics } from './fluidTrail.js';
 
 /**
  * Progressive-enhancement HTML-in-Canvas live DOM refraction surface (Chrome 157+ / Edge 157+).
  * - Supported browsers: wraps live HTML in `<canvas content="drawable">` with `<div drawable="">`,
  *   uploads the DOM via `gl.texElementSubImage2D` inside `onpaint`, syncs hit-testing/a11y via
- *   `canvas.updateElementGeometry`, and runs the shared liquid-glass + thin-film iridescent rim
- *   shader directly over live text, buttons, and inputs.
+ *   `canvas.updateElementGeometry`, and runs the shared liquid-glass + whisper-subtle iridescent rim
+ *   shader directly over live text, buttons, and inputs—including mobile touch & scroll glides.
  * - Unsupported browsers (Safari, Firefox, older Chromium, or `prefers-reduced-motion: reduce`):
  *   renders plain semantic HTML with zero `<canvas>`, zero WebGL context, and zero layout shift.
  */
@@ -21,8 +21,6 @@ export function supportsHtmlInCanvas() {
   }
   if (!('content' in HTMLCanvasElement.prototype)) return false;
   if (typeof HTMLCanvasElement.prototype.requestPaint !== 'function') return false;
-  if (typeof HTMLCanvasElement.prototype.captureElementImage !== 'function') return false;
-  if (typeof HTMLCanvasElement.prototype.updateElementGeometry !== 'function') return false;
   if (typeof WebGL2RenderingContext === 'undefined') return false;
   if (typeof WebGL2RenderingContext.prototype.texElementSubImage2D !== 'function') return false;
   return true;
@@ -40,9 +38,7 @@ void main() {
 `;
 
 /**
- * Display-space DOM liquid-glass refraction with dual-polarity thin-film iridescent rims:
- * - On light editorial paper (`luma > 0.65`), subtle prismatic watercolor rim tinting.
- * - On dark surfaces & ink (`luma <= 0.65`), crisp pearlescent opal rim glint.
+ * Display-space DOM liquid-glass refraction with whisper-subtle dual-polarity thin-film rims.
  * Preserves premultiplied alpha so transparent regions composite cleanly over page backgrounds.
  */
 const DOM_DISTORT_FRAG = `${GLSL3_HEADER}
@@ -53,6 +49,7 @@ uniform sampler2D tTrail;
 uniform vec2 uTrailTexel;
 uniform vec2 uBead;
 uniform float uAspect;
+uniform float uBeadRadius;
 uniform float uZoom;
 uniform float uTrailAmount;
 uniform float uTrailShade;
@@ -87,12 +84,12 @@ void main() {
 
   vec2 toBead = (vUv - uBead) * vec2(uAspect, 1.0);
   float beadR = length(toBead);
-  float bead = weight * smoothstep(0.16, 0.02, beadR);
+  float bead = weight * smoothstep(uBeadRadius, uBeadRadius * 0.14, beadR);
 
   vec2 off = -toBead * bead * uZoom - slope * uTrailAmount * weight;
   float ol = length(off);
   if (ol > 0.012) off *= 0.012 / ol;
-  float edge = smoothstep(0.006, 0.10, tilt);
+  float edge = smoothstep(0.008, 0.10, tilt);
   float dispersion = uTrailRGBShift * (0.02 + 0.95 * edge);
 
   vec4 sR = texture(tDiffuse, clamp(vUv + off * (1.0 + dispersion), 0.0, 1.0));
@@ -102,24 +99,24 @@ void main() {
   vec3 col = vec3(sR.r, sG.g, sB.b);
   float alpha = max(sG.a, max(sR.a, sB.a));
 
-  float crest = smoothstep(0.006, 0.075, tilt) * weight;
-  float gain = 1.0 + (crest * 0.05 + bead * 0.02) * uTrailShade;
+  float crest = smoothstep(0.016, 0.085, tilt) * weight;
+  float gain = 1.0 + (crest * 0.035 + bead * 0.012) * uTrailShade;
   col *= gain;
 
-  // Dual-polarity thin-film iridescent rim (opal glint on dark, prismatic glass tint on white)
-  float rim = smoothstep(0.010, 0.075, tilt)
-            * (1.0 - smoothstep(0.11, 0.24, tilt) * 0.35)
-            * smoothstep(0.02, 0.32, weight);
+  // Whisper-subtle dual-polarity thin-film iridescent rim
+  float rim = smoothstep(0.024, 0.088, tilt)
+            * (1.0 - smoothstep(0.11, 0.22, tilt) * 0.45)
+            * smoothstep(0.06, 0.42, weight);
   vec2 rimDir = slope / max(tilt, 1e-4);
-  float keyCatch = 0.55 + 0.45 * dot(rimDir, normalize(vec2(0.55, 0.83)));
-  float phase = tilt * 14.0 + weight * 3.4 + atan(slope.y, slope.x) * 0.65 + beadR * 4.0;
+  float keyCatch = 0.45 + 0.55 * max(0.0, dot(rimDir, normalize(vec2(0.55, 0.83))));
+  float phase = tilt * 12.0 + weight * 2.8 + atan(slope.y, slope.x) * 0.55 + beadR * 3.0;
   vec3 spectrum = 0.5 + 0.5 * cos(phase + vec3(0.0, 2.0944, 4.1888));
   float iridStrength = rim * keyCatch * uIridescence;
 
   float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
   float lightMask = smoothstep(0.55, 0.90, luma);
-  vec3 darkGlint = mix(vec3(0.92), spectrum, 0.62) * (1.0 - col * 0.65);
-  vec3 lightTint = mix(vec3(1.0), mix(vec3(0.76), spectrum, 0.72), iridStrength * 1.15);
+  vec3 darkGlint = mix(vec3(0.95), spectrum, 0.45) * (1.0 - col * 0.72);
+  vec3 lightTint = mix(vec3(1.0), mix(vec3(0.84), spectrum, 0.52), iridStrength * 1.1);
 
   vec3 darkOut = col + darkGlint * iridStrength * alpha;
   vec3 lightOut = col * lightTint;
@@ -236,6 +233,7 @@ function createRawFluidEngine(gl) {
     texel: gl.getUniformLocation(distortProg, 'uTrailTexel'),
     bead: gl.getUniformLocation(distortProg, 'uBead'),
     aspect: gl.getUniformLocation(distortProg, 'uAspect'),
+    beadRadius: gl.getUniformLocation(distortProg, 'uBeadRadius'),
     zoom: gl.getUniformLocation(distortProg, 'uZoom'),
     amount: gl.getUniformLocation(distortProg, 'uTrailAmount'),
     shade: gl.getUniformLocation(distortProg, 'uTrailShade'),
@@ -249,10 +247,12 @@ function createRawFluidEngine(gl) {
   let lowBlur = createFbo(gl, 4, 4);
   let disp = createFbo(gl, 16, 16);
 
+  const initMetrics = getViewportTrailMetrics();
   const state = {
     width: 1,
     height: 1,
-    maxRadius: 40,
+    maxRadius: initMetrics.brushCssPx,
+    radiusDistanceRange: initMetrics.radiusDistanceRange,
     awake: 90,
     live: false,
     from: [0, 0, 0, 1],
@@ -291,6 +291,7 @@ function createRawFluidEngine(gl) {
   };
 
   const resize = (cssW, cssH) => {
+    const metrics = getViewportTrailMetrics();
     const dpr = Math.min(1.5, window.devicePixelRatio || 1) || 1;
     const w = Math.max(64, cssW) * dpr;
     const h = Math.max(64, cssH) * dpr;
@@ -300,7 +301,8 @@ function createRawFluidEngine(gl) {
     const lh = Math.max(4, Math.floor(h) >> 3);
     state.width = Math.max(1, cssW);
     state.height = Math.max(1, cssH);
-    state.maxRadius = Math.max(28, Math.min(48, cssW / 16));
+    state.maxRadius = metrics.brushCssPx;
+    state.radiusDistanceRange = metrics.radiusDistanceRange;
     if (pw === curr.width && ph === curr.height) return;
 
     disposeFbo(gl, prev);
@@ -372,7 +374,7 @@ function createRawFluidEngine(gl) {
     let radius = 0;
     if (state.px[0] >= 0 && state.prevPx[0] >= 0 && !snap) {
       const d = Math.hypot(state.px[0] - state.prevPx[0], state.px[1] - state.prevPx[1]);
-      radius = state.maxRadius * Math.min(1, d / 100);
+      radius = state.maxRadius * Math.min(1, d / state.radiusDistanceRange);
     }
     if (!wasMoved) radius = 0;
     radius = (radius / state.height) * ph;
@@ -430,6 +432,7 @@ function createRawFluidEngine(gl) {
   };
 
   const composite = (domTex, aspect) => {
+    const beadRadiusUV = Math.min(0.45, (state.maxRadius * 2.2) / Math.max(1, state.height));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
@@ -444,11 +447,12 @@ function createRawFluidEngine(gl) {
     gl.uniform2f(uDistort.texel, 1 / Math.max(1, disp.width), 1 / Math.max(1, disp.height));
     gl.uniform2f(uDistort.bead, state.beadU, state.beadV);
     gl.uniform1f(uDistort.aspect, aspect);
+    gl.uniform1f(uDistort.beadRadius, beadRadiusUV);
     gl.uniform1f(uDistort.zoom, 0.16);
     gl.uniform1f(uDistort.amount, 0.18);
-    gl.uniform1f(uDistort.shade, 0.55);
-    gl.uniform1f(uDistort.rgbShift, 0.20);
-    gl.uniform1f(uDistort.irid, 0.20);
+    gl.uniform1f(uDistort.shade, 0.38);
+    gl.uniform1f(uDistort.rgbShift, 0.14);
+    gl.uniform1f(uDistort.irid, 0.08);
     gl.bindVertexArray(vao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
@@ -474,6 +478,7 @@ function createRawFluidEngine(gl) {
 
 export function DomRefractSurface({ className = '', style = undefined, children }) {
   const [enabled, setEnabled] = useState(() => supportsHtmlInCanvas());
+  const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const drawableRef = useRef(null);
   const engineRef = useRef(null);
@@ -481,9 +486,10 @@ export function DomRefractSurface({ className = '', style = undefined, children 
 
   useEffect(() => {
     if (!enabled) return undefined;
+    const host = hostRef.current;
     const canvas = canvasRef.current;
     const drawableEl = drawableRef.current;
-    if (!canvas || !drawableEl) return undefined;
+    if (!host || !canvas || !drawableEl) return undefined;
 
     const gl = canvas.getContext('webgl2', {
       alpha: true,
@@ -511,18 +517,28 @@ export function DomRefractSurface({ className = '', style = undefined, children 
     let lastTick = performance.now();
     let disposed = false;
 
-    const uploadDom = () => {
-      let elementImage;
-      try {
-        elementImage = canvas.captureElementImage(drawableEl);
-      } catch {
-        canvas.requestPaint();
-        return false;
+    const measureTargetSize = () => {
+      if (typeof canvas.captureElementImage === 'function') {
+        try {
+          const elementImage = canvas.captureElementImage(drawableEl);
+          const width = Math.min(maxTex, Math.ceil(elementImage.width));
+          const height = Math.min(maxTex, Math.ceil(elementImage.height));
+          elementImage.close();
+          if (width > 0 && height > 0) return { width, height };
+        } catch {
+          canvas.requestPaint();
+          return null;
+        }
       }
-      const width = Math.min(maxTex, Math.ceil(elementImage.width));
-      const height = Math.min(maxTex, Math.ceil(elementImage.height));
-      elementImage.close();
-      if (width <= 0 || height <= 0) return false;
+      const width = Math.min(maxTex, Math.max(0, canvas.width));
+      const height = Math.min(maxTex, Math.max(0, canvas.height));
+      return width > 0 && height > 0 ? { width, height } : null;
+    };
+
+    const uploadDom = () => {
+      const size = measureTargetSize();
+      if (!size) return false;
+      const { width, height } = size;
 
       gl.bindTexture(gl.TEXTURE_2D, domTex);
       if (texState.width !== width || texState.height !== height) {
@@ -535,7 +551,11 @@ export function DomRefractSurface({ className = '', style = undefined, children 
         texState.height = height;
       }
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, drawableEl, { width, height });
+      try {
+        gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, drawableEl, { width, height });
+      } catch {
+        gl.texElementSubImage2D(gl.TEXTURE_2D, 0, 0, 0, drawableEl);
+      }
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       texState.uploaded = true;
       return true;
@@ -577,16 +597,42 @@ export function DomRefractSurface({ className = '', style = undefined, children 
       }
 
       engine.composite(domTex, cssW / cssH);
-      try {
-        canvas.updateElementGeometry(drawableEl, { canvasTransform: new DOMMatrix() });
-      } catch {
-        // Ignore transient geometry sync error before first layout
+      if (typeof canvas.updateElementGeometry === 'function') {
+        try {
+          canvas.updateElementGeometry(drawableEl, { canvasTransform: new DOMMatrix() });
+        } catch {
+          // Ignore transient geometry sync error before first layout
+        }
       }
 
       if (engine.state.live) scheduleFrame();
     };
 
     canvas.addEventListener('paint', handlePaint);
+
+    // Passive touch listeners so Android Chrome touch glides and vertical scroll swipes
+    // still feed the refraction trail smoothly without blocking native scroll.
+    const feedClientPoint = (clientX, clientY) => {
+      const r = canvas.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      engine.pointer(clientX - r.left, clientY - r.top, r.width, r.height);
+      if (!rafRef.current) canvas.requestPaint();
+    };
+    const onTouchStart = (e) => {
+      const t = e.touches && e.touches[0];
+      if (t) feedClientPoint(t.clientX, t.clientY);
+    };
+    const onTouchMove = (e) => {
+      const t = e.touches && e.touches[0];
+      if (t) feedClientPoint(t.clientX, t.clientY);
+    };
+    const onTouchEnd = () => {
+      engine.release();
+    };
+    host.addEventListener('touchstart', onTouchStart, { passive: true });
+    host.addEventListener('touchmove', onTouchMove, { passive: true });
+    host.addEventListener('touchend', onTouchEnd, { passive: true });
+    host.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     // 1. Keep canvas CSS height synced to its live drawable subtree (prevents 150px canvas collapse)
     const syncHeight = () => {
@@ -630,6 +676,10 @@ export function DomRefractSurface({ className = '', style = undefined, children 
         rafRef.current = 0;
       }
       canvas.removeEventListener('paint', handlePaint);
+      host.removeEventListener('touchstart', onTouchStart);
+      host.removeEventListener('touchmove', onTouchMove);
+      host.removeEventListener('touchend', onTouchEnd);
+      host.removeEventListener('touchcancel', onTouchEnd);
       innerObserver.disconnect();
       canvasObserver.disconnect();
       gl.deleteTexture(domTex);
@@ -640,17 +690,17 @@ export function DomRefractSurface({ className = '', style = undefined, children 
 
   if (!enabled) {
     return (
-      <div className={className} style={style}>
+      <div className={className} style={style} data-hic="fallback">
         {children}
       </div>
     );
   }
 
-  const onPointerMove = (e) => {
+  const feedPointer = (e) => {
     const canvas = canvasRef.current;
     const engine = engineRef.current;
     if (!canvas || !engine) return;
-    if (e.pointerType !== 'mouse' && e.buttons === 0) return;
+    if (e.pointerType === 'touch') return;
     const r = canvas.getBoundingClientRect();
     engine.pointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
     if (!rafRef.current) {
@@ -665,9 +715,12 @@ export function DomRefractSurface({ className = '', style = undefined, children 
 
   return (
     <div
+      ref={hostRef}
       className={`dom-refract-host ${className}`}
       style={style}
-      onPointerMove={onPointerMove}
+      data-hic="active"
+      onPointerDown={feedPointer}
+      onPointerMove={feedPointer}
       onPointerLeave={onPointerLeave}
       onPointerCancel={onPointerLeave}
     >

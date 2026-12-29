@@ -1,16 +1,26 @@
 import * as THREE from 'three';
 
 /**
- * Screen-paint cursor trail shader + liquid-glass refraction composite with thin-film iridescent rims.
+ * Screen-paint cursor trail shader + liquid-glass refraction composite with whisper-subtle iridescent rims.
  * Ported directly from `shifatmasud/starfall` (`src/gl/fluidTrail.ts` + `DistortShader` in `src/gl/PostFX.tsx`),
  * adapted to run standalone on Three.js 0.188+ in display space (post-tone-map FramebufferTexture) so idle
  * and active frames have 0% background whitewash, 0% exposure shift, and 100% native MSAA glass optics.
  *
- * Field channels (RGBA8 ping-pong at 1/4 slot resolution + 1/8 blurred push field + 2x B-spline display field):
- *   R,G  velocity x/y biased around 0.5 (rest = 0.5)   fade x0.975 / frame
- *   B    weight 1 — the long tail                       fade x0.95  / frame
- *   A    weight 2 — the short bright head               fade x0.80  / frame
+ * Trail radius and lens bead are anchored to full viewport dimensions (`getViewportTrailMetrics`) so the
+ * physical trail size is identical across Hero, Catalog cards, Modal, and HTML-in-Canvas DOM surfaces.
  */
+
+export function getViewportTrailMetrics() {
+  const vw = typeof window !== 'undefined' ? window.innerWidth || 1024 : 1024;
+  const vh = typeof window !== 'undefined' ? window.innerHeight || 768 : 768;
+  const vpMin = Math.min(vw, vh);
+  const brushCssPx = Math.max(28, Math.min(44, vpMin * 0.055));
+  return {
+    vpMin,
+    brushCssPx,
+    radiusDistanceRange: brushCssPx * 2.4
+  };
+}
 
 const FS_VERT = /* glsl */ `
 out vec2 vUv;
@@ -136,7 +146,7 @@ void main() {
 `;
 
 /**
- * Display-space liquid-glass refraction composite with art-directed thin-film iridescent rims.
+ * Display-space liquid-glass refraction composite with whisper-subtle thin-film iridescent rims.
  * Operates directly on the finished sRGB FramebufferTexture (`toneMapped: false`, no ACES re-run)
  * so untouched pixels pass through bit-for-bit identically with zero background whitewash.
  */
@@ -156,6 +166,7 @@ uniform sampler2D tTrail;
 uniform vec2 uTrailTexel;
 uniform vec2 uBead;
 uniform float uAspect;
+uniform float uBeadRadius;
 uniform float uZoom;
 uniform float uTrailAmount;
 uniform float uTrailShade;
@@ -189,12 +200,12 @@ void main() {
 
   vec2 toBead = (vUv - uBead) * vec2(uAspect, 1.0);
   float beadR = length(toBead);
-  float bead = weight * smoothstep(0.16, 0.02, beadR);
+  float bead = weight * smoothstep(uBeadRadius, uBeadRadius * 0.14, beadR);
 
   vec2 off = -toBead * bead * uZoom - slope * uTrailAmount * weight;
   float ol = length(off);
   if (ol > 0.012) off *= 0.012 / ol;
-  float edge = smoothstep(0.006, 0.10, tilt);
+  float edge = smoothstep(0.008, 0.10, tilt);
   float dispersion = uTrailRGBShift * (0.02 + 0.95 * edge);
 
   vec3 col;
@@ -202,25 +213,22 @@ void main() {
   col.g = texture2D(tDiffuse, clamp(vUv + off, 0.0, 1.0)).g;
   col.b = texture2D(tDiffuse, clamp(vUv + off * (1.0 - dispersion), 0.0, 1.0)).b;
 
-  // Crisp meniscus sheen localized to the beveled liquid crest (no flat-field lift)
-  float crest = smoothstep(0.006, 0.075, tilt) * weight;
-  float gain = 1.0 + (crest * 0.065 + bead * 0.025) * uTrailShade;
+  // Delicate meniscus highlight strictly on the steepest liquid crest
+  float crest = smoothstep(0.016, 0.085, tilt) * weight;
+  float gain = 1.0 + (crest * 0.045 + bead * 0.015) * uTrailShade;
   col *= gain;
 
-  // Art-directed thin-film iridescence hugging only the beveled trail rims,
-  // echoing the sculptures' physical glass (iridescence: 0.36, dispersion: 0.44).
-  float rim = smoothstep(0.010, 0.075, tilt)
-            * (1.0 - smoothstep(0.11, 0.24, tilt) * 0.35)
-            * smoothstep(0.02, 0.32, weight);
+  // Whisper-subtle thin-film iridescence kissing only the sharpest beveled rim edge
+  float rim = smoothstep(0.024, 0.088, tilt)
+            * (1.0 - smoothstep(0.11, 0.22, tilt) * 0.45)
+            * smoothstep(0.06, 0.42, weight);
   vec2 rimDir = slope / max(tilt, 1e-4);
-  // Top-left studio key light catch so the leading meniscus glints like optical glass
-  float keyCatch = 0.55 + 0.45 * dot(rimDir, normalize(vec2(0.55, 0.83)));
-  float phase = tilt * 14.0 + weight * 3.4 + atan(slope.y, slope.x) * 0.65 + beadR * 4.0;
+  float keyCatch = 0.45 + 0.55 * max(0.0, dot(rimDir, normalize(vec2(0.55, 0.83))));
+  float phase = tilt * 12.0 + weight * 2.8 + atan(slope.y, slope.x) * 0.55 + beadR * 3.0;
   vec3 spectrum = 0.5 + 0.5 * cos(phase + vec3(0.0, 2.0944, 4.1888));
-  // Muted pearlescent glass tint (restrained editorial opal, never neon oil-slick)
-  vec3 iridTint = mix(vec3(0.92), spectrum, 0.62);
+  vec3 iridTint = mix(vec3(0.95), spectrum, 0.45);
   float iridStrength = rim * keyCatch * uIridescence;
-  col += iridTint * (1.0 - col * 0.65) * iridStrength;
+  col += iridTint * (1.0 - col * 0.72) * iridStrength;
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
@@ -275,6 +283,7 @@ export function supportsHalfFloatRenderTarget(renderer) {
 
 export class FluidTrail {
   constructor(renderer, halfFloat = false, cssWidth = 400, cssHeight = 300) {
+    const metrics = getViewportTrailMetrics();
     this.pushStrength = 25;
     this.velocityDissipation = 0.975;
     this.weight1Dissipation = 0.95;
@@ -282,8 +291,8 @@ export class FluidTrail {
     this.curlScale = 0.02;
     this.curlStrength = 3;
     this.accelerationDissipation = 0.8;
-    this.radiusDistanceRange = 100;
-    this.maxRadius = 40;
+    this.radiusDistanceRange = metrics.radiusDistanceRange;
+    this.maxRadius = metrics.brushCssPx;
 
     this.awake = 90;
     this.live = false;
@@ -382,6 +391,10 @@ export class FluidTrail {
     return this._texelSize.set(1 / Math.max(1, this.disp.width), 1 / Math.max(1, this.disp.height));
   }
 
+  get beadRadiusUV() {
+    return Math.min(0.45, (this.maxRadius * 2.2) / Math.max(1, this.height));
+  }
+
   draw(material, to) {
     const gl = this.renderer;
     const previous = gl.getRenderTarget();
@@ -392,6 +405,7 @@ export class FluidTrail {
   }
 
   resize(cssWidth, cssHeight) {
+    const metrics = getViewportTrailMetrics();
     const dpr = Math.min(1.5, window.devicePixelRatio || 1) || 1;
     let w = Math.max(64, cssWidth) * dpr;
     let h = Math.max(64, cssHeight) * dpr;
@@ -408,7 +422,8 @@ export class FluidTrail {
     const lh = Math.max(4, Math.floor(h) >> 3);
     this.width = Math.max(1, cssWidth);
     this.height = Math.max(1, cssHeight);
-    this.maxRadius = Math.max(28, Math.min(48, cssWidth / 16));
+    this.maxRadius = metrics.brushCssPx;
+    this.radiusDistanceRange = metrics.radiusDistanceRange;
     if (pw === this.curr.width && ph === this.curr.height) return;
 
     const old = this.curr;
@@ -556,11 +571,12 @@ export class ScreenPaintDistort {
         uTrailTexel: { value: new THREE.Vector2(1 / 256, 1 / 256) },
         uBead: { value: new THREE.Vector2(0.5, 0.5) },
         uAspect: { value: 1.333 },
-        uZoom: { value: 0.20 },
-        uTrailAmount: { value: 0.22 },
-        uTrailShade: { value: 0.65 },
-        uTrailRGBShift: { value: 0.24 },
-        uIridescence: { value: 0.22 }
+        uBeadRadius: { value: 0.16 },
+        uZoom: { value: 0.18 },
+        uTrailAmount: { value: 0.20 },
+        uTrailShade: { value: 0.42 },
+        uTrailRGBShift: { value: 0.16 },
+        uIridescence: { value: 0.075 }
       },
       depthTest: false,
       depthWrite: false,
@@ -578,6 +594,7 @@ export class ScreenPaintDistort {
     u.uTrailTexel.value.copy(trail.texelSize);
     u.uBead.value.set(beadU, beadV);
     u.uAspect.value = aspect;
+    u.uBeadRadius.value = trail.beadRadiusUV;
     renderer.setRenderTarget(null);
     renderer.render(this.scene, this.camera);
   }
