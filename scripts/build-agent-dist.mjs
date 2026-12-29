@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency build-time generator for site-URL agent distribution:
- *   1. public/.well-known/agent-skills/minimal-editorial-ui.tar.gz (deterministic ustar + gzip)
- *   2. public/.well-known/agent-skills/minimal-editorial-ui/SKILL.md
- *   3. public/.well-known/agent-skills/index.json (Cloudflare Agent Skills Discovery RFC v0.2.0)
- *   4. public/.well-known/mcp/server-card.json (Remote MCP discovery card)
+ *   1. public/.well-known/agent-skills/*.tar.gz + index.json (Agent Skills Discovery RFC v0.2.0)
+ *   2. public/.well-known/skills/<name>/* + index.json (legacy Well-Known v1 manifest for older `npx skills` CLI versions)
+ *   3. public/.well-known/mcp/server-card.json (Remote MCP discovery card)
  *
  * Runs before `vite build` so Vite copies public/.well-known/ into dist/.well-known/
  * without touching dist/assets/index-*.js or dist/assets/index-*.css.
@@ -61,13 +60,15 @@ function collectFiles(entries) {
 /**
  * Minimal deterministic POSIX ustar TAR builder (zero dependencies, mtime=0).
  */
-function createTar(filePaths) {
+function createTar(fileEntries) {
   const chunks = [];
-  for (const rel of filePaths) {
-    const data = fs.readFileSync(path.join(ROOT, rel));
+  for (const entry of fileEntries) {
+    const srcRel = typeof entry === 'string' ? entry : entry.src;
+    const tarName = typeof entry === 'string' ? entry : entry.dest;
+    const data = fs.readFileSync(path.join(ROOT, srcRel));
     const header = Buffer.alloc(512, 0);
 
-    let name = rel;
+    let name = tarName;
     let prefix = '';
     if (Buffer.byteLength(name) > 100) {
       const slash = name.lastIndexOf('/');
@@ -99,6 +100,20 @@ function createTar(filePaths) {
   return Buffer.concat(chunks);
 }
 
+function writeUnpackedSkill(legacySkillsDir, skillName, fileEntries) {
+  const destRoot = path.join(legacySkillsDir, skillName);
+  const relList = [];
+  for (const entry of fileEntries) {
+    const srcRel = typeof entry === 'string' ? entry : entry.src;
+    const destRel = typeof entry === 'string' ? entry : entry.dest;
+    const destAbs = path.join(destRoot, destRel);
+    fs.mkdirSync(path.dirname(destAbs), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, srcRel), destAbs);
+    relList.push(destRel);
+  }
+  return relList;
+}
+
 function main() {
   const pkg = JSON.parse(readText('package.json'));
   const skillMd = readText('SKILL.md');
@@ -123,34 +138,91 @@ function main() {
   const digest = 'sha256:' + crypto.createHash('sha256').update(gzBuf).digest('hex');
 
   const skillsDir = path.join(WELL_KNOWN, 'agent-skills');
+  const legacySkillsDir = path.join(WELL_KNOWN, 'skills');
   const skillSubDir = path.join(skillsDir, skillName);
   const mcpDir = path.join(WELL_KNOWN, 'mcp');
   fs.mkdirSync(skillSubDir, { recursive: true });
+  fs.mkdirSync(legacySkillsDir, { recursive: true });
   fs.mkdirSync(mcpDir, { recursive: true });
 
   const archiveFilename = `${skillName}.tar.gz`;
   fs.writeFileSync(path.join(skillsDir, archiveFilename), gzBuf);
   fs.writeFileSync(path.join(skillSubDir, 'SKILL.md'), skillMd, 'utf8');
+  const mainLegacyFiles = writeUnpackedSkill(legacySkillsDir, skillName, archiveFiles);
+
+  const skillEntries = [
+    {
+      name: skillName,
+      type: 'archive',
+      description: meta.description,
+      url: `${SITE_ORIGIN}/.well-known/agent-skills/${archiveFilename}`,
+      digest
+    }
+  ];
+
+  const legacyEntries = [
+    {
+      name: skillName,
+      description: meta.description,
+      files: mainLegacyFiles
+    }
+  ];
+
+  // Bundle secondary repo skills (e.g. skills/web-tour-recorder) into both .well-known indexes
+  const tourSkillMdPath = path.join(ROOT, 'skills', 'web-tour-recorder', 'SKILL.md');
+  if (fs.existsSync(tourSkillMdPath)) {
+    const tourMd = fs.readFileSync(tourSkillMdPath, 'utf8');
+    const tourMeta = parseSkillFrontmatter(tourMd);
+    const tourName = tourMeta.name || 'web-tour-recorder';
+    const tourFiles = [
+      { src: 'skills/web-tour-recorder/SKILL.md', dest: 'SKILL.md' },
+      { src: 'skills/web-tour-recorder/references/STORYBOARD_SPEC.md', dest: 'references/STORYBOARD_SPEC.md' },
+      { src: 'skills/web-tour-recorder/assets/storyboard.example.json', dest: 'assets/storyboard.example.json' },
+      { src: 'scripts/record-tour.mjs', dest: 'scripts/record-tour.mjs' }
+    ].filter((f) => fs.existsSync(path.join(ROOT, f.src)));
+    const tourTar = createTar(tourFiles);
+    const tourGz = zlib.gzipSync(tourTar, { level: 9, mtime: 0 });
+    const tourDigest = 'sha256:' + crypto.createHash('sha256').update(tourGz).digest('hex');
+    const tourArchive = `${tourName}.tar.gz`;
+    const tourSubDir = path.join(skillsDir, tourName);
+    fs.mkdirSync(tourSubDir, { recursive: true });
+    fs.writeFileSync(path.join(skillsDir, tourArchive), tourGz);
+    fs.writeFileSync(path.join(tourSubDir, 'SKILL.md'), tourMd, 'utf8');
+    const tourLegacyFiles = writeUnpackedSkill(legacySkillsDir, tourName, tourFiles);
+
+    skillEntries.push({
+      name: tourName,
+      type: 'archive',
+      description: tourMeta.description,
+      url: `${SITE_ORIGIN}/.well-known/agent-skills/${tourArchive}`,
+      digest: tourDigest
+    });
+    legacyEntries.push({
+      name: tourName,
+      description: tourMeta.description,
+      files: tourLegacyFiles
+    });
+    console.log(
+      `build-agent-dist: wrote ${tourFiles.length} files -> ${tourArchive} (${tourGz.length} B, ${tourDigest.slice(0, 19)}...)`
+    );
+  }
 
   const indexJson = {
     $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
-    skills: [
-      {
-        name: skillName,
-        type: 'archive',
-        description: meta.description,
-        url: `${SITE_ORIGIN}/.well-known/agent-skills/${archiveFilename}`,
-        digest
-      }
-    ]
+    skills: skillEntries
   };
   fs.writeFileSync(path.join(skillsDir, 'index.json'), JSON.stringify(indexJson, null, 2) + '\n', 'utf8');
+
+  const legacyIndexJson = {
+    skills: legacyEntries
+  };
+  fs.writeFileSync(path.join(legacySkillsDir, 'index.json'), JSON.stringify(legacyIndexJson, null, 2) + '\n', 'utf8');
 
   const serverCard = {
     name: 'tiny-tags-editorial-ui',
     version: pkg.version,
     description:
-      'Stateless Remote MCP server for the Tiny Tags minimalist editorial 3D React design system (tokens, primitives, principles, skill package, repo inspection, and remote editorial linting).',
+      'Stateless Remote MCP server for the Tiny Tags minimalist editorial 3D React design system and deterministic web-tour-recorder skill (tokens, primitives, principles, skill packages, repo inspection, and remote editorial linting).',
     endpoint: `${SITE_ORIGIN}/mcp`,
     transport: 'streamable-http',
     protocolVersions: ['2026-07-28', '2025-03-26'],
@@ -158,12 +230,13 @@ function main() {
     capabilities: { tools: true, resources: true, prompts: false },
     tools: ['list_primitives', 'get_primitive', 'get_tokens', 'get_principles', 'get_skill', 'get_repo', 'lint_snippet'],
     skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
+    legacySkillsIndex: `${SITE_ORIGIN}/.well-known/skills/index.json`,
     llmsTxt: `${SITE_ORIGIN}/llms.txt`
   };
   fs.writeFileSync(path.join(mcpDir, 'server-card.json'), JSON.stringify(serverCard, null, 2) + '\n', 'utf8');
 
   console.log(
-    `build-agent-dist: wrote ${archiveFiles.length} files -> ${archiveFilename} (${gzBuf.length} B, ${digest.slice(0, 19)}...) + index.json + server-card.json`
+    `build-agent-dist: wrote ${archiveFiles.length} files -> ${archiveFilename} (${gzBuf.length} B, ${digest.slice(0, 19)}...) + legacy /.well-known/skills/`
   );
 }
 

@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint:editorial": "node scripts/lint-editorial.cjs src",
     "check": "npm run lint:editorial && npm run typecheck && npm run build",
-    "scaffold": "node scripts/scaffold.mjs"
+    "scaffold": "node scripts/scaffold.mjs",
+    "record:tour": "node scripts/record-tour.mjs --dist dist --fps 18 --capture-width 1280 --capture-height 720 --out tiny-tags-tour-x.mp4"
   },
   "dependencies": {
     "framer-motion": "15.0.3",

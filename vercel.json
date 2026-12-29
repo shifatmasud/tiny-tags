@@ -4,7 +4,7 @@
   ],
   "functions": {
     "api/mcp.mjs": {
-      "includeFiles": "{SKILL.md,AGENTS.md,CLAUDE.md,README.md,LICENSE,.gitignore,index.html,package.json,tsconfig.json,vite.config.js,vercel.json,api/**,docs/**,public/llms.txt,public/robots.txt,public/sitemap.xml,public/.well-known/agent-skills/index.json,scripts/**,src/**}"
+      "includeFiles": "{SKILL.md,AGENTS.md,CLAUDE.md,README.md,LICENSE,.gitignore,index.html,package.json,tsconfig.json,vite.config.js,vercel.json,api/**,docs/**,public/llms.txt,public/robots.txt,public/sitemap.xml,public/.well-known/agent-skills/index.json,scripts/**,skills/**,src/**}"
     }
   },
   "headers": [
@@ -22,6 +22,12 @@
       ]
     },
     {
+      "source": "/.well-known/skills/index.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" }
+      ]
+    },
+    {
       "source": "/.well-known/agent-skills/(.*)\\.tar\\.gz",
       "headers": [
         { "key": "Content-Type", "value": "application/gzip" }
@@ -29,6 +35,12 @@
     },
     {
       "source": "/.well-known/agent-skills/(.*)/SKILL.md",
+      "headers": [
+        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+      ]
+    },
+    {
+      "source": "/.well-known/skills/(.*)/SKILL.md",
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
       ]

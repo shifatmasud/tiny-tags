@@ -1,4 +1,4 @@
-# Tiny Tags (`minimal-editorial-ui`)
+# Tiny Tags (`minimal-editorial-ui` + `web-tour-recorder`)
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-tiny--tags--shop.vercel.app-000000?style=flat-square)](https://tiny-tags-shop.vercel.app/)
 [![CI Check](https://github.com/shifatmasud/tiny-tags/actions/workflows/check.yml/badge.svg)](https://github.com/shifatmasud/tiny-tags/actions/workflows/check.yml)
@@ -7,25 +7,29 @@
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-strict-000000?style=flat-square)](./tsconfig.json)
 
 **Small tags. Clearer instructions.**  
-Tiny Tags is a minimalist editorial 3D React + Three.js prompt-tag storefront and a **zero-duplication open-source Harness-as-a-Skill** (`minimal-editorial-ui`). It demonstrates how to pair physical WebGL2 glass optics and a unified `400ms` motion law with deterministic AI-agent guardrails — distributed directly from its live URL via a **stateless Remote MCP server (`/mcp`)** and **`.well-known/agent-skills`** discovery index, with zero extra runtime dependencies.
+Tiny Tags is a minimalist editorial 3D React + Three.js prompt-tag storefront and a **zero-duplication open-source Harness-as-a-Skill** (`minimal-editorial-ui` + `web-tour-recorder`). It pairs physical WebGL2 glass optics and a unified `400ms` motion law with deterministic AI-agent guardrails and a reproducible 1080p tour recorder — distributed directly from its live URL via a **stateless Remote MCP server (`/mcp`)** and **`.well-known/agent-skills`** + **`.well-known/skills`** discovery indexes, with zero extra runtime dependencies.
 
 [Live Showcase](https://tiny-tags-shop.vercel.app/) · [Remote MCP Card](https://tiny-tags-shop.vercel.app/.well-known/mcp/server-card.json) · [Agent Skills Index](https://tiny-tags-shop.vercel.app/.well-known/agent-skills/index.json) · [llms.txt](https://tiny-tags-shop.vercel.app/llms.txt) · [Design Principles](./docs/DS_PRINCIPLES.md)
 
 ## Connect Any AI Agent via Site URL (No GitHub Repo Needed)
 
 ```bash
-# 1. Connect the stateless Remote MCP server (tokens, primitives, principles, remote linter)
+# 1. Connect the stateless Remote MCP server (tokens, primitives, principles, skills, remote linter)
 npx add-mcp https://tiny-tags-shop.vercel.app/mcp
 
-# 2. Or install the full local skill + zero-dep scaffolder from the site's .well-known index
-npx skills add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui
+# 2. Install the editorial 3D design system skill + zero-dep scaffolder from the live site
+npx skills@latest add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui
+
+# 3. Or install the deterministic 1080p WebGL2/Lenis tour recorder skill
+npx skills@latest add https://tiny-tags-shop.vercel.app --skill web-tour-recorder
 ```
 
 | Endpoint on `tiny-tags-shop.vercel.app` | Protocol / Spec | Purpose |
 | :--- | :--- | :--- |
-| `POST /mcp` | Streamable HTTP MCP (`2026-07-28`, `2025-03-26`) | Zero-install `list_primitives`, `get_primitive`, `get_tokens`, `get_principles`, `lint_snippet` |
+| `POST /mcp` | Streamable HTTP MCP (`2026-07-28`, `2025-03-26`) | Zero-install `list_primitives`, `get_primitive`, `get_tokens`, `get_principles`, `get_skill`, `get_repo`, `lint_snippet` |
 | `/.well-known/mcp/server-card.json` | MCP Server Card | Machine-readable MCP discovery metadata |
-| `/.well-known/agent-skills/index.json` | Agent Skills Discovery RFC `v0.2.0` | SHA-256 verified `.tar.gz` skill archive for `npx skills add` |
+| `/.well-known/agent-skills/index.json` | Agent Skills Discovery RFC `v0.2.0` | SHA-256 verified `.tar.gz` skill archives for `npx skills@latest add` |
+| `/.well-known/skills/index.json` | Well-Known Skills `v1` (Legacy Fallback) | Unpacked file manifest for older `npx skills` CLI versions (`<=1.5.1`) |
 | `/llms.txt` | `llms.txt` | Concise map for web-browsing agents and answer engines |
 
 ## Engineering Highlights (By the Numbers)
@@ -41,9 +45,9 @@ npx skills add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui
 
 ```mermaid
 flowchart LR
-  SRC["Canonical src/ + docs/ + SKILL.md"] --> APP["Vite 6 Production App (React 19 + Three.js WebGL2)"]
+  SRC["Canonical src/ + docs/ + SKILL.md + skills/"] --> APP["Vite 6 Production App (React 19 + Three.js WebGL2)"]
   SRC --> MCP["Vercel Serverless Remote MCP (/mcp)"]
-  SRC --> WK["Build-Time .well-known/agent-skills (tar.gz + SHA-256)"]
+  SRC --> WK["Build-Time .well-known/agent-skills + .well-known/skills"]
   SRC --> CLI["Zero-Dep Scaffolder (scripts/scaffold.mjs new | upgrade)"]
   LINT["Shared Linter (scripts/lint-editorial.cjs)"] --> CI["GitHub Actions CI (npm run check)"]
   LINT --> MCP
@@ -63,6 +67,7 @@ flowchart LR
 npm install
 npm run dev             # Vite dev server
 npm run check           # lint:editorial + tsc --noEmit + .well-known dist + vite build
+npm run record:tour     # Deterministic 1080p launch tour MP4 (Playwright + ffmpeg)
 
 # Spin up a brand-new project from canonical src/
 node scripts/scaffold.mjs new ../my-app --name "My App"
@@ -74,10 +79,12 @@ node ../existing-app/scripts/lint-editorial.cjs ../existing-app/src
 
 ## Repository Map
 
-- `SKILL.md` — Universal Agent Skill entrypoint (`agentskills.io` spec)
+- `SKILL.md` — Universal Agent Skill entrypoint for `minimal-editorial-ui` (`agentskills.io` spec)
+- `skills/web-tour-recorder/` — Reusable Screen-Studio-style 1080p WebGL2/Lenis tour recorder skill (`SKILL.md`, `STORYBOARD_SPEC.md`, `storyboard.example.json`)
 - `AGENTS.md` / `CLAUDE.md` — 16-line repo contract (`@AGENTS.md` shim)
 - `api/mcp.mjs` — Zero-dependency stateless Streamable HTTP Remote MCP endpoint (`/mcp`)
-- `scripts/build-agent-dist.mjs` — Deterministic POSIX ustar `.tar.gz` + `/.well-known/*` generator
+- `scripts/build-agent-dist.mjs` — Deterministic POSIX ustar `.tar.gz` + `/.well-known/*` generator (RFC v0.2.0 + legacy v1)
+- `scripts/record-tour.mjs` — Deterministic virtual-clock 1080p tour recorder with Lenis scroll & Lanczos auto-zoom
 - `scripts/lint-editorial.cjs` — Shared static design-system linter (CLI `--json` + imported by `/mcp`)
 - `scripts/scaffold.mjs` — Zero-dependency `new` / `upgrade` project scaffolder
 - `docs/DS_PRINCIPLES.md` — Monochrome chrome, typography, and primitive-selection rules
@@ -90,7 +97,7 @@ node ../existing-app/scripts/lint-editorial.cjs ../existing-app/src
 ## FAQ
 
 **How do AI agents use Tiny Tags without cloning GitHub?**  
-Connect any MCP client to `https://tiny-tags-shop.vercel.app/mcp` to query tokens, fetch individual primitives, read design principles, and validate snippets via `lint_snippet`. For local scaffolding and whole-repo linting, run `npx skills add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui`.
+Connect any MCP client to `https://tiny-tags-shop.vercel.app/mcp` to query tokens, fetch individual primitives, read design principles, inspect skills, and validate snippets via `lint_snippet`. For local scaffolding, whole-repo linting, or deterministic 1080p tour recording, run `npx skills@latest add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui` or `--skill web-tour-recorder`.
 
 **Why a single `OffscreenCanvas` WebGL2 compositor instead of one `<Canvas>` per card?**  
 Browsers cap active WebGL contexts (typically 8–16 per page). Rendering all 13+ interactive 3D slots through one shared WebGL2 context and blitting to visible slots via `bitmaprenderer` keeps GPU memory bounded, prevents context loss, and locks 3D camera motion to Lenis smooth scroll on the exact same frame.
