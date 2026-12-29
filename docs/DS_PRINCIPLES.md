@@ -25,6 +25,7 @@ Read this file **only** when creating or redesigning UI sections, 3D stages, or 
 | Display / scroll / modal text reveal | `HeroSplitSequence`, `ScrollSplitText`, `MotionSplitText` | Opacity-only fades |
 | Fixed dark curtain footer | `CurtainFooter` (`src/components/CurtainFooter.jsx`) | Standard flow footer or rounded bottom corners (`border-radius: 0` on `main` & footer) |
 | Interactive 3D slot | `TagStage3D` (`src/components/ThreeStage.jsx`) | Standalone `<canvas>` or new `WebGLRenderer` |
+| Viewport-space 3D fluid cursor/touch trail | `ScreenPaint` / `ScreenPaintDistort` (`src/components/fluidTrail.js`) | Per-card fluid sims or HTML-in-Canvas DOM refraction |
 
 ## 4. 3D WebGL2 & Glass Optics
 - **One shared GPU context**: All 13+ 3D slots share a single `OffscreenCanvas` WebGL2 renderer inside `ThreeStage.jsx`, blitted to visible slots via `bitmaprenderer` on the same animation frame as Lenis scroll (`setUnifiedLenis`). Never instantiate a second `THREE.WebGLRenderer` per card or modal.

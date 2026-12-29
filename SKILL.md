@@ -1,11 +1,11 @@
 ---
 name: minimal-editorial-ui
-description: Enforces the Tiny Tags minimalist editorial 3D React design system (React 19, TypeScript, Framer Motion 15, Three.js 0.188+, Lenis, Vite 6) with 400ms unified motion law, monochrome + diffused rim-light chrome, 3-style descender-safe typography, single-context WebGL2 glass optics, and deterministic linting. Use when scaffolding a new minimalist editorial 3D web app, upgrading an existing React/Vite app to this design system, or auditing UI/motion/token compliance. Do NOT use for Tailwind apps, backend APIs, mobile native apps, or static HTML/PDF reports.
+description: Enforces the Tiny Tags minimalist editorial 3D React design system (React 19, TypeScript, Framer Motion 15, Three.js 0.188+, Lenis, Vite 6) with 400ms unified motion law, monochrome + diffused rim-light chrome, 3-style descender-safe typography, single-context WebGL2 glass optics + ScreenPaint fluid distortion, Remote MCP distribution, and deterministic linting. Use when scaffolding a new minimalist editorial 3D web app, upgrading an existing React/Vite app to this design system, or auditing UI/motion/token compliance. Do NOT use for Tailwind apps, backend APIs, mobile native apps, or static HTML/PDF reports.
 ---
 
 # minimal-editorial-ui (Harness-as-a-Skill)
 
-`shifatmasud/tiny-tags` is a zero-duplication OSS Harness-as-a-Skill. **`src/` is the single canonical source of truth** for all tokens, primitives, and styles — both for the live showcase and for `scripts/scaffold.mjs`.
+`shifatmasud/tiny-tags` is a zero-duplication OSS Harness-as-a-Skill. **`src/` is the single canonical source of truth** for all tokens, primitives, and styles — both for the live showcase, `scripts/scaffold.mjs`, and the auto-discovering Remote MCP endpoint (`https://tiny-tags-shop.vercel.app/mcp`).
 
 ## 1. Workflows
 
@@ -27,12 +27,17 @@ node <target-dir>/scripts/lint-editorial.cjs <target-dir>/src
 ```
 Fix every reported error (each message names the exact replacement token or primitive), replace raw UI chrome with `src/components/` primitives, and repeat until `npm run check` exits `0` with `0` errors and `0` warnings.
 
-### Mode C — Edit This Repo
+### Mode C — Remote MCP (Zero-Clone Consumption)
+Connect any MCP client to `https://tiny-tags-shop.vercel.app/mcp` (Stateless Streamable HTTP, no auth):
+- `list_primitives` / `get_primitive` (auto-discovers `src/components/*` + local helpers, including `TagStage3D` and standalone `ScreenPaint` / `fluidTrail.js`)
+- `get_tokens`, `get_principles`, `get_skill` (metadata + tarball + optional inline files), `get_repo` (full 59-file runnable tree + single/batch/prefix reads), `lint_snippet`
+
+### Mode D — Edit This Repo
 Follow `AGENTS.md` (16 lines) and run `npm run check` after every change.
 
 ## 2. Progressive Disclosure References (One Level Deep, Read On-Demand)
 - **Visual taste, monochrome/rim chrome, typography, primitive table**: `docs/DS_PRINCIPLES.md`
-- **Single-context WebGL2, OpenPBR glass optics, ACESFilmic calibration**: `docs/MATERIALS_AND_OPTICS.md`
+- **Single-context WebGL2, OpenPBR glass optics, ScreenPaint fluid trail**: `docs/MATERIALS_AND_OPTICS.md`
 - **Existing-project migration checklist**: `docs/UPGRADE_GUIDE.md`
 - **Machine-readable W3C DTCG tokens**: `src/tokens/tokens.json`
 
@@ -40,11 +45,11 @@ Follow `AGENTS.md` (16 lines) and run `npm run check` after every change.
 - **ESM `"type": "module"`**: Keep the linter as `.cjs` (`scripts/lint-editorial.cjs`), not `.js`, or Node throws `ReferenceError: require is not defined`.
 - **Exact CSS cascade order**: `src/main.tsx` must import `tokens.css` → `base.css` → `sections.css` → `responsive.css` → `components.css`; reordering breaks button/rim overrides.
 - **No exterior `box-shadow` or Tailwind**: Elevated surfaces use diffused `inset` rim tokens (`--surface-19..21`) with `border: 0`.
-- **Single WebGL2 context**: Never mount `new THREE.WebGLRenderer()` inside cards or modals; always render through `TagStage3D` (`src/components/ThreeStage.jsx`).
+- **Single WebGL2 context**: Never mount `new THREE.WebGLRenderer()` inside cards or modals; always render through `TagStage3D` (`src/components/ThreeStage.jsx`), which shares one viewport-space `ScreenPaint` (`src/components/fluidTrail.js`).
 - **Descender safety**: Keep `.m` optical `em` padding/negative margins intact and never combine `-webkit-line-clamp` with `text-box-trim`.
 - **Typed JS primitives**: Keep `src/components/InkButton.d.ts` and `src/types/primitives.d.ts` in sync when changing primitive props so `tsc --noEmit` stays at `0` errors.
 
 ## 4. Verification Gate
 Never self-grade by reading code alone. Run:
-1. `npm run check` (`lint:editorial` `0` errors/warnings + `tsc --noEmit` `0` errors + `vite build`).
+1. `npm run check` (`lint:editorial` `0` errors/warnings + `tsc --noEmit` `0` errors + `build-agent-dist` + `vite build`).
 2. `node scripts/audit-screenshots.mjs` for visual WebGL2 & layout verification after visual changes.

@@ -2,9 +2,10 @@
  * Tiny Tags — Stateless Remote MCP Server (Streamable HTTP, JSON-RPC 2.0)
  * Protocol versions: 2026-07-28, 2025-03-26
  * Zero external runtime dependencies — auto-discovers primitives, docs, tokens,
- * styles, skill metadata, and repo files directly from the repo filesystem
- * (packaged into the Vercel Function via vercel.json `includeFiles`), so MCP
- * lists never drift out of sync.
+ * styles, skill metadata, and the full runnable repo tree directly from the
+ * filesystem (packaged into the Vercel Function via vercel.json `includeFiles`),
+ * so `/mcp` alone is enough for any agent to inspect, install, or reconstruct
+ * the project without manual list maintenance.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +19,7 @@ const SITE_ORIGIN = 'https://tiny-tags-shop.vercel.app';
 const REPO_URL = 'https://github.com/shifatmasud/tiny-tags';
 const SUPPORTED_PROTOCOLS = new Set(['2026-07-28', '2025-03-26']);
 const DEFAULT_PROTOCOL = '2026-07-28';
+const MAX_BATCH_FILES = 25;
 
 function readPackageMeta() {
   try {
@@ -35,7 +37,7 @@ const SERVER_INFO = {
   version: typeof PKG.version === 'string' ? PKG.version : '10.0.0'
 };
 const SERVER_INSTRUCTIONS =
-  'Query list_primitives first, then fetch only the exact primitive or token file you need. Use get_skill for the installable skill package and get_repo to inspect or read canonical repository files. Validate any generated React/CSS snippet with lint_snippet before finalizing.';
+  'Query list_primitives first, then fetch only the exact primitive or token file you need. Use get_skill for the installable skill package and get_repo (tree, single path, batch paths, or directory prefix) to inspect or reconstruct the full runnable repo. Validate generated React/CSS snippets with lint_snippet before finalizing.';
 
 /**
  * Optional curated metadata overrides for discovered src/components/* primitives.
@@ -107,11 +109,20 @@ const CSS_PRIORITY = [
 const REPO_SCAN_ROOTS = [
   'SKILL.md',
   'AGENTS.md',
+  'CLAUDE.md',
   'README.md',
+  'LICENSE',
+  '.gitignore',
+  'index.html',
   'package.json',
   'tsconfig.json',
+  'vite.config.js',
   'vercel.json',
+  'api',
   'docs',
+  'public/llms.txt',
+  'public/robots.txt',
+  'public/sitemap.xml',
   'scripts',
   'src'
 ];
@@ -169,17 +180,20 @@ function findLocalHelperImports(rel, existingFilesSet) {
 
 function walkCanonicalFiles(entries) {
   const out = [];
+  const seen = new Set();
   const visit = (rel) => {
-    const abs = path.join(ROOT, rel);
+    const clean = rel.replace(/\\/g, '/');
+    const abs = path.join(ROOT, clean);
     if (!fs.existsSync(abs)) return;
     const stat = fs.statSync(abs);
     if (stat.isDirectory()) {
       for (const child of fs.readdirSync(abs).sort()) {
         if (child.startsWith('.') || child === 'node_modules' || child === 'dist') continue;
-        visit(path.posix.join(rel.replace(/\\/g, '/'), child));
+        visit(path.posix.join(clean, child));
       }
-    } else if (stat.isFile()) {
-      out.push(rel.replace(/\\/g, '/'));
+    } else if (stat.isFile() && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
     }
   };
   for (const entry of entries) visit(entry);
@@ -324,8 +338,28 @@ function discoverSkillMeta() {
     skillUrl: `${SITE_ORIGIN}/.well-known/agent-skills/${name}/SKILL.md`,
     archiveUrl,
     indexUrl: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
+    installCommand: `npx skills add ${SITE_ORIGIN} --skill ${name}`,
+    curlCommand: `curl -sSL ${archiveUrl} | tar -xz`,
     ...(digest ? { digest } : {}),
     bundledFiles
+  };
+}
+
+function buildRepoManifest(repoFiles) {
+  return {
+    name: PKG.name || 'tiny-tags',
+    version: SERVER_INFO.version,
+    repoUrl: REPO_URL,
+    cloneUrl: `${REPO_URL}.git`,
+    zipUrl: `${REPO_URL}/archive/refs/heads/main.zip`,
+    tarballUrl: 'https://api.github.com/repos/shifatmasud/tiny-tags/tarball/main',
+    branch: 'main',
+    liveUrl: SITE_ORIGIN,
+    mcpEndpoint: `${SITE_ORIGIN}/mcp`,
+    skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
+    runnableViaMcpOnly: true,
+    fileCount: repoFiles.length,
+    files: repoFiles
   };
 }
 
@@ -363,6 +397,18 @@ function discoverResources(docTopics, primitives) {
       file: 'src/styles/tokens.css'
     });
   }
+  resources.push({
+    uri: 'editorial://skill/manifest',
+    name: 'minimal-editorial-ui skill manifest',
+    mimeType: 'application/json',
+    kind: 'skill-manifest'
+  });
+  resources.push({
+    uri: 'editorial://repo',
+    name: 'tiny-tags repository manifest & file tree',
+    mimeType: 'application/json',
+    kind: 'repo-manifest'
+  });
   for (const prim of primitives) {
     resources.push({
       uri: `editorial://primitives/${prim.name}`,
@@ -380,6 +426,7 @@ const CSS_CASCADE_ORDER = discoverCssCascadeOrder();
 const REPO_FILES = walkCanonicalFiles(REPO_SCAN_ROOTS);
 const REPO_FILE_SET = new Set(REPO_FILES);
 const SKILL_META = discoverSkillMeta();
+const REPO_MANIFEST = buildRepoManifest(REPO_FILES);
 const RESOURCES = discoverResources(DOC_TOPICS, PRIMITIVES);
 
 const TOOLS = [
@@ -439,13 +486,17 @@ const TOOLS = [
   },
   {
     name: 'get_skill',
-    description: 'Fetch the installable minimal-editorial-ui Agent Skill metadata, tarball URL, SHA-256 digest, bundled file manifest, and full SKILL.md instructions.',
+    description: 'Fetch the installable minimal-editorial-ui Agent Skill metadata, tarball URL, SHA-256 digest, install commands, bundled file manifest, and full SKILL.md instructions (optionally inline-bundling all skill files for MCP-only agents).',
     inputSchema: {
       type: 'object',
       properties: {
         includeBody: {
           type: 'boolean',
           description: 'Include the full SKILL.md markdown body (defaults to true).'
+        },
+        includeFiles: {
+          type: 'boolean',
+          description: 'Inline-include all bundled skill file contents as a { path: content } map for MCP-only agents without shell/curl (defaults to false).'
         }
       },
       additionalProperties: false
@@ -454,13 +505,27 @@ const TOOLS = [
   },
   {
     name: 'get_repo',
-    description: 'Inspect the canonical tiny-tags GitHub repository (URL, live site, full auto-discovered file tree), or pass `path` to read any canonical repository file.',
+    description: 'Inspect or reconstruct the full runnable tiny-tags repository over MCP: omit args for repo URLs + full file tree, pass `path` for one file, `paths` (up to 25) for a batch read, or `prefix` (with optional `includeContent: true`) to filter/read a directory.',
     inputSchema: {
       type: 'object',
       properties: {
         path: {
           type: 'string',
-          description: 'Optional relative repository file path to read (e.g., "package.json", "src/App.tsx", "scripts/scaffold.mjs"). Omit to list repo metadata and file tree.'
+          description: 'Single relative repo file path to read (e.g., "package.json", "index.html", "src/App.tsx").'
+        },
+        paths: {
+          type: 'array',
+          items: { type: 'string' },
+          maxItems: MAX_BATCH_FILES,
+          description: `Batch read up to ${MAX_BATCH_FILES} relative repo file paths in one call.`
+        },
+        prefix: {
+          type: 'string',
+          description: 'Filter repo files by directory/path prefix (e.g., "src/components/", "src/features/").'
+        },
+        includeContent: {
+          type: 'boolean',
+          description: `When used with prefix, inline file contents (up to ${MAX_BATCH_FILES} matching files; defaults to false).`
         }
       },
       additionalProperties: false
@@ -497,11 +562,18 @@ function findPrimitive(query) {
   );
 }
 
-function formatPrimitiveBundle(files) {
+function formatFileBundle(files) {
   return files.map((f) => `// === ${f} ===\n${readCanonical(f)}`).join('\n\n');
 }
 
-function callTool(name, args = {}) {
+function normalizeRepoPath(raw) {
+  const trimmed = String(raw || '').trim().replace(/^\/+/, '');
+  if (!trimmed) return '';
+  return path.posix.normalize(trimmed);
+}
+
+function callTool(name, rawArgs) {
+  const args = rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs) ? rawArgs : {};
   switch (name) {
     case 'list_primitives': {
       return textResult(
@@ -529,7 +601,7 @@ function callTool(name, args = {}) {
           true
         );
       }
-      return textResult(formatPrimitiveBundle(match.files));
+      return textResult(formatFileBundle(match.files));
     }
 
     case 'get_tokens': {
@@ -550,46 +622,100 @@ function callTool(name, args = {}) {
     }
 
     case 'get_skill': {
-      const includeBody = args.includeBody !== false;
+      const includeFiles = args.includeFiles === true;
+      const includeBody = !includeFiles && args.includeBody !== false;
       const payload = {
         ...SKILL_META,
         ...(includeBody && fs.existsSync(path.join(ROOT, 'SKILL.md'))
           ? { skillMd: readCanonical('SKILL.md') }
+          : {}),
+        ...(includeFiles
+          ? {
+              files: Object.fromEntries(
+                SKILL_META.bundledFiles.map((f) => [f, readCanonical(f)])
+              )
+            }
           : {})
       };
-      return textResult(JSON.stringify(payload, null, 2));
+      return textResult(includeFiles ? JSON.stringify(payload) : JSON.stringify(payload, null, 2));
     }
 
     case 'get_repo': {
-      const requestedPath = typeof args.path === 'string' ? args.path.trim().replace(/^\/+/, '') : '';
-      if (requestedPath) {
-        const normalized = path.posix.normalize(requestedPath);
+      // Mode 1: Batch read via `paths`
+      if (Array.isArray(args.paths) && args.paths.length > 0) {
+        if (args.paths.length > MAX_BATCH_FILES) {
+          return textResult(
+            `Batch limit exceeded: requested ${args.paths.length} paths (max ${MAX_BATCH_FILES} per call).`,
+            true
+          );
+        }
+        const resolved = [];
+        const invalid = [];
+        const seen = new Set();
+        for (const raw of args.paths) {
+          const norm = normalizeRepoPath(raw);
+          if (REPO_FILE_SET.has(norm)) {
+            if (!seen.has(norm)) {
+              seen.add(norm);
+              resolved.push(norm);
+            }
+          } else {
+            invalid.push(String(raw));
+          }
+        }
+        if (invalid.length) {
+          return textResult(
+            `Unknown or disallowed repo path(s): ${invalid.join(', ')}. Call get_repo with no args to list all ${REPO_FILES.length} canonical files.`,
+            true
+          );
+        }
+        return textResult(formatFileBundle(resolved));
+      }
+
+      // Mode 2: Single file read via `path`
+      if (typeof args.path === 'string' && args.path.trim()) {
+        const normalized = normalizeRepoPath(args.path);
         if (!REPO_FILE_SET.has(normalized)) {
           return textResult(
-            `File "${requestedPath}" is not in the canonical repository tree. Call get_repo with no path to list all ${REPO_FILES.length} available files.`,
+            `File "${args.path}" is not in the canonical repository tree. Call get_repo with no args to list all ${REPO_FILES.length} available files.`,
             true
           );
         }
         return textResult(`// === ${normalized} ===\n${readCanonical(normalized)}`);
       }
-      return textResult(
-        JSON.stringify(
-          {
-            name: PKG.name || 'tiny-tags',
-            version: SERVER_INFO.version,
-            repoUrl: REPO_URL,
-            cloneUrl: `${REPO_URL}.git`,
-            branch: 'main',
-            liveUrl: SITE_ORIGIN,
-            mcpEndpoint: `${SITE_ORIGIN}/mcp`,
-            skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
-            fileCount: REPO_FILES.length,
-            files: REPO_FILES
-          },
-          null,
-          2
-        )
-      );
+
+      // Mode 3: Prefix filter (with optional inline content)
+      if (typeof args.prefix === 'string' && args.prefix.trim()) {
+        const pref = normalizeRepoPath(args.prefix);
+        const dirPref = pref.endsWith('/') ? pref : `${pref}/`;
+        const matches = REPO_FILES.filter((f) => f === pref || f.startsWith(dirPref));
+        if (args.includeContent === true) {
+          if (matches.length > MAX_BATCH_FILES) {
+            return textResult(
+              `Prefix "${pref}" matched ${matches.length} files (max ${MAX_BATCH_FILES} when includeContent=true). Narrow the prefix or use paths[].`,
+              true
+            );
+          }
+          if (!matches.length) {
+            return textResult(`No canonical repo files match prefix "${pref}".`, true);
+          }
+          return textResult(formatFileBundle(matches));
+        }
+        return textResult(
+          JSON.stringify(
+            {
+              prefix: pref,
+              fileCount: matches.length,
+              files: matches
+            },
+            null,
+            2
+          )
+        );
+      }
+
+      // Mode 4: Full repo manifest + auto-discovered file tree
+      return textResult(JSON.stringify(REPO_MANIFEST, null, 2));
     }
 
     case 'lint_snippet': {
@@ -623,8 +749,8 @@ function handleRpc(msg) {
 
   const { id, method, params = {} } = msg;
 
-  // Notifications have no id and expect no JSON-RPC response body
-  if (id === undefined || id === null) {
+  // Notifications omit id (id === undefined) and expect no JSON-RPC response body
+  if (id === undefined) {
     return null;
   }
 
@@ -666,7 +792,11 @@ function handleRpc(msg) {
         if (!res) {
           return { jsonrpc: '2.0', id, error: { code: -32002, message: `Resource not found: ${params?.uri}` } };
         }
-        const text = res.files ? formatPrimitiveBundle(res.files) : readCanonical(res.file);
+        let text;
+        if (res.kind === 'skill-manifest') text = JSON.stringify(SKILL_META, null, 2);
+        else if (res.kind === 'repo-manifest') text = JSON.stringify(REPO_MANIFEST, null, 2);
+        else if (res.files) text = formatFileBundle(res.files);
+        else text = readCanonical(res.file);
         return {
           jsonrpc: '2.0',
           id,
@@ -715,6 +845,7 @@ export default async function handler(req, res) {
       tools: TOOLS.map((t) => t.name),
       primitives: PRIMITIVES.map((p) => p.name),
       repoUrl: REPO_URL,
+      repoFileCount: REPO_FILES.length,
       serverCard: `${SITE_ORIGIN}/.well-known/mcp/server-card.json`,
       skillsIndex: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`
     });
@@ -737,6 +868,10 @@ export default async function handler(req, res) {
   }
 
   if (Array.isArray(body)) {
+    if (body.length === 0) {
+      res.status(400).json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request: empty batch' } });
+      return;
+    }
     const responses = body.map(handleRpc).filter(Boolean);
     if (!responses.length) {
       res.status(202).end();

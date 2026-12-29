@@ -4,7 +4,7 @@
 
 ## Site-URL Agent Endpoints (No GitHub Repo Needed)
 - **Remote MCP (Stateless Streamable HTTP, 2026-07-28 & 2025-03-26)**: `https://tiny-tags-shop.vercel.app/mcp` (`npx add-mcp https://tiny-tags-shop.vercel.app/mcp`)
-  - Tools: `list_primitives`, `get_primitive`, `get_tokens`, `get_principles`, `lint_snippet`
+  - Tools: `list_primitives`, `get_primitive`, `get_tokens`, `get_principles`, `get_skill`, `get_repo`, `lint_snippet`
 - **MCP Server Card**: `https://tiny-tags-shop.vercel.app/.well-known/mcp/server-card.json`
 - **Agent Skills Discovery Index (RFC v0.2.0)**: `https://tiny-tags-shop.vercel.app/.well-known/agent-skills/index.json` (`npx skills add https://tiny-tags-shop.vercel.app --skill minimal-editorial-ui`)
 - **Direct SKILL.md**: `https://tiny-tags-shop.vercel.app/.well-known/agent-skills/minimal-editorial-ui/SKILL.md`
