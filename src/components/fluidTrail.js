@@ -226,6 +226,16 @@ void main() {
 }
 `;
 
+/** Shared GLSL3 screen-paint fluid simulation shaders reused by both ThreeStage and HTML-in-Canvas DomRefractSurface. */
+export const FLUID_SHADERS = {
+  FS_VERT,
+  PLAIN_FRAG,
+  PAINT_FRAG,
+  FILL_FRAG,
+  BLUR_FRAG,
+  DISP_FRAG
+};
+
 function makeTarget(w, h, halfFloat = false) {
   return new THREE.WebGLRenderTarget(w, h, {
     type: halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,

@@ -853,3 +853,19 @@ main {
   }
 }
 
+
+.dom-refract-host {
+  position: relative;
+  width: 100%;
+}
+
+.dom-refract-canvas {
+  display: block;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.dom-refract-inner {
+  width: 100%;
+  box-sizing: border-box;
+}
