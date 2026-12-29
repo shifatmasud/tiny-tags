@@ -378,28 +378,23 @@ function getSharedEngine() {
   const clock = new THREE.Clock();
   const halfFloat = supportsHalfFloatRenderTarget(renderer);
   const distortPass = new ScreenPaintDistort();
-  let sceneTarget = null;
+  let frameTex = null;
 
   const prefersReducedMotion = () =>
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const ensureSceneTarget = (w, h) => {
-    if (!sceneTarget) {
-      sceneTarget = new THREE.WebGLRenderTarget(w, h, {
-        type: halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
-        format: THREE.RGBAFormat,
-        minFilter: THREE.LinearFilter,
-        magFilter: THREE.LinearFilter,
-        depthBuffer: true,
-        stencilBuffer: false,
-        samples: 4
-      });
-    } else if (sceneTarget.width !== w || sceneTarget.height !== h) {
-      sceneTarget.setSize(w, h);
+  const ensureFrameTex = (w, h) => {
+    if (!frameTex || frameTex.image.width !== w || frameTex.image.height !== h) {
+      if (frameTex) frameTex.dispose();
+      frameTex = new THREE.FramebufferTexture(w, h);
+      frameTex.minFilter = THREE.LinearFilter;
+      frameTex.magFilter = THREE.LinearFilter;
+      frameTex.generateMipmaps = false;
+      frameTex.colorSpace = THREE.NoColorSpace;
     }
-    return sceneTarget;
+    return frameTex;
   };
 
   const feedTrail = (item, lx, ly, cssW, cssH) => {
@@ -501,16 +496,19 @@ function getSharedEngine() {
     }
     if (pooled.anim.update) pooled.anim.update(t, item.curX, item.curY);
 
-    if (item.trail && item.trail.live) {
-      item.trail.resize(cssW, cssH);
-      item.trail.update(dt);
-      const rt = ensureSceneTarget(pw, ph);
-      renderer.setRenderTarget(rt);
-      renderer.render(pooled.scene, camera);
-      distortPass.render(renderer, rt.texture, item.trail, item.beadU, item.beadV, pw / Math.max(1, ph));
-    } else {
-      renderer.setRenderTarget(null);
-      renderer.render(pooled.scene, camera);
+    const trail = item.trail;
+    if (trail && trail.live) {
+      trail.resize(cssW, cssH);
+      trail.update(dt);
+    }
+
+    renderer.setRenderTarget(null);
+    renderer.render(pooled.scene, camera);
+
+    if (trail && trail.live) {
+      const tex = ensureFrameTex(pw, ph);
+      renderer.copyFramebufferToTexture(tex);
+      distortPass.render(renderer, tex, trail, item.beadU, item.beadV, pw / Math.max(1, ph));
     }
     const bmp = offscreen.transferToImageBitmap();
     ctx.transferFromImageBitmap(bmp);

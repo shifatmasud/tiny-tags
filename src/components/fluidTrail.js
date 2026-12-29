@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 
 /**
- * Screen-paint cursor trail shader + liquid-glass refraction composite.
+ * Screen-paint cursor trail shader + liquid-glass refraction composite with thin-film iridescent rims.
  * Ported directly from `shifatmasud/starfall` (`src/gl/fluidTrail.ts` + `DistortShader` in `src/gl/PostFX.tsx`),
- * adapted to run standalone on Three.js 0.188+ with zero external postprocessing dependencies.
+ * adapted to run standalone on Three.js 0.188+ in display space (post-tone-map FramebufferTexture) so idle
+ * and active frames have 0% background whitewash, 0% exposure shift, and 100% native MSAA glass optics.
  *
  * Field channels (RGBA8 ping-pong at 1/4 slot resolution + 1/8 blurred push field + 2x B-spline display field):
  *   R,G  velocity x/y biased around 0.5 (rest = 0.5)   fade x0.975 / frame
@@ -135,9 +136,9 @@ void main() {
 `;
 
 /**
- * Liquid-glass refraction composite (ported verbatim from starfall/src/gl/PostFX.tsx DistortShader).
- * Applies Three.js ACESFilmic tone mapping + sRGB output encoding so idle pixels match direct
- * renderer.render(scene, camera) bit-for-bit with zero gamma or brightness pop.
+ * Display-space liquid-glass refraction composite with art-directed thin-film iridescent rims.
+ * Operates directly on the finished sRGB FramebufferTexture (`toneMapped: false`, no ACES re-run)
+ * so untouched pixels pass through bit-for-bit identically with zero background whitewash.
  */
 const DISTORT_VERT = /* glsl */ `
 varying vec2 vUv;
@@ -159,6 +160,7 @@ uniform float uZoom;
 uniform float uTrailAmount;
 uniform float uTrailShade;
 uniform float uTrailRGBShift;
+uniform float uIridescence;
 
 float bnoise(vec2 p) {
   return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
@@ -174,8 +176,6 @@ void main() {
 
   if (weight < 0.0025) {
     gl_FragColor = vec4(inputColor.rgb, 1.0);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
     return;
   }
 
@@ -202,15 +202,27 @@ void main() {
   col.g = texture2D(tDiffuse, clamp(vUv + off, 0.0, 1.0)).g;
   col.b = texture2D(tDiffuse, clamp(vUv + off * (1.0 - dispersion), 0.0, 1.0)).b;
 
-  float crest = smoothstep(0.004, 0.07, tilt) * weight;
-  float gain = 1.0 + (crest * 0.12 + bead * 0.05) * uTrailShade;
+  // Crisp meniscus sheen localized to the beveled liquid crest (no flat-field lift)
+  float crest = smoothstep(0.006, 0.075, tilt) * weight;
+  float gain = 1.0 + (crest * 0.065 + bead * 0.025) * uTrailShade;
   col *= gain;
-  vec3 cap = max(inputColor.rgb, texture2D(tDiffuse, clamp(vUv + off, 0.0, 1.0)).rgb) * 1.12 + 0.004;
-  col = min(col, cap);
 
-  gl_FragColor = vec4(max(col, 0.0), 1.0);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
+  // Art-directed thin-film iridescence hugging only the beveled trail rims,
+  // echoing the sculptures' physical glass (iridescence: 0.36, dispersion: 0.44).
+  float rim = smoothstep(0.010, 0.075, tilt)
+            * (1.0 - smoothstep(0.11, 0.24, tilt) * 0.35)
+            * smoothstep(0.02, 0.32, weight);
+  vec2 rimDir = slope / max(tilt, 1e-4);
+  // Top-left studio key light catch so the leading meniscus glints like optical glass
+  float keyCatch = 0.55 + 0.45 * dot(rimDir, normalize(vec2(0.55, 0.83)));
+  float phase = tilt * 14.0 + weight * 3.4 + atan(slope.y, slope.x) * 0.65 + beadR * 4.0;
+  vec3 spectrum = 0.5 + 0.5 * cos(phase + vec3(0.0, 2.0944, 4.1888));
+  // Muted pearlescent glass tint (restrained editorial opal, never neon oil-slick)
+  vec3 iridTint = mix(vec3(0.92), spectrum, 0.62);
+  float iridStrength = rim * keyCatch * uIridescence;
+  col += iridTint * (1.0 - col * 0.65) * iridStrength;
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
 
@@ -534,14 +546,15 @@ export class ScreenPaintDistort {
         uTrailTexel: { value: new THREE.Vector2(1 / 256, 1 / 256) },
         uBead: { value: new THREE.Vector2(0.5, 0.5) },
         uAspect: { value: 1.333 },
-        uZoom: { value: 0.22 },
+        uZoom: { value: 0.20 },
         uTrailAmount: { value: 0.22 },
-        uTrailShade: { value: 1.0 },
-        uTrailRGBShift: { value: 0.22 }
+        uTrailShade: { value: 0.65 },
+        uTrailRGBShift: { value: 0.24 },
+        uIridescence: { value: 0.22 }
       },
       depthTest: false,
       depthWrite: false,
-      toneMapped: true
+      toneMapped: false
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat);
     this.quad.frustumCulled = false;
