@@ -16,6 +16,6 @@
 - [docs/DS_PRINCIPLES.md](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/docs/DS_PRINCIPLES.md): Monochrome chrome, rim-light rules, typography, and primitive selection table.
 - [docs/MATERIALS_AND_OPTICS.md](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/docs/MATERIALS_AND_OPTICS.md): Single-context OffscreenCanvas WebGL2 compositor and OpenPBR glass optics.
 - [docs/UPGRADE_GUIDE.md](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/docs/UPGRADE_GUIDE.md): Step-by-step migration playbook for upgrading existing codebases.
-- [src/tokens/tokens.json](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/src/tokens/tokens.json): W3C DTCG design tokens.
+- [src/tokens/designTokens.ts](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/src/tokens/designTokens.ts): Standalone single-source design tokens (color, type, space, size, radius, border/rim/glass, 400ms motion, PBR + CSS injector).
 - [scripts/scaffold.mjs](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/scripts/scaffold.mjs): Zero-dependency CLI (`new` and `upgrade` modes).
 - [scripts/lint-editorial.cjs](https://raw.githubusercontent.com/shifatmasud/tiny-tags/main/scripts/lint-editorial.cjs): Zero-dependency static design-system linter (`--json` supported).

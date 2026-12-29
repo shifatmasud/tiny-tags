@@ -16,7 +16,7 @@ node scripts/scaffold.mjs new <target-dir> --name "My App" --dry-run
 node scripts/scaffold.mjs new <target-dir> --name "My App"
 cd <target-dir> && npm install && npm run check
 ```
-Build new features under `src/features/*` using the primitives in `src/components/`, typed tokens in `src/tokens/designTokens.ts`, and 5-layer CSS in `src/styles/`.
+Build new features under `src/features/*` using the primitives in `src/components/`, single-source tokens in `src/tokens/designTokens.ts`, and 4-layer CSS in `src/styles/`.
 
 ### Mode B — Upgrade an Existing Project
 Read `docs/UPGRADE_GUIDE.md`, then run the **validate → fix → repeat** loop:
@@ -30,7 +30,7 @@ Fix every reported error (each message names the exact replacement token or prim
 ### Mode C — Remote MCP (Zero-Clone Consumption)
 Connect any MCP client to `https://tiny-tags-shop.vercel.app/mcp` (Stateless Streamable HTTP, no auth):
 - `list_primitives` / `get_primitive` (auto-discovers `src/components/*` + local helpers, including `TagStage3D` and standalone `ScreenPaint` / `fluidTrail.js`)
-- `get_tokens`, `get_principles`, `get_skill` (metadata + tarball + optional inline files), `get_repo` (full 59-file runnable tree + single/batch/prefix reads), `lint_snippet`
+- `get_tokens`, `get_principles`, `get_skill` (metadata + tarball + optional inline files), `get_repo` (full runnable repo tree + single/batch/prefix reads), `lint_snippet`
 
 ### Mode D — Edit This Repo
 Follow `AGENTS.md` (16 lines) and run `npm run check` after every change.
@@ -39,11 +39,11 @@ Follow `AGENTS.md` (16 lines) and run `npm run check` after every change.
 - **Visual taste, monochrome/rim chrome, typography, primitive table**: `docs/DS_PRINCIPLES.md`
 - **Single-context WebGL2, OpenPBR glass optics, ScreenPaint fluid trail**: `docs/MATERIALS_AND_OPTICS.md`
 - **Existing-project migration checklist**: `docs/UPGRADE_GUIDE.md`
-- **Machine-readable W3C DTCG tokens**: `src/tokens/tokens.json`
+- **Standalone single-source tokens (color, type, space, size, radius, border/rim/glass, time, PBR + CSS injector)**: `src/tokens/designTokens.ts`
 
 ## 3. Gotchas (Observed Failure Modes)
 - **ESM `"type": "module"`**: Keep the linter as `.cjs` (`scripts/lint-editorial.cjs`), not `.js`, or Node throws `ReferenceError: require is not defined`.
-- **Exact CSS cascade order**: `src/main.tsx` must import `tokens.css` → `base.css` → `sections.css` → `responsive.css` → `components.css`; reordering breaks button/rim overrides.
+- **Exact CSS cascade order**: `src/main.tsx` must call `injectDesignTokens()` (from `src/tokens/designTokens.ts`) and import `base.css` → `sections.css` → `responsive.css` → `components.css`; reordering breaks button/rim overrides.
 - **No exterior `box-shadow` or Tailwind**: Elevated surfaces use diffused `inset` rim tokens (`--surface-19..21`) with `border: 0`.
 - **Single WebGL2 context**: Never mount `new THREE.WebGLRenderer()` inside cards or modals; always render through `TagStage3D` (`src/components/ThreeStage.jsx`), which shares one viewport-space `ScreenPaint` (`src/components/fluidTrail.js`).
 - **Descender safety**: Keep `.m` optical `em` padding/negative margins intact and never combine `-webkit-line-clamp` with `text-box-trim`.

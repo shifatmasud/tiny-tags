@@ -62,7 +62,6 @@ function writeFile(dstRel, content) {
 // Shared canonical DS payload (used by both `new` and `upgrade`)
 const SHARED_DIRS = ['src/components', 'src/tokens'];
 const SHARED_FILES = [
-  'src/styles/tokens.css',
   'src/styles/components.css',
   'src/types/primitives.d.ts',
   'scripts/lint-editorial.cjs',
@@ -131,12 +130,14 @@ writeFile(
   'src/main.tsx',
   `import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './styles/tokens.css';
+import { injectDesignTokens } from './tokens/designTokens.js';
 import './styles/base.css';
 import './styles/sections.css';
 import './styles/responsive.css';
 import './styles/components.css';
 import App from './App.js';
+
+injectDesignTokens();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

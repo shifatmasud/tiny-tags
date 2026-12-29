@@ -99,7 +99,6 @@ const DOC_SLUG_OVERRIDES = {
 };
 
 const CSS_PRIORITY = [
-  'tokens.css',
   'base.css',
   'sections.css',
   'responsive.css',
@@ -373,28 +372,12 @@ function discoverResources(docTopics, primitives) {
       file
     });
   }
-  if (fs.existsSync(path.join(ROOT, 'src/tokens/tokens.json'))) {
-    resources.push({
-      uri: 'editorial://tokens/dtcg',
-      name: 'tokens.json (W3C DTCG)',
-      mimeType: 'application/json',
-      file: 'src/tokens/tokens.json'
-    });
-  }
   if (fs.existsSync(path.join(ROOT, 'src/tokens/designTokens.ts'))) {
     resources.push({
       uri: 'editorial://tokens/ts',
-      name: 'designTokens.ts',
+      name: 'designTokens.ts (Single-Source Tokens)',
       mimeType: 'text/typescript',
       file: 'src/tokens/designTokens.ts'
-    });
-  }
-  if (fs.existsSync(path.join(ROOT, 'src/styles/tokens.css'))) {
-    resources.push({
-      uri: 'editorial://tokens/css',
-      name: 'tokens.css',
-      mimeType: 'text/css',
-      file: 'src/styles/tokens.css'
     });
   }
   resources.push({
@@ -454,14 +437,14 @@ const TOOLS = [
   },
   {
     name: 'get_tokens',
-    description: 'Fetch canonical Tiny Tags design tokens (W3C DTCG JSON, TypeScript motion/spacing tokens, and/or CSS custom properties).',
+    description: 'Fetch the standalone single-source Tiny Tags design token module (src/tokens/designTokens.ts — color, border/rim/glass, space, size, radius, typography, 400ms motion law, PBR optics, and CSS variable injector).',
     inputSchema: {
       type: 'object',
       properties: {
         format: {
           type: 'string',
-          enum: ['all', 'dtcg', 'ts', 'css'],
-          description: 'Which token representation to return (defaults to "all").'
+          enum: ['all', 'ts'],
+          description: 'Optional format selector (always returns src/tokens/designTokens.ts; defaults to "ts").'
         }
       },
       additionalProperties: false
@@ -605,13 +588,11 @@ function callTool(name, rawArgs) {
     }
 
     case 'get_tokens': {
-      const fmt = args.format || 'all';
-      const parts = [];
-      if (fmt === 'all' || fmt === 'dtcg') parts.push(`// === src/tokens/tokens.json ===\n${readCanonical('src/tokens/tokens.json')}`);
-      if (fmt === 'all' || fmt === 'ts') parts.push(`// === src/tokens/designTokens.ts ===\n${readCanonical('src/tokens/designTokens.ts')}`);
-      if (fmt === 'all' || fmt === 'css') parts.push(`/* === src/styles/tokens.css === */\n${readCanonical('src/styles/tokens.css')}`);
-      if (!parts.length) return textResult(`Invalid format "${fmt}". Use "all", "dtcg", "ts", or "css".`, true);
-      return textResult(parts.join('\n\n'));
+      const fmt = args.format || 'ts';
+      if (fmt !== 'ts' && fmt !== 'all') {
+        return textResult(`Invalid format "${fmt}". Use "ts" or "all" (src/tokens/designTokens.ts is the sole canonical token file).`, true);
+      }
+      return textResult(`// === src/tokens/designTokens.ts ===\n${readCanonical('src/tokens/designTokens.ts')}`);
     }
 
     case 'get_principles': {

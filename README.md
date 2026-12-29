@@ -54,7 +54,7 @@ flowchart LR
 - **Core Stack**: React `19.3.1`, TypeScript `5.9` (`strict: true`), Framer Motion `15.0.3`, Three.js `0.188.0`, Lenis smooth scroll, Vite `6`
 - **Motion Law**: Unified `400ms` feel (`MOTION_ENTER_TRANSITION`, `MOTION_EXIT_TRANSITION`, `MOTION_SPRING` in `src/tokens/designTokens.ts`); zero CSS `@keyframes`
 - **Chrome & Type**: Monochrome palette + diffused inset rim lights (`--surface-19..21`, zero exterior `box-shadow`), 3 descender-safe typography styles (`.D`, `.P`, `.L` with `text-box-trim: trim-both`), single ACESFilmic-calibrated accent (`#FF7944`) reserved exclusively for the hero 3D stage
-- **Cascade-Ordered CSS**: `tokens.css` → `base.css` → `sections.css` → `responsive.css` → `components.css`
+- **Single-Source Tokens + Cascade-Ordered CSS**: `src/tokens/designTokens.ts` (`injectDesignTokens()`) → `base.css` → `sections.css` → `responsive.css` → `components.css`
 
 ## Quickstart & Local CLI
 
@@ -83,7 +83,7 @@ node ../existing-app/scripts/lint-editorial.cjs ../existing-app/src
 - `docs/DS_PRINCIPLES.md` — Monochrome chrome, typography, and primitive-selection rules
 - `docs/MATERIALS_AND_OPTICS.md` — Single-context WebGL2 compositor and OpenPBR glass optics
 - `docs/UPGRADE_GUIDE.md` — Existing-codebase migration playbook
-- `src/tokens/` — Typed `designTokens.ts` + W3C DTCG `tokens.json`
+- `src/tokens/designTokens.ts` — Standalone single-source tokens (color, type, space, size, radius, border/rim/glass, 400ms motion, PBR + `:root` CSS injector)
 - `src/components/` — Reusable primitives (`InkButton`, `SplitText`, `Odometer`, `SmoothHeight`, `FilterChips`, `CurtainFooter`, `Logo3D`, `ThreeStage`, `TagModal`, `Icons`)
 - `src/features/` — Modular feature slices (`header/`, `hero/`, `catalog/`, `bag/`, `toasts/`)
 

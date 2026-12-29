@@ -164,7 +164,7 @@ function lintSource(content, filename = 'snippet.tsx') {
           id: 'USE_SPACE_TOKENS',
           file: filename,
           line: idx + 1,
-          msg: `Replace raw px/rem in "${prop}: ${m[2].trim()}" with var(--space-*) or var(--size-*) from src/styles/tokens.css.`
+          msg: `Replace raw px/rem in "${prop}: ${m[2].trim()}" with var(--space-*) or var(--size-*) from src/tokens/designTokens.ts.`
         });
       }
 
@@ -240,7 +240,7 @@ if (require.main === module) {
       id: 'MISSING_TYPE_STACK_GAP',
       file: targetDir,
       line: 0,
-      msg: 'Define --type-stack-gap: var(--space-3) in :root (src/styles/tokens.css).'
+      msg: 'Define --type-stack-gap: var(--space-3) in src/tokens/designTokens.ts (toCssVariables).'
     });
   }
   if (!hasTextStaggerTokens) {

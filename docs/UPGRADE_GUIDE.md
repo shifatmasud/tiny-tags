@@ -9,8 +9,8 @@ node scripts/scaffold.mjs upgrade <target-dir>
 ```
 This copies (without overwriting your existing `App`, `main`, or `package.json`):
 - `src/components/` (reusable primitives: `InkButton`, `SplitText`, `Odometer`, `SmoothHeight`, `FilterChips`, `CurtainFooter`, `ThreeStage`, `Logo3D`, `Icons`)
-- `src/tokens/designTokens.ts` and `src/tokens/tokens.json`
-- `src/styles/tokens.css` and `src/styles/components.css`
+- `src/tokens/designTokens.ts` (standalone single-source tokens + CSS injector)
+- `src/styles/components.css`
 - `src/types/primitives.d.ts`
 - `scripts/lint-editorial.cjs`
 - `docs/DS_PRINCIPLES.md` and `docs/MATERIALS_AND_OPTICS.md`
@@ -23,7 +23,7 @@ This copies (without overwriting your existing `App`, `main`, or `package.json`)
    "check": "npm run lint:editorial && tsc --noEmit && vite build"
    ```
 3. In the target entry file (`src/main.tsx`), import CSS in exact cascade order:
-   `tokens.css` → `base.css` → your section CSS → `responsive.css` → `components.css`.
+   `injectDesignTokens()` (`src/tokens/designTokens.ts`) → `base.css` → your section CSS → `responsive.css` → `components.css`.
 4. Wrap the root app in `<MotionConfig reducedMotion="user">`.
 
 ## 3. Run the Mechanical Audit Loop
