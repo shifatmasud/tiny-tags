@@ -123,6 +123,7 @@ const REPO_SCAN_ROOTS = [
   'public/robots.txt',
   'public/sitemap.xml',
   'scripts',
+  'skills',
   'src'
 ];
 
@@ -286,62 +287,87 @@ function discoverCssCascadeOrder() {
   return files.map((f) => `src/styles/${f}`);
 }
 
-function discoverSkillMeta() {
-  let name = 'minimal-editorial-ui';
-  let description = '';
-  try {
-    const md = readCanonical('SKILL.md');
-    const m = /^---\n([\s\S]*?)\n---/.exec(md);
-    if (m) {
-      for (const line of m[1].split('\n')) {
-        const idx = line.indexOf(':');
-        if (idx === -1) continue;
-        const k = line.slice(0, idx).trim();
-        const v = line.slice(idx + 1).trim();
-        if (k === 'name' && v) name = v;
-        if (k === 'description' && v) description = v;
-      }
-    }
-  } catch {
-    // Ignore missing SKILL.md
+function parseFrontmatter(md) {
+  const out = {};
+  const m = /^---\n([\s\S]*?)\n---/.exec(md);
+  if (!m) return out;
+  for (const line of m[1].split('\n')) {
+    const idx = line.indexOf(':');
+    if (idx === -1) continue;
+    const k = line.slice(0, idx).trim();
+    const v = line.slice(idx + 1).trim();
+    if (k && v) out[k] = v;
   }
+  return out;
+}
 
-  let digest = null;
-  let archiveUrl = `${SITE_ORIGIN}/.well-known/agent-skills/${name}.tar.gz`;
+function discoverSkills() {
+  let indexSkills = [];
   try {
     const idx = JSON.parse(readCanonical('public/.well-known/agent-skills/index.json'));
-    const entry = Array.isArray(idx?.skills) ? idx.skills[0] : null;
-    if (entry?.digest) digest = entry.digest;
-    if (entry?.url) archiveUrl = entry.url;
+    if (Array.isArray(idx?.skills)) indexSkills = idx.skills;
   } catch {
     // Fallback when index.json is not bundled
   }
 
-  const bundledFiles = walkCanonicalFiles([
-    'SKILL.md',
-    'AGENTS.md',
-    'docs',
-    'scripts/scaffold.mjs',
-    'scripts/lint-editorial.cjs',
-    'src/tokens',
-    'src/styles',
-    'src/components',
-    'src/hooks',
-    'src/types'
-  ]);
+  const makeEntry = (skillMdPath, defaultName, scanRoots) => {
+    let name = defaultName;
+    let description = '';
+    try {
+      const meta = parseFrontmatter(readCanonical(skillMdPath));
+      if (meta.name) name = meta.name;
+      if (meta.description) description = meta.description;
+    } catch {
+      // Ignore missing SKILL.md
+    }
+    const idxEntry = indexSkills.find((s) => s?.name === name) || null;
+    const archiveUrl = idxEntry?.url || `${SITE_ORIGIN}/.well-known/agent-skills/${name}.tar.gz`;
+    const digest = idxEntry?.digest || null;
+    const bundledFiles = walkCanonicalFiles(scanRoots);
 
-  return {
-    name,
-    version: SERVER_INFO.version,
-    description,
-    skillUrl: `${SITE_ORIGIN}/.well-known/agent-skills/${name}/SKILL.md`,
-    archiveUrl,
-    indexUrl: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
-    installCommand: `npx skills add ${SITE_ORIGIN} --skill ${name}`,
-    curlCommand: `curl -sSL ${archiveUrl} | tar -xz`,
-    ...(digest ? { digest } : {}),
-    bundledFiles
+    return {
+      name,
+      version: SERVER_INFO.version,
+      description,
+      skillMdPath,
+      skillUrl: `${SITE_ORIGIN}/.well-known/agent-skills/${name}/SKILL.md`,
+      archiveUrl,
+      indexUrl: `${SITE_ORIGIN}/.well-known/agent-skills/index.json`,
+      installCommand: `npx skills@latest add ${SITE_ORIGIN} --skill ${name}`,
+      curlCommand: `curl -sSL ${archiveUrl} | tar -xz`,
+      ...(digest ? { digest } : {}),
+      bundledFiles
+    };
   };
+
+  const skills = [
+    makeEntry('SKILL.md', 'minimal-editorial-ui', [
+      'SKILL.md',
+      'AGENTS.md',
+      'docs',
+      'scripts/scaffold.mjs',
+      'scripts/lint-editorial.cjs',
+      'src/tokens',
+      'src/styles',
+      'src/components',
+      'src/hooks',
+      'src/types'
+    ])
+  ];
+
+  const skillsRoot = path.join(ROOT, 'skills');
+  if (fs.existsSync(skillsRoot) && fs.statSync(skillsRoot).isDirectory()) {
+    for (const dir of fs.readdirSync(skillsRoot).sort()) {
+      const mdRel = `skills/${dir}/SKILL.md`;
+      if (!fs.existsSync(path.join(ROOT, mdRel))) continue;
+      const scanRoots = [`skills/${dir}`];
+      if (dir === 'web-tour-recorder' && fs.existsSync(path.join(ROOT, 'scripts/record-tour.mjs'))) {
+        scanRoots.push('scripts/record-tour.mjs');
+      }
+      skills.push(makeEntry(mdRel, dir, scanRoots));
+    }
+  }
+  return skills;
 }
 
 function buildRepoManifest(repoFiles) {
@@ -384,8 +410,24 @@ function discoverResources(docTopics, primitives) {
     uri: 'editorial://skill/manifest',
     name: 'minimal-editorial-ui skill manifest',
     mimeType: 'application/json',
-    kind: 'skill-manifest'
+    kind: 'skill-manifest',
+    skillName: SKILLS[0].name
   });
+  for (const sk of SKILLS.slice(1)) {
+    resources.push({
+      uri: `editorial://skill/${sk.name}`,
+      name: `${sk.name} SKILL.md`,
+      mimeType: 'text/markdown',
+      file: sk.skillMdPath
+    });
+    resources.push({
+      uri: `editorial://skill/${sk.name}/manifest`,
+      name: `${sk.name} skill manifest`,
+      mimeType: 'application/json',
+      kind: 'skill-manifest',
+      skillName: sk.name
+    });
+  }
   resources.push({
     uri: 'editorial://repo',
     name: 'tiny-tags repository manifest & file tree',
@@ -408,7 +450,8 @@ const DOC_TOPICS = discoverDocTopics();
 const CSS_CASCADE_ORDER = discoverCssCascadeOrder();
 const REPO_FILES = walkCanonicalFiles(REPO_SCAN_ROOTS);
 const REPO_FILE_SET = new Set(REPO_FILES);
-const SKILL_META = discoverSkillMeta();
+const SKILLS = discoverSkills();
+const SKILL_META = SKILLS[0];
 const REPO_MANIFEST = buildRepoManifest(REPO_FILES);
 const RESOURCES = discoverResources(DOC_TOPICS, PRIMITIVES);
 
@@ -469,10 +512,15 @@ const TOOLS = [
   },
   {
     name: 'get_skill',
-    description: 'Fetch the installable minimal-editorial-ui Agent Skill metadata, tarball URL, SHA-256 digest, install commands, bundled file manifest, and full SKILL.md instructions (optionally inline-bundling all skill files for MCP-only agents).',
+    description: `Fetch installable Agent Skill metadata, tarball URL, SHA-256 digest, install commands, bundled file manifest, and full SKILL.md instructions (optionally inline-bundling all skill files for MCP-only agents). Available skills: ${SKILLS.map((s) => s.name).join(', ')}.`,
     inputSchema: {
       type: 'object',
       properties: {
+        name: {
+          type: 'string',
+          enum: SKILLS.map((s) => s.name),
+          description: `Skill name to fetch (defaults to "${SKILLS[0].name}").`
+        },
         includeBody: {
           type: 'boolean',
           description: 'Include the full SKILL.md markdown body (defaults to true).'
@@ -603,17 +651,27 @@ function callTool(name, rawArgs) {
     }
 
     case 'get_skill': {
+      const requested = String(args.name || SKILLS[0].name).trim().toLowerCase();
+      const target = SKILLS.find((s) => s.name.toLowerCase() === requested);
+      if (!target) {
+        return textResult(
+          `Unknown skill "${args.name}". Available: ${SKILLS.map((s) => s.name).join(', ')}.`,
+          true
+        );
+      }
       const includeFiles = args.includeFiles === true;
       const includeBody = !includeFiles && args.includeBody !== false;
+      const { skillMdPath, ...publicMeta } = target;
       const payload = {
-        ...SKILL_META,
-        ...(includeBody && fs.existsSync(path.join(ROOT, 'SKILL.md'))
-          ? { skillMd: readCanonical('SKILL.md') }
+        ...publicMeta,
+        availableSkills: SKILLS.map((s) => s.name),
+        ...(includeBody && fs.existsSync(path.join(ROOT, skillMdPath))
+          ? { skillMd: readCanonical(skillMdPath) }
           : {}),
         ...(includeFiles
           ? {
               files: Object.fromEntries(
-                SKILL_META.bundledFiles.map((f) => [f, readCanonical(f)])
+                target.bundledFiles.map((f) => [f, readCanonical(f)])
               )
             }
           : {})
@@ -774,7 +832,11 @@ function handleRpc(msg) {
           return { jsonrpc: '2.0', id, error: { code: -32002, message: `Resource not found: ${params?.uri}` } };
         }
         let text;
-        if (res.kind === 'skill-manifest') text = JSON.stringify(SKILL_META, null, 2);
+        if (res.kind === 'skill-manifest') {
+          const sk = SKILLS.find((s) => s.name === res.skillName) || SKILL_META;
+          const { skillMdPath: _ignored, ...publicSk } = sk;
+          text = JSON.stringify({ ...publicSk, availableSkills: SKILLS.map((s) => s.name) }, null, 2);
+        }
         else if (res.kind === 'repo-manifest') text = JSON.stringify(REPO_MANIFEST, null, 2);
         else if (res.files) text = formatFileBundle(res.files);
         else text = readCanonical(res.file);

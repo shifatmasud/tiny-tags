@@ -376,12 +376,15 @@ function getSharedEngine() {
   const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.8, 16.0);
   const scenePool = new Map();
   const clock = new THREE.Clock();
-
   const prefersReducedMotion = () =>
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const gl = renderer.getContext();
+  const isSoftwareGL = /swiftshader|llvmpipe|software/i.test(
+    String(gl?.getParameter?.(gl.RENDERER) || '')
+  );
   const halfFloat = supportsHalfFloatRenderTarget(renderer);
   const screenPaint = prefersReducedMotion() ? null : new ScreenPaint(renderer, halfFloat);
   const distortPass = new ScreenPaintDistort();
@@ -449,8 +452,8 @@ function getSharedEngine() {
     if (!canvas || !ctx) return;
 
     const rect = canvas.getBoundingClientRect();
-    const cssW = Math.max(120, Math.round(rect.width || 400));
-    const cssH = Math.max(90, Math.round(rect.height || 300));
+    const cssW = Math.max(120, Math.round(canvas.clientWidth || rect.width || 400));
+    const cssH = Math.max(90, Math.round(canvas.clientHeight || rect.height || 300));
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const pw = Math.round(cssW * dpr);
     const ph = Math.round(cssH * dpr);
@@ -498,6 +501,7 @@ function getSharedEngine() {
       renderer.copyFramebufferToTexture(tex);
       distortPass.render(renderer, tex, screenPaint, getViewportRect(item.canvas));
     }
+    if (isSoftwareGL && gl) gl.finish();
     const bmp = offscreen.transferToImageBitmap();
     ctx.transferFromImageBitmap(bmp);
     item.hasFirstFrame = true;
@@ -551,10 +555,11 @@ function getSharedEngine() {
       if (!item.canvas) continue;
 
       if (!item.hasFirstFrame) {
-        if (compiledThisFrame) continue;
+        const needsCompile = !scenePool.has(item.tagId);
+        if (needsCompile && compiledThisFrame) continue;
         renderSlot(item, t);
         item.lastRender = now;
-        compiledThisFrame = true;
+        if (needsCompile) compiledThisFrame = true;
         continue;
       }
 
